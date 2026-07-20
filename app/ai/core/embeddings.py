@@ -8,6 +8,6 @@ from app.config import settings
 @lru_cache(maxsize=1)
 def get_embeddings() -> GoogleGenerativeAIEmbeddings:
     return GoogleGenerativeAIEmbeddings(
-        model="models/gemini-embedding-exp-03-07",
+        model="models/gemini-embedding-2",
         google_api_key=settings.GOOGLE_API_KEY,
     )
