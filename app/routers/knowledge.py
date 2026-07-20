@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import verify_api_key
 from app.config import settings
 from app.database import get_db
+from app.services.file_parser import extract_text
 from app.services.ingestion import ingest_documents
 from app.services.no_result import get_no_results
 
@@ -64,9 +65,11 @@ async def ingest_files(company_code: str, files: list[UploadFile]):
         if len(content) > settings.MAX_FILE_SIZE:
             raise HTTPException(413, f"파일 '{file.filename}'이 크기 제한({settings.MAX_FILE_SIZE // 1024 // 1024}MB)을 초과합니다")
         try:
-            texts.append(content.decode("utf-8"))
-        except UnicodeDecodeError:
-            raise HTTPException(400, f"파일 '{file.filename}'은 UTF-8 텍스트가 아닙니다")
+            texts.append(extract_text(content, file.filename or "unknown.txt"))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:
+            raise HTTPException(400, f"파일 '{file.filename}' 파싱 실패: {e}")
         names.append(file.filename or "unknown")
 
     result = await ingest_documents(

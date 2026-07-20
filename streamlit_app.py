@@ -238,7 +238,7 @@ with st.sidebar:
 
     uploaded_files = st.file_uploader(
         "파일 업로드",
-        type=["txt", "md"],
+        type=["txt", "md", "pdf", "docx", "doc"],
         accept_multiple_files=True,
         label_visibility="collapsed",
     )
