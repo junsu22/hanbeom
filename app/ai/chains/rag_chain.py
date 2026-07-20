@@ -1,0 +1,128 @@
+"""메인 RAG 체인: Intent 분류 → 검색 → 생성 → 품질 검증 통합."""
+
+from collections.abc import AsyncGenerator
+
+from app.ai.agents.orchestrator import classify_intent
+from app.ai.chains.generator import generate_answer, generate_answer_stream
+from app.ai.chains.query_processor import rewrite_with_context
+from app.ai.chains.retriever import hybrid_search
+from app.ai.chains.verifier import self_verify, llm_judge
+
+# Intent별 고정 응답
+FIXED_RESPONSES = {
+    "chitchat": "안녕하세요! 무엇이든 질문해 주세요.",
+    "out_of_scope": "등록된 지식 범위 밖의 질문입니다. 다른 질문을 해주세요.",
+    "sensitive": "민감한 내용이 포함된 질문입니다. 담당자에게 직접 문의해 주세요.",
+}
+
+NO_RESULT_MSG = "등록된 문서에서 관련 내용을 찾지 못했습니다."
+
+
+async def run_rag(
+    question: str,
+    company_code: str,
+    conversation_history: list[dict] | None = None,
+) -> dict:
+    """RAG 파이프라인 실행 (동기 응답)."""
+    intent, clarifying_question = await classify_intent(question)
+
+    if intent == "clarifying" and clarifying_question:
+        return {"answer": clarifying_question, "sources": [], "intent": intent}
+
+    if intent in FIXED_RESPONSES:
+        return {"answer": FIXED_RESPONSES[intent], "sources": [], "intent": intent}
+
+    # 멀티턴 컨텍스트 rewrite
+    search_query = question
+    if conversation_history:
+        search_query = await rewrite_with_context(question, conversation_history)
+
+    documents = await hybrid_search(search_query, company_code)
+
+    if not documents:
+        return {"answer": NO_RESULT_MSG, "sources": [], "intent": intent}
+
+    # Self-Verifier: 문서 관련성 판정
+    is_relevant = await self_verify(question, documents)
+    if not is_relevant:
+        return {"answer": NO_RESULT_MSG, "sources": [], "intent": intent}
+
+    answer = await generate_answer(
+        question, documents, company_code, conversation_history
+    )
+
+    # LLM Judge: 고위험 답변 검증
+    is_safe = await llm_judge(question, answer, documents)
+    if not is_safe:
+        answer = "해당 질문은 정확한 답변을 위해 담당자 확인이 필요합니다. 담당 부서에 문의해 주세요."
+
+    sources = [
+        {"content": doc.page_content[:200], "source": doc.metadata.get("source", "")}
+        for doc in documents
+    ]
+
+    return {"answer": answer, "sources": sources, "intent": intent}
+
+
+async def run_rag_stream(
+    question: str,
+    company_code: str,
+    conversation_history: list[dict] | None = None,
+) -> AsyncGenerator[str, None]:
+    """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    intent, clarifying_question = await classify_intent(question)
+
+    if intent == "clarifying" and clarifying_question:
+        yield clarifying_question
+        return
+
+    if intent in FIXED_RESPONSES:
+        yield FIXED_RESPONSES[intent]
+        return
+
+    # 멀티턴 컨텍스트 rewrite
+    search_query = question
+    if conversation_history:
+        search_query = await rewrite_with_context(question, conversation_history)
+
+    documents = await hybrid_search(search_query, company_code)
+
+    if not documents:
+        yield NO_RESULT_MSG
+        return
+
+    # Self-Verifier
+    is_relevant = await self_verify(question, documents)
+    if not is_relevant:
+        yield NO_RESULT_MSG
+        return
+
+    # 고위험 질문 → 스트리밍 억제 후 LLM Judge 검증
+    if await _is_high_risk(question):
+        answer = await generate_answer(
+            question, documents, company_code, conversation_history
+        )
+        is_safe = await llm_judge(question, answer, documents)
+        if not is_safe:
+            yield "해당 질문은 정확한 답변을 위해 담당자 확인이 필요합니다. 담당 부서에 문의해 주세요."
+        else:
+            yield answer
+        return
+
+    # 일반 질문 → SSE 스트리밍
+    async for chunk in generate_answer_stream(
+        question, documents, company_code, conversation_history
+    ):
+        yield chunk
+
+
+async def _is_high_risk(question: str) -> bool:
+    """고위험 키워드가 포함된 질문인지 판별.
+
+    도메인별로 키워드를 추가하여 사용한다.
+    """
+    high_risk_keywords = [
+        "소송", "고소", "법적", "손해배상", "위법",
+        "개인정보", "유출", "비밀번호", "보안",
+    ]
+    return any(kw in question for kw in high_risk_keywords)

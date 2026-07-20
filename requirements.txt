@@ -1,0 +1,33 @@
+# Web Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+sse-starlette>=2.3.0
+
+# Database
+sqlalchemy>=2.0.0
+alembic>=1.15.0
+aiosqlite>=0.21.0
+
+# AI / LLM
+anthropic>=0.57.0
+langchain>=0.3.25
+langchain-anthropic>=0.3.17
+langgraph>=0.4.0
+
+# Embeddings & Vector DB
+langchain-google-genai>=2.1.0
+langchain-chroma>=1.1.0
+langchain-text-splitters>=1.1.0
+chromadb>=1.0.0
+
+# Korean NLP & Search
+kiwipiepy>=0.23.0
+rank-bm25>=0.2.2
+
+# Config & Utils
+python-dotenv>=1.1.0
+python-multipart>=0.0.20
+pydantic[email]>=2.11.0
+
+# Monitoring & Notification
+slack-sdk>=3.35.0
