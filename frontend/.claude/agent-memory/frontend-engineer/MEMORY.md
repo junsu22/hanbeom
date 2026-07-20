@@ -1,0 +1,2 @@
+- [Project structure](project_structure.md) — Next.js 16 App Router, routes, component locations, api.ts shape
+- [Design system](design_system.md) — Catppuccin Mocha/Latte CSS variables, animation classes, card/input/btn utility classes

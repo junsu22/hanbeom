@@ -16,161 +16,203 @@ API_BASE = os.getenv("API_BASE", "http://localhost:8000")
 _API_KEY = os.getenv("API_KEY", "")
 _AUTH_HEADERS = {"Authorization": f"Bearer {_API_KEY}"} if _API_KEY else {}
 _COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
+BUDDY_AVATAR = "assets/buddy.png"
 
 # --- 페이지 설정 ---
-st.set_page_config(page_title="WithBuddy", page_icon="🤝", layout="wide")
+st.set_page_config(
+    page_title="WithBuddy",
+    page_icon=BUDDY_AVATAR,
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
 # --- 세션 초기화 ---
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "dark_mode" not in st.session_state:
-    st.session_state.dark_mode = True
-if "indexed_files" not in st.session_state:
-    st.session_state.indexed_files = {}
+for key, default in [
+    ("messages", []),
+    ("dark_mode", True),
+    ("indexed_files", {}),
+    ("page", "chat"),
+]:
+    if key not in st.session_state:
+        st.session_state[key] = default
 
 
-# --- 테마 CSS ---
-def _get_theme_css(dark: bool) -> str:
-    if dark:
-        return """
-        <style>
-        :root {
-            --bg-primary: #1e1e2e;
-            --bg-secondary: #313244;
-            --bg-surface: #45475a;
-            --text-primary: #cdd6f4;
-            --text-secondary: #a6adc8;
-            --accent: #89b4fa;
-            --accent-hover: #74c7ec;
-            --success: #a6e3a1;
-            --warning: #f9e2af;
-            --border: #585b70;
-        }
-        .stApp { background-color: var(--bg-primary); color: var(--text-primary); }
-        .stChatMessage { border-radius: 12px; }
-        div[data-testid="stSidebar"] {
-            background-color: #181825;
-            border-right: 1px solid var(--border);
-        }
-        div[data-testid="stSidebar"] .stMarkdown { color: var(--text-primary); }
-        .source-chip {
-            display: inline-block; padding: 2px 10px; margin: 2px 4px;
-            background: var(--bg-surface); border-radius: 12px;
-            font-size: 0.78em; color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-        .status-badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 4px 12px; border-radius: 16px;
-            font-size: 0.82em; font-weight: 500;
-        }
-        .status-badge.indexed {
-            background: rgba(166,227,161,0.15); color: var(--success);
-            border: 1px solid rgba(166,227,161,0.3);
-        }
-        .status-badge.pending {
-            background: rgba(249,226,175,0.15); color: var(--warning);
-            border: 1px solid rgba(249,226,175,0.3);
-        }
-        .logo-title {
-            display: flex; align-items: center; gap: 12px;
-            font-size: 1.6em; font-weight: 700; margin-bottom: 4px;
-            color: var(--text-primary);
-        }
-        .logo-subtitle { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 16px; }
-        div[data-testid="stChatInput"] textarea {
-            background-color: var(--bg-secondary) !important;
-            border: 1px solid var(--border) !important;
-            color: var(--text-primary) !important;
-            border-radius: 12px !important;
-        }
-        </style>"""
-    else:
-        return """
-        <style>
-        :root {
-            --bg-primary: #eff1f5;
-            --bg-secondary: #ffffff;
-            --bg-surface: #e6e9ef;
-            --text-primary: #4c4f69;
-            --text-secondary: #6c6f85;
-            --accent: #1e66f5;
-            --success: #40a02b;
-            --warning: #df8e1d;
-            --border: #ccd0da;
-        }
-        .stApp { background-color: var(--bg-primary); color: var(--text-primary); }
-        div[data-testid="stSidebar"] {
-            background-color: #dce0e8;
-            border-right: 1px solid var(--border);
-        }
-        .source-chip {
-            display: inline-block; padding: 2px 10px; margin: 2px 4px;
-            background: var(--bg-surface); border-radius: 12px;
-            font-size: 0.78em; color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-        .status-badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            padding: 4px 12px; border-radius: 16px;
-            font-size: 0.82em; font-weight: 500;
-        }
-        .status-badge.indexed {
-            background: rgba(64,160,43,0.1); color: var(--success);
-            border: 1px solid rgba(64,160,43,0.3);
-        }
-        .status-badge.pending {
-            background: rgba(223,142,29,0.1); color: var(--warning);
-            border: 1px solid rgba(223,142,29,0.3);
-        }
-        .logo-title {
-            display: flex; align-items: center; gap: 12px;
-            font-size: 1.6em; font-weight: 700; margin-bottom: 4px;
-            color: var(--text-primary);
-        }
-        .logo-subtitle { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 16px; }
-        </style>"""
+# --- 테마 ---
+THEME = {
+    True: {  # Dark
+        "bg": "#1e1e2e", "bg2": "#181825", "surface": "#313244",
+        "border": "#45475a", "text": "#cdd6f4", "text2": "#a6adc8",
+        "text3": "#6c7086", "accent": "#89b4fa", "accent2": "#74c7ec",
+        "green": "#a6e3a1", "yellow": "#f9e2af", "red": "#f38ba8",
+        "card": "#181825", "input_bg": "#313244",
+    },
+    False: {  # Light
+        "bg": "#eff1f5", "bg2": "#e6e9ef", "surface": "#dce0e8",
+        "border": "#ccd0da", "text": "#4c4f69", "text2": "#6c6f85",
+        "text3": "#8c8fa1", "accent": "#1e66f5", "accent2": "#209fb5",
+        "green": "#40a02b", "yellow": "#df8e1d", "red": "#d20f39",
+        "card": "#ffffff", "input_bg": "#ffffff",
+    },
+}
 
 
-st.markdown(_get_theme_css(st.session_state.dark_mode), unsafe_allow_html=True)
+def _inject_css():
+    t = THEME[st.session_state.dark_mode]
+    st.markdown(f"""<style>
+    /* 기본 */
+    .stApp {{ background: {t["bg"]}; color: {t["text"]}; }}
+    section[data-testid="stSidebar"] {{
+        background: {t["bg2"]} !important;
+        border-right: 1px solid {t["border"]} !important;
+    }}
+
+    /* 채팅 메시지 카드 */
+    .stChatMessage {{
+        background: {t["card"]} !important;
+        border: 1px solid {t["border"]} !important;
+        border-radius: 16px !important;
+        padding: 16px 20px !important;
+        margin-bottom: 8px !important;
+    }}
+
+    /* 아바타 */
+    div[data-testid="stChatMessageAvatarImage"] {{
+        width: 40px !important; height: 40px !important;
+        min-width: 40px !important;
+    }}
+    div[data-testid="stChatMessageAvatarImage"] img {{
+        width: 40px !important; height: 40px !important;
+        border-radius: 12px !important; object-fit: cover !important;
+        image-rendering: pixelated !important;
+    }}
+
+    /* 입력창 */
+    div[data-testid="stChatInput"] textarea {{
+        background: {t["input_bg"]} !important;
+        border: 1px solid {t["border"]} !important;
+        border-radius: 16px !important;
+        color: {t["text"]} !important;
+        padding: 14px 18px !important;
+        font-size: 0.95em !important;
+    }}
+    div[data-testid="stChatInput"] textarea:focus {{
+        border-color: {t["accent"]} !important;
+        box-shadow: 0 0 0 1px {t["accent"]}40 !important;
+    }}
+
+    /* 버튼 */
+    .stButton > button {{
+        border-radius: 12px !important;
+        font-weight: 500 !important;
+        border: 1px solid {t["border"]} !important;
+        background: {t["surface"]} !important;
+        color: {t["text"]} !important;
+        transition: all 0.15s !important;
+    }}
+    .stButton > button:hover {{
+        background: {t["border"]} !important;
+        transform: translateY(-1px) !important;
+    }}
+
+    /* 액센트 버튼 */
+    .accent-btn > button {{
+        background: {t["accent"]} !important;
+        color: #ffffff !important;
+        border: none !important;
+        font-weight: 600 !important;
+    }}
+    .accent-btn > button:hover {{
+        background: {t["accent2"]} !important;
+    }}
+
+    /* 퀵 질문 칩 */
+    .quick-chip {{
+        display: inline-block;
+        padding: 8px 16px;
+        margin: 4px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        background: {t["surface"]};
+        border: 1px solid {t["border"]};
+        color: {t["text2"]};
+        cursor: pointer;
+    }}
+
+    /* 출처 칩 */
+    .src-chip {{
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 4px 12px; margin: 3px 4px;
+        border-radius: 8px; font-size: 0.8em;
+        background: {t["surface"]}; color: {t["text2"]};
+        border: 1px solid {t["border"]};
+    }}
+
+    /* 상태 배지 */
+    .badge {{
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 12px; margin: 2px 0;
+        border-radius: 12px; font-size: 0.8em; font-weight: 500;
+    }}
+    .badge-ok {{ background: {t["green"]}18; color: {t["green"]}; border: 1px solid {t["green"]}30; }}
+    .badge-wait {{ background: {t["yellow"]}18; color: {t["yellow"]}; border: 1px solid {t["yellow"]}30; }}
+    .badge-err {{ background: {t["red"]}18; color: {t["red"]}; border: 1px solid {t["red"]}30; }}
+
+    /* 환영 화면 */
+    .welcome {{ text-align: center; padding: 60px 0 20px; }}
+    .welcome h1 {{ font-size: 2em; font-weight: 800; color: {t["text"]}; margin: 12px 0 4px; }}
+    .welcome p {{ color: {t["text2"]}; font-size: 1.05em; margin-bottom: 28px; }}
+
+    /* 사이드바 로고 */
+    .sb-logo {{ font-size: 1.25em; font-weight: 700; color: {t["text"]}; }}
+    .sb-sub {{ font-size: 0.8em; color: {t["text3"]}; margin-top: -8px; }}
+
+    /* 사이드바 섹션 */
+    .sb-section {{ font-size: 0.78em; font-weight: 600; color: {t["text3"]}; text-transform: uppercase; letter-spacing: 0.5px; margin: 4px 0; }}
+
+    /* 파일 업로더 */
+    div[data-testid="stFileUploader"] label {{ display: none; }}
+    section[data-testid="stSidebar"] .stDivider {{ margin: 8px 0 !important; }}
+
+    /* Expander */
+    .streamlit-expanderHeader {{ font-size: 0.85em !important; color: {t["text2"]} !important; }}
+
+    /* 탭 스타일 (인덱싱 방식) */
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 2px;
+        background: {t["surface"]};
+        border-radius: 12px;
+        padding: 4px;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        border-radius: 10px !important;
+        font-size: 0.85em !important;
+        padding: 6px 12px !important;
+    }}
+    </style>""", unsafe_allow_html=True)
 
 
-# --- API 호출 헬퍼 ---
+_inject_css()
+
+
+# --- API 헬퍼 ---
 def api_chat(question: str, company_code: str, history: list[dict]) -> dict:
-    """POST /chat — 동기 답변."""
     try:
-        resp = httpx.post(
-            f"{API_BASE}/chat",
-            json={
-                "question": question,
-                "company_code": company_code,
-                "conversation_history": history,
-            },
-            headers=_AUTH_HEADERS,
-            timeout=60,
-        )
-        resp.raise_for_status()
-        return resp.json()
+        r = httpx.post(f"{API_BASE}/chat",
+            json={"question": question, "company_code": company_code, "conversation_history": history},
+            headers=_AUTH_HEADERS, timeout=60)
+        r.raise_for_status()
+        return r.json()
     except httpx.HTTPError as e:
         return {"answer": f"API 연결 실패: {e}", "sources": [], "intent": "error"}
 
 
 def api_chat_stream(question: str, company_code: str, history: list[dict]):
-    """POST /chat/stream — SSE 스트리밍 답변."""
     try:
-        with httpx.stream(
-            "POST",
-            f"{API_BASE}/chat/stream",
-            json={
-                "question": question,
-                "company_code": company_code,
-                "conversation_history": history,
-            },
-            headers=_AUTH_HEADERS,
-            timeout=60,
-        ) as resp:
-            resp.raise_for_status()
-            for line in resp.iter_lines():
+        with httpx.stream("POST", f"{API_BASE}/chat/stream",
+            json={"question": question, "company_code": company_code, "conversation_history": history},
+            headers=_AUTH_HEADERS, timeout=60) as r:
+            r.raise_for_status()
+            for line in r.iter_lines():
                 if line.startswith("data:"):
                     yield line[5:].strip()
     except httpx.HTTPError as e:
@@ -178,196 +220,216 @@ def api_chat_stream(question: str, company_code: str, history: list[dict]):
 
 
 def api_ingest_files(files, company_code: str) -> dict:
-    """POST /knowledge/ingest/files — 파일 인덱싱."""
     try:
         upload_files = [("files", (f.name, f.read(), f.type)) for f in files]
-        resp = httpx.post(
-            f"{API_BASE}/knowledge/ingest/files",
+        r = httpx.post(f"{API_BASE}/knowledge/ingest/files",
             params={"company_code": company_code},
-            files=upload_files,
-            headers=_AUTH_HEADERS,
-            timeout=120,
-        )
-        resp.raise_for_status()
-        return resp.json()
+            files=upload_files, headers=_AUTH_HEADERS, timeout=120)
+        r.raise_for_status()
+        return r.json()
     except httpx.HTTPError as e:
         return {"indexed": 0, "skipped": 0, "error": str(e)}
 
 
-# --- 사이드바 ---
+def api_ingest_text(texts: list[str], company_code: str, names: list[str] | None = None) -> dict:
+    try:
+        r = httpx.post(f"{API_BASE}/knowledge/ingest",
+            json={"texts": texts, "company_code": company_code, "source_names": names},
+            headers=_AUTH_HEADERS, timeout=120)
+        r.raise_for_status()
+        return r.json()
+    except httpx.HTTPError as e:
+        return {"indexed": 0, "skipped": 0, "error": str(e)}
+
+
+# ============================================================
+# 사이드바
+# ============================================================
 with st.sidebar:
-    # 로고 + 타이틀
-    st.markdown('<div class="logo-title">🤝 WithBuddy</div>', unsafe_allow_html=True)
-    st.markdown('<div class="logo-subtitle">AI 지식 어시스턴트</div>', unsafe_allow_html=True)
+    # 로고
+    col_img, col_txt = st.columns([0.18, 0.82])
+    with col_img:
+        st.image(BUDDY_AVATAR, width=36)
+    with col_txt:
+        st.markdown('<div class="sb-logo">WithBuddy</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-sub">AI 지식 어시스턴트 v2</div>', unsafe_allow_html=True)
 
     st.divider()
 
-    # 테마 토글
-    col_label, col_toggle = st.columns([0.7, 0.3])
-    with col_label:
-        st.markdown("🌙 다크 모드" if st.session_state.dark_mode else "☀️ 라이트 모드")
-    with col_toggle:
-        if st.toggle("", value=st.session_state.dark_mode, key="theme_toggle"):
-            if not st.session_state.dark_mode:
-                st.session_state.dark_mode = True
-                st.rerun()
-        else:
-            if st.session_state.dark_mode:
-                st.session_state.dark_mode = False
-                st.rerun()
+    # 테마
+    col_l, col_r = st.columns([0.78, 0.22])
+    with col_l:
+        st.caption("🌙 다크" if st.session_state.dark_mode else "☀️ 라이트")
+    with col_r:
+        new_mode = st.toggle("", value=st.session_state.dark_mode, key="t_toggle")
+        if new_mode != st.session_state.dark_mode:
+            st.session_state.dark_mode = new_mode
+            st.rerun()
 
     st.divider()
 
-    # 조직 설정
-    st.markdown("**⚙️ 조직 설정**")
-    company_code = st.text_input(
-        "조직 코드",
-        value="default",
-        help="멀티테넌트 격리 키 (영문, 숫자, -, _ 사용)",
-        label_visibility="collapsed",
-        placeholder="조직 코드 입력",
-    )
+    # 조직
+    st.markdown('<div class="sb-section">조직 설정</div>', unsafe_allow_html=True)
+    company_code = st.text_input("조직 코드", value="default",
+        label_visibility="collapsed", placeholder="조직 코드 (영문, 숫자, -, _)")
     if not _COMPANY_CODE_RE.match(company_code):
-        st.error("영문, 숫자, -, _ 만 사용 가능 (최대 50자)")
+        st.error("영문, 숫자, -, _ 만 사용 (최대 50자)")
         st.stop()
 
     st.divider()
 
-    # 문서 업로드
-    st.markdown("**📁 문서 관리**")
+    # 문서 인덱싱
+    st.markdown('<div class="sb-section">문서 인덱싱</div>', unsafe_allow_html=True)
 
-    uploaded_files = st.file_uploader(
-        "파일 업로드",
-        type=["txt", "md", "pdf", "docx", "doc"],
-        accept_multiple_files=True,
-        label_visibility="collapsed",
-    )
+    tab_file, tab_notion, tab_image = st.tabs(["📄 파일", "📝 노션", "🖼️ 이미지"])
 
-    if uploaded_files:
-        for f in uploaded_files:
-            safe_name = html.escape(f.name)
-            status = "indexed" if f.name in st.session_state.indexed_files else "pending"
-            label = "인덱싱 완료" if status == "indexed" else "대기 중"
-            st.markdown(
-                f'<span class="status-badge {status}">📄 {safe_name} — {label}</span>',
-                unsafe_allow_html=True,
-            )
+    with tab_file:
+        files = st.file_uploader("업로드", type=["txt", "md", "pdf", "docx", "doc"],
+            accept_multiple_files=True, label_visibility="collapsed", key="file_upload")
+        if files:
+            for f in files:
+                safe = html.escape(f.name)
+                done = f.name in st.session_state.indexed_files
+                cls = "badge-ok" if done else "badge-wait"
+                lbl = "완료" if done else "대기"
+                st.markdown(f'<span class="badge {cls}">📄 {safe} · {lbl}</span>', unsafe_allow_html=True)
 
-        if st.button("🚀 인덱싱 시작", use_container_width=True):
-            with st.spinner("인덱싱 중..."):
-                result = api_ingest_files(uploaded_files, company_code)
-            if "error" in result:
-                st.error(f"실패: {result['error']}")
-            else:
-                for f in uploaded_files:
-                    st.session_state.indexed_files[f.name] = True
-                st.success(f"신규 {result['indexed']}청크 · 스킵 {result['skipped']}청크")
-                st.rerun()
+            st.markdown('<div class="accent-btn">', unsafe_allow_html=True)
+            if st.button("🚀 인덱싱", use_container_width=True, key="btn_ingest_file"):
+                with st.spinner("인덱싱 중..."):
+                    result = api_ingest_files(files, company_code)
+                if "error" in result:
+                    st.error(result["error"])
+                else:
+                    for f in files:
+                        st.session_state.indexed_files[f.name] = True
+                    st.success(f"✅ {result['indexed']}청크 · 스킵 {result['skipped']}")
+                    st.rerun()
+            st.markdown("</div>", unsafe_allow_html=True)
+
+    with tab_notion:
+        notion_url = st.text_input("노션 페이지 URL", placeholder="https://notion.so/...",
+            label_visibility="collapsed", key="notion_url")
+        st.caption("노션 페이지를 붙여넣으면 내용을 자동 인덱싱합니다")
+        if notion_url:
+            st.markdown('<div class="accent-btn">', unsafe_allow_html=True)
+            if st.button("📝 노션 인덱싱", use_container_width=True, key="btn_notion"):
+                st.info("🚧 노션 인덱싱은 준비 중입니다")
+            st.markdown("</div>", unsafe_allow_html=True)
+
+    with tab_image:
+        images = st.file_uploader("이미지 업로드", type=["png", "jpg", "jpeg", "webp"],
+            accept_multiple_files=True, label_visibility="collapsed", key="image_upload")
+        st.caption("VLM으로 이미지 내 텍스트를 추출하여 인덱싱합니다")
+        if images:
+            for img in images:
+                st.image(img, width=120, caption=img.name)
+            st.markdown('<div class="accent-btn">', unsafe_allow_html=True)
+            if st.button("🖼️ OCR 인덱싱", use_container_width=True, key="btn_ocr"):
+                st.info("🚧 VLM 이미지 OCR은 준비 중입니다")
+            st.markdown("</div>", unsafe_allow_html=True)
 
     # 인덱싱 현황
     if st.session_state.indexed_files:
-        st.markdown("---")
-        st.markdown(f"**📚 인덱싱된 문서** ({len(st.session_state.indexed_files)})")
-        for name in st.session_state.indexed_files:
-            col_name, col_del = st.columns([0.8, 0.2])
-            with col_name:
+        st.divider()
+        st.markdown('<div class="sb-section">인덱싱 완료</div>', unsafe_allow_html=True)
+        for name in list(st.session_state.indexed_files):
+            col_n, col_d = st.columns([0.85, 0.15])
+            with col_n:
                 st.caption(f"📄 {name}")
-            with col_del:
-                if st.button("🗑️", key=f"del_{name}"):
+            with col_d:
+                if st.button("✕", key=f"del_{name}"):
                     del st.session_state.indexed_files[name]
                     st.rerun()
 
     st.divider()
-
     if st.button("🗑️ 대화 초기화", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
 
-    # 하단 정보
     st.markdown("---")
-    st.caption("WithBuddy v2.0 · RAG + Multi-Agent")
+    st.caption("WithBuddy v2 · RAG · Multi-Agent · VLM")
 
 
-# --- 채팅 영역 ---
+# ============================================================
+# 메인 채팅
+# ============================================================
+
+# 빈 상태 환영 화면
 if not st.session_state.messages:
-    # 빈 상태 안내
-    st.markdown("")
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
+        st.markdown('<div class="welcome">', unsafe_allow_html=True)
+
+        # 버디 마스코트
+        c1, c2, c3 = st.columns([1, 0.6, 1])
+        with c2:
+            st.image(BUDDY_AVATAR, width=130)
+
         st.markdown(
-            '<div style="text-align:center; padding: 60px 0 20px;">'
-            '<div style="font-size: 3em;">🤝</div>'
-            '<div class="logo-title" style="justify-content:center;">WithBuddy</div>'
-            '<div class="logo-subtitle" style="text-align:center;">'
-            "문서를 업로드하고 무엇이든 물어보세요!</div>"
+            "<h1>WithBuddy</h1>"
+            "<p>문서를 업로드하고 무엇이든 물어보세요!<br>"
+            "파일, 노션, 이미지 — 어떤 형태든 지식으로 만들어드려요.</p>"
             "</div>",
             unsafe_allow_html=True,
         )
 
-        # 퀵 질문 예시
-        examples = ["이 문서의 핵심 내용을 요약해줘", "정책 변경 사항이 있어?", "절차가 어떻게 돼?"]
+        # 퀵 질문
+        examples = [
+            ("📄", "이 문서의 핵심을 요약해줘"),
+            ("🔍", "정책이 최근에 바뀐 게 있어?"),
+            ("📋", "절차가 어떻게 돼?"),
+            ("💡", "이 내용을 쉽게 설명해줘"),
+        ]
         cols = st.columns(len(examples))
-        for i, ex in enumerate(examples):
+        for i, (icon, text) in enumerate(examples):
             with cols[i]:
-                if st.button(ex, key=f"example_{i}", use_container_width=True):
-                    st.session_state.messages.append({"role": "user", "content": ex})
+                if st.button(f"{icon} {text}", key=f"ex_{i}", use_container_width=True):
+                    st.session_state.messages.append({"role": "user", "content": text})
                     st.rerun()
 
-# 대화 히스토리 렌더링
+# 대화 히스토리
 for msg in st.session_state.messages:
-    avatar = "🤝" if msg["role"] == "assistant" else "👤"
+    avatar = BUDDY_AVATAR if msg["role"] == "assistant" else "👤"
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(msg["content"])
         if msg.get("sources"):
-            with st.expander("📎 출처 보기", expanded=False):
+            with st.expander("📎 출처", expanded=False):
                 for src in msg["sources"]:
-                    source_name = src.get("source", "알 수 없음")
-                    content_preview = src.get("content", "")[:120]
-                    st.markdown(
-                        f'<span class="source-chip">📄 {source_name}</span> {content_preview}...',
-                        unsafe_allow_html=True,
-                    )
+                    sn = html.escape(src.get("source", ""))
+                    preview = html.escape(src.get("content", "")[:100])
+                    st.markdown(f'<span class="src-chip">📄 {sn}</span> {preview}...', unsafe_allow_html=True)
 
 # 채팅 입력
-if question := st.chat_input("💬 무엇이든 물어보세요!"):
+if question := st.chat_input("사소한 것도 괜찮아요, 버디에게 무엇이든 물어보세요!"):
     st.session_state.messages.append({"role": "user", "content": question})
     with st.chat_message("user", avatar="👤"):
         st.markdown(question)
 
-    with st.chat_message("assistant", avatar="🤝"):
-        history = [
-            {"role": m["role"], "content": m["content"]}
-            for m in st.session_state.messages[:-1]
-        ]
-
-        # SSE 스트리밍 시도, 실패 시 동기 폴백
-        answer_placeholder = st.empty()
+    with st.chat_message("assistant", avatar=BUDDY_AVATAR):
+        history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages[:-1]]
+        ph = st.empty()
         full_answer = ""
         sources = []
 
         try:
             for chunk in api_chat_stream(question, company_code, history):
                 full_answer += chunk
-                answer_placeholder.markdown(full_answer + "▌")
-            answer_placeholder.markdown(full_answer)
+                ph.markdown(full_answer + " ▌")
+            ph.markdown(full_answer)
         except Exception:
             result = api_chat(question, company_code, history)
             full_answer = result["answer"]
             sources = result.get("sources", [])
-            answer_placeholder.markdown(full_answer)
+            ph.markdown(full_answer)
 
         if sources:
-            with st.expander("📎 출처 보기", expanded=False):
+            with st.expander("📎 출처", expanded=False):
                 for src in sources:
-                    source_name = src.get("source", "알 수 없음")
-                    content_preview = src.get("content", "")[:120]
-                    st.markdown(
-                        f'<span class="source-chip">📄 {source_name}</span> {content_preview}...',
-                        unsafe_allow_html=True,
-                    )
+                    sn = html.escape(src.get("source", ""))
+                    preview = html.escape(src.get("content", "")[:100])
+                    st.markdown(f'<span class="src-chip">📄 {sn}</span> {preview}...', unsafe_allow_html=True)
 
     st.session_state.messages.append({
-        "role": "assistant",
-        "content": full_answer,
-        "sources": sources,
+        "role": "assistant", "content": full_answer, "sources": sources,
     })

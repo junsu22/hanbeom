@@ -1,0 +1,262 @@
+"use client";
+
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import Sidebar from "@/components/Sidebar";
+import ChatMessage from "@/components/ChatMessage";
+import ChatInput from "@/components/ChatInput";
+import WelcomeScreen from "@/components/WelcomeScreen";
+import { chatStream, chatSync } from "@/lib/api";
+import type { Message, ConversationTurn } from "@/types/chat";
+
+interface Session {
+  companyCode: string;
+  name: string;
+}
+
+export default function ChatPage() {
+  const router = useRouter();
+  const [session, setSession] = useState<Session | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [indexedFiles, setIndexedFiles] = useState<Record<string, boolean>>({});
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  // Auth guard — read session from sessionStorage
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("wb_session");
+      if (!raw) { router.replace("/"); return; }
+      const parsed: Session = JSON.parse(raw);
+      if (!parsed.companyCode || !parsed.name) { router.replace("/"); return; }
+      setSession(parsed);
+    } catch {
+      router.replace("/");
+    }
+  }, [router]);
+
+  // Sync theme
+  useEffect(() => {
+    const current = document.documentElement.getAttribute("data-theme");
+    setTheme(current === "light" ? "light" : "dark");
+  }, []);
+
+  // Auto-scroll
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const toggleTheme = useCallback(() => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+    try { sessionStorage.setItem("wb_theme", next); } catch { /* ignore */ }
+  }, [theme]);
+
+  const handleLogout = useCallback(() => {
+    try { sessionStorage.removeItem("wb_session"); } catch { /* ignore */ }
+    router.replace("/");
+  }, [router]);
+
+  const handleSend = useCallback(async (question: string) => {
+    if (!session) return;
+
+    const userMsg: Message = { role: "user", content: question };
+    setMessages((prev) => [...prev, userMsg]);
+    setIsStreaming(true);
+
+    const history: ConversationTurn[] = messages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
+    // Add an empty bot message placeholder
+    const botPlaceholder: Message = { role: "assistant", content: "", sources: [] };
+    setMessages((prev) => [...prev, botPlaceholder]);
+
+    try {
+      let fullAnswer = "";
+      for await (const chunk of chatStream(question, session.companyCode, history)) {
+        fullAnswer += chunk;
+        setMessages((prev) => {
+          const updated = [...prev];
+          updated[updated.length - 1] = {
+            ...updated[updated.length - 1],
+            content: fullAnswer,
+          };
+          return updated;
+        });
+      }
+    } catch {
+      // Fallback to sync
+      try {
+        const result = await chatSync(question, session.companyCode, history);
+        setMessages((prev) => {
+          const updated = [...prev];
+          updated[updated.length - 1] = {
+            role: "assistant",
+            content: result.answer,
+            sources: result.sources,
+            intent: result.intent,
+          };
+          return updated;
+        });
+      } catch (err) {
+        setMessages((prev) => {
+          const updated = [...prev];
+          updated[updated.length - 1] = {
+            role: "assistant",
+            content: `연결 오류가 발생했어요. 잠시 후 다시 시도해주세요.\n\n_${String(err)}_`,
+          };
+          return updated;
+        });
+      }
+    }
+
+    setIsStreaming(false);
+  }, [session, messages]);
+
+  // Loading state while auth check happens
+  if (!session) {
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "var(--bg)",
+        }}
+      >
+        <div style={{ display: "flex", gap: 6 }}>
+          <span className="bounce-dot" />
+          <span className="bounce-dot" />
+          <span className="bounce-dot" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", height: "100vh", overflow: "hidden", background: "var(--bg)" }}>
+      {/* Sidebar */}
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        companyCode={session.companyCode}
+        userName={session.name}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onClearChat={() => setMessages([])}
+        onLogout={handleLogout}
+        indexedFiles={indexedFiles}
+        onIndexedUpdate={setIndexedFiles}
+      />
+
+      {/* Main area */}
+      <main
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          background: "var(--bg)",
+          minWidth: 0,
+        }}
+      >
+        {/* Top bar */}
+        <header
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "12px 20px",
+            borderBottom: "1px solid var(--border)",
+            background: "var(--bg)",
+            flexShrink: 0,
+          }}
+        >
+          {!sidebarOpen && (
+            <button
+              onClick={() => setSidebarOpen(true)}
+              aria-label="사이드바 열기"
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: "var(--surface)",
+                border: "1px solid var(--border)",
+                color: "var(--text2)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+          )}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--text)" }}>
+              WithBuddy 2.0
+            </span>
+            <span
+              style={{
+                marginLeft: 10,
+                fontSize: "0.75rem",
+                color: "var(--text3)",
+              }}
+            >
+              {session.companyCode} · {session.name}
+            </span>
+          </div>
+          {isStreaming && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: "0.75rem",
+                color: "var(--accent)",
+              }}
+            >
+              <div style={{ display: "flex", gap: 4 }}>
+                <span className="bounce-dot" style={{ width: 5, height: 5 }} />
+                <span className="bounce-dot" style={{ width: 5, height: 5 }} />
+                <span className="bounce-dot" style={{ width: 5, height: 5 }} />
+              </div>
+              답변 생성 중
+            </div>
+          )}
+        </header>
+
+        {/* Messages or Welcome */}
+        {messages.length === 0 ? (
+          <WelcomeScreen userName={session.name} onQuickQuestion={handleSend} />
+        ) : (
+          <div
+            style={{ flex: 1, overflowY: "auto", padding: "8px 0" }}
+          >
+            <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 16px" }}>
+              {messages.map((msg, i) => (
+                <ChatMessage key={i} message={msg} isLatest={i === messages.length - 1} />
+              ))}
+              {/* Typing indicator is now handled inside ChatMessage */}
+              <div ref={chatEndRef} />
+            </div>
+          </div>
+        )}
+
+        {/* Input */}
+        <ChatInput onSend={handleSend} disabled={isStreaming} />
+      </main>
+    </div>
+  );
+}
