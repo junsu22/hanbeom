@@ -1,9 +1,17 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.config import settings
 from app.database import Base, engine
 from app.routers import chat, company, knowledge, user
+
+# LangSmith 트레이싱 — 환경변수 설정 (langchain이 자동 감지)
+if settings.LANGCHAIN_TRACING_V2.lower() == "true" and settings.LANGCHAIN_API_KEY:
+    os.environ["LANGCHAIN_TRACING_V2"] = "true"
+    os.environ["LANGCHAIN_API_KEY"] = settings.LANGCHAIN_API_KEY
+    os.environ["LANGCHAIN_PROJECT"] = settings.LANGCHAIN_PROJECT
 
 
 @asynccontextmanager
