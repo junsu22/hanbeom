@@ -1,12 +1,18 @@
-from fastapi import APIRouter, Depends, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, UploadFile
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import verify_api_key
+from app.config import settings
 from app.database import get_db
 from app.services.ingestion import ingest_documents
 from app.services.no_result import get_no_results
 
-router = APIRouter(prefix="/knowledge", tags=["Knowledge"])
+router = APIRouter(
+    prefix="/knowledge",
+    tags=["Knowledge"],
+    dependencies=[Depends(verify_api_key)],
+)
 
 
 class IngestTextRequest(BaseModel):
@@ -29,11 +35,19 @@ async def ingest_text(body: IngestTextRequest):
 @router.post("/ingest/files")
 async def ingest_files(company_code: str, files: list[UploadFile]):
     """파일 업로드 → 텍스트 추출 → 인덱싱."""
+    if len(files) > settings.MAX_FILES:
+        raise HTTPException(400, f"최대 {settings.MAX_FILES}개 파일만 업로드 가능합니다")
+
     texts = []
     names = []
     for file in files:
         content = await file.read()
-        texts.append(content.decode("utf-8"))
+        if len(content) > settings.MAX_FILE_SIZE:
+            raise HTTPException(413, f"파일 '{file.filename}'이 크기 제한({settings.MAX_FILE_SIZE // 1024 // 1024}MB)을 초과합니다")
+        try:
+            texts.append(content.decode("utf-8"))
+        except UnicodeDecodeError:
+            raise HTTPException(400, f"파일 '{file.filename}'은 UTF-8 텍스트가 아닙니다")
         names.append(file.filename or "unknown")
 
     result = await ingest_documents(

@@ -46,7 +46,7 @@ async def _search_single(
 ) -> list[Document]:
     """단일 쿼리에 대해 BM25 + 벡터 병렬 검색 후 RRF 병합."""
     expanded = expand_synonyms(query)
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
 
     vector_task = loop.run_in_executor(
         _executor, _vector_search, query, company_code, top_k
@@ -89,25 +89,26 @@ def _bm25_search(
 
     scores = bm25.get_scores(tokens)
 
-    scored_pairs = sorted(
-        zip(doc_ids, scores), key=lambda x: x[1], reverse=True
-    )[:top_k]
+    # 0점 이하 필터링 후 정렬
+    scored_pairs = [
+        (doc_id, score) for doc_id, score in zip(doc_ids, scores) if score > 0
+    ]
+    scored_pairs.sort(key=lambda x: x[1], reverse=True)
+    scored_pairs = scored_pairs[:top_k]
 
-    # ChromaDB에서 문서 내용 가져오기
+    if not scored_pairs:
+        return []
+
+    # 배치 조회 (N+1 방지)
+    fetch_ids = [doc_id for doc_id, _ in scored_pairs]
     vectorstore = get_vectorstore()
-    collection = vectorstore._collection
+    fetched = vectorstore.get_by_ids(fetch_ids)
 
+    score_map = {doc_id: score for doc_id, score in scored_pairs}
     results = []
-    for doc_id, score in scored_pairs:
-        if score <= 0:
-            continue
-        fetched = collection.get(ids=[doc_id])
-        if fetched and fetched["documents"]:
-            doc = Document(
-                page_content=fetched["documents"][0],
-                metadata=fetched["metadatas"][0] if fetched["metadatas"] else {},
-            )
-            results.append((doc, score))
+    for doc in fetched:
+        doc_score = score_map.get(doc.id, 0)
+        results.append((doc, doc_score))
 
     return results
 
@@ -116,7 +117,7 @@ def _rrf_merge(
     vector_results: list[tuple[Document, float]],
     bm25_results: list[tuple[Document, float]],
     top_k: int,
-    k: int = 60,
+    rrf_k: int = 60,
 ) -> list[Document]:
     """Reciprocal Rank Fusion으로 두 검색 결과를 병합한다."""
     scores: dict[str, float] = {}
@@ -124,13 +125,13 @@ def _rrf_merge(
 
     for rank, (doc, _) in enumerate(vector_results):
         key = doc.metadata.get("content_hash", doc.page_content[:100])
-        scores[key] = scores.get(key, 0) + 1.0 / (k + rank + 1)
+        scores[key] = scores.get(key, 0) + 1.0 / (rrf_k + rank + 1)
         doc_map[key] = doc
 
     for rank, (doc, _) in enumerate(bm25_results):
         key = doc.metadata.get("content_hash", doc.page_content[:100])
-        scores[key] = scores.get(key, 0) + 1.0 / (k + rank + 1)
+        scores[key] = scores.get(key, 0) + 1.0 / (rrf_k + rank + 1)
         doc_map[key] = doc
 
     sorted_keys = sorted(scores, key=scores.get, reverse=True)[:top_k]
-    return [doc_map[k] for k in sorted_keys]
+    return [doc_map[key] for key in sorted_keys]

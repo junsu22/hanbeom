@@ -2,11 +2,16 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import verify_api_key
 from app.database import get_db
 from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyResponse
 
-router = APIRouter(prefix="/companies", tags=["Companies"])
+router = APIRouter(
+    prefix="/companies",
+    tags=["Companies"],
+    dependencies=[Depends(verify_api_key)],
+)
 
 
 @router.post("", response_model=CompanyResponse, status_code=201)

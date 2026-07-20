@@ -1,7 +1,8 @@
 """ChromaDB 벡터스토어 + BM25 인덱스 관리."""
 
 import hashlib
-import pickle
+import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -12,6 +13,15 @@ from app.ai.core.embeddings import get_embeddings
 from app.config import settings
 
 BM25_CACHE_DIR = Path(settings.CHROMA_PERSIST_DIR) / "bm25_cache"
+
+_COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
+
+
+def validate_company_code(code: str) -> str:
+    """company_code 입력 검증 — 경로 조작 방지."""
+    if not _COMPANY_CODE_RE.match(code):
+        raise ValueError(f"Invalid company_code: {code}")
+    return code
 
 
 @lru_cache(maxsize=1)
@@ -29,18 +39,21 @@ def content_hash(text: str) -> str:
 
 
 def save_bm25_index(company_code: str, corpus: list[list[str]], doc_ids: list[str]):
-    """BM25 인덱스를 디스크에 캐시."""
+    """BM25 인덱스를 JSON으로 디스크에 캐시."""
+    company_code = validate_company_code(company_code)
     BM25_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    bm25 = BM25Okapi(corpus)
-    cache_path = BM25_CACHE_DIR / f"{company_code}.pkl"
-    with open(cache_path, "wb") as f:
-        pickle.dump({"bm25": bm25, "doc_ids": doc_ids, "corpus": corpus}, f)
+    cache_path = BM25_CACHE_DIR / f"{company_code}.json"
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump({"corpus": corpus, "doc_ids": doc_ids}, f, ensure_ascii=False)
 
 
 def load_bm25_index(company_code: str) -> dict | None:
-    """캐시된 BM25 인덱스 로드."""
-    cache_path = BM25_CACHE_DIR / f"{company_code}.pkl"
+    """캐시된 BM25 인덱스 로드 후 BM25Okapi 재구축."""
+    company_code = validate_company_code(company_code)
+    cache_path = BM25_CACHE_DIR / f"{company_code}.json"
     if not cache_path.exists():
         return None
-    with open(cache_path, "rb") as f:
-        return pickle.load(f)
+    with open(cache_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    data["bm25"] = BM25Okapi(data["corpus"])
+    return data

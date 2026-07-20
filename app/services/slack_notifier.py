@@ -2,7 +2,7 @@
 
 import logging
 
-from slack_sdk import WebClient
+from slack_sdk.web.async_client import AsyncWebClient
 from slack_sdk.errors import SlackApiError
 
 from app.config import settings
@@ -10,10 +10,10 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 
-def _get_slack_client() -> WebClient | None:
+def _get_slack_client() -> AsyncWebClient | None:
     if not settings.SLACK_BOT_TOKEN:
         return None
-    return WebClient(token=settings.SLACK_BOT_TOKEN)
+    return AsyncWebClient(token=settings.SLACK_BOT_TOKEN)
 
 
 async def notify_no_result(question: str, company_code: str):
@@ -30,7 +30,7 @@ async def notify_no_result(question: str, company_code: str):
     )
 
     try:
-        client.chat_postMessage(
+        await client.chat_postMessage(
             channel=settings.SLACK_CHANNEL_ID,
             text=text,
         )
