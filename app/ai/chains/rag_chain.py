@@ -97,7 +97,7 @@ async def run_rag_stream(
         yield NO_RESULT_MSG
         return
 
-    # 고위험 질문 → 스트리밍 억제 후 LLM Judge 검증
+    # 고위험 질문 → 스트리밍 억제 후 LLM Judge 사전 검증
     if await _is_high_risk(question):
         answer = await generate_answer(
             question, documents, company_code, conversation_history
@@ -109,11 +109,18 @@ async def run_rag_stream(
             yield answer
         return
 
-    # 일반 질문 → SSE 스트리밍
+    # 일반 질문 → SSE 스트리밍 + 사후 LLM Judge 검증
+    full_answer = ""
     async for chunk in generate_answer_stream(
         question, documents, company_code, conversation_history
     ):
+        full_answer += chunk
         yield chunk
+
+    # 스트리밍 완료 후 사후 검증 — 문제 발견 시 정정 메시지 전송
+    is_safe = await llm_judge(question, full_answer, documents)
+    if not is_safe:
+        yield "\n\n---\n⚠️ 위 답변의 정확성이 확인되지 않았습니다. 담당 부서에 문의해 주세요."
 
 
 async def _is_high_risk(question: str) -> bool:

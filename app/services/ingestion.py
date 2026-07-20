@@ -24,11 +24,10 @@ async def ingest_documents(
         {"indexed": 신규 청크 수, "skipped": 중복 스킵 수}
     """
     vectorstore = get_vectorstore()
-    collection = vectorstore._collection
 
     all_chunks: list[Document] = []
     for i, text in enumerate(texts):
-        source = source_names[i] if source_names else f"doc_{i}"
+        source = source_names[i] if source_names and i < len(source_names) else f"doc_{i}"
         chunks = text_splitter.split_text(text)
         for chunk in chunks:
             all_chunks.append(
@@ -42,13 +41,20 @@ async def ingest_documents(
                 )
             )
 
-    # 중복 감지: content_hash 기준
-    existing = collection.get(where={"company_code": company_code})
-    existing_hashes = set()
-    if existing and existing["metadatas"]:
-        existing_hashes = {
-            m.get("content_hash") for m in existing["metadatas"] if m
-        }
+    # 중복 감지: content_hash 기준 — 공개 API 사용
+    existing_docs = vectorstore.similarity_search(
+        "", k=0, filter={"company_code": company_code}
+    )
+    # similarity_search k=0이 빈 결과를 줄 수 있으므로 get으로 대체
+    existing_hashes: set[str] = set()
+    try:
+        results = vectorstore.get(where={"company_code": company_code})
+        if results and results.get("metadatas"):
+            existing_hashes = {
+                m.get("content_hash") for m in results["metadatas"] if m
+            }
+    except Exception:
+        pass
 
     new_chunks = [
         c for c in all_chunks if c.metadata["content_hash"] not in existing_hashes
@@ -58,7 +64,7 @@ async def ingest_documents(
     if new_chunks:
         vectorstore.add_documents(new_chunks)
 
-    # BM25 인덱스 재구축 (전체 문서 대상)
+    # BM25 인덱스 재구축
     _rebuild_bm25(company_code, vectorstore)
 
     return {"indexed": len(new_chunks), "skipped": skipped}
@@ -66,10 +72,12 @@ async def ingest_documents(
 
 def _rebuild_bm25(company_code: str, vectorstore):
     """해당 company_code의 전체 문서로 BM25 인덱스를 재구축한다."""
-    collection = vectorstore._collection
-    results = collection.get(where={"company_code": company_code})
+    try:
+        results = vectorstore.get(where={"company_code": company_code})
+    except Exception:
+        return
 
-    if not results or not results["documents"]:
+    if not results or not results.get("documents"):
         return
 
     corpus = [tokenize(doc) for doc in results["documents"]]

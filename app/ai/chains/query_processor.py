@@ -23,6 +23,7 @@ REWRITE_PROMPT = """이전 대화 맥락을 반영하여 후속 질문을 독립
 {question}"""
 
 # 동의어 사전 — 회사별로 확장 가능하도록 설계
+# TODO: DB 또는 설정 파일에서 회사별 동의어를 로드하는 메커니즘 구현
 SYNONYMS: dict[str, list[str]] = {}
 
 

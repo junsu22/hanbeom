@@ -7,14 +7,10 @@ from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
 from app.ai.core.llm import get_llm
 from app.ai.prompts.system import build_system_messages
+from app.services.no_result import NO_RESULT_KEYWORDS
 
 # 선행 버퍼 크기: no_result 조기 감지용
 PREFETCH_BUFFER_SIZE = 120
-
-NO_RESULT_KEYWORDS = [
-    "찾지 못했습니다", "확인되지 않습니다", "등록된 문서에",
-    "관련 내용이 없", "답변드리기 어렵", "정보가 없",
-]
 
 
 def _build_messages(

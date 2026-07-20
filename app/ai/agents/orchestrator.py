@@ -5,6 +5,7 @@ Intent 분류와 RAG 파이프라인을 하나의 그래프로 통합.
 """
 
 import json
+from functools import lru_cache
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
@@ -93,14 +94,9 @@ def build_orchestrator_graph() -> StateGraph:
     return graph.compile()
 
 
-_graph = None
-
-
+@lru_cache(maxsize=1)
 def _get_graph():
-    global _graph
-    if _graph is None:
-        _graph = build_orchestrator_graph()
-    return _graph
+    return build_orchestrator_graph()
 
 
 async def classify_intent(question: str) -> tuple[str, str]:

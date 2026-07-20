@@ -19,10 +19,11 @@ async def chat(
     db: AsyncSession = Depends(get_db),
 ):
     """동기 답변 엔드포인트."""
+    history = [t.model_dump() for t in request.conversation_history]
     result = await run_rag(
         question=request.question,
         company_code=request.company_code,
-        conversation_history=request.conversation_history,
+        conversation_history=history,
     )
 
     if detect_no_result(result["answer"]):
@@ -36,12 +37,14 @@ async def chat(
 async def chat_stream(request: ChatRequest):
     """SSE 스트리밍 답변 엔드포인트."""
 
+    history = [t.model_dump() for t in request.conversation_history]
+
     async def generate():
         full_answer = ""
         async for chunk in run_rag_stream(
             question=request.question,
             company_code=request.company_code,
-            conversation_history=request.conversation_history,
+            conversation_history=history,
         ):
             full_answer += chunk
             yield {"data": chunk}
