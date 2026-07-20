@@ -91,3 +91,62 @@ export async function healthCheck(): Promise<boolean> {
     return false;
   }
 }
+
+// ─── Dashboard ───────────────────────────────────────────────
+
+export interface DashboardStats {
+  total_questions: number;
+  no_result_rate: number;
+  total_documents: number;
+}
+
+export interface NoResultItem {
+  question: string;
+  count: number;
+}
+
+export async function getDashboardStats(companyCode: string): Promise<DashboardStats> {
+  const res = await fetch(
+    `${API_BASE}/dashboard/stats?company_code=${encodeURIComponent(companyCode)}`,
+    { headers }
+  );
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+export async function getNoResultTop(
+  companyCode: string,
+  days = 7
+): Promise<NoResultItem[]> {
+  const res = await fetch(
+    `${API_BASE}/dashboard/no-result-top?company_code=${encodeURIComponent(companyCode)}&days=${days}`,
+    { headers }
+  );
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+// ─── Knowledge / Documents ───────────────────────────────────
+
+export interface DocumentItem {
+  source: string;
+  chunk_count: number;
+  indexed_at: string;
+}
+
+export async function getDocuments(companyCode: string): Promise<DocumentItem[]> {
+  const res = await fetch(
+    `${API_BASE}/knowledge/documents?company_code=${encodeURIComponent(companyCode)}`,
+    { headers }
+  );
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return res.json();
+}
+
+export async function deleteDocument(companyCode: string, source: string): Promise<void> {
+  const res = await fetch(
+    `${API_BASE}/knowledge/documents?company_code=${encodeURIComponent(companyCode)}&source=${encodeURIComponent(source)}`,
+    { method: "DELETE", headers }
+  );
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+}

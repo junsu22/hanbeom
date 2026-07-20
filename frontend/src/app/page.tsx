@@ -212,7 +212,7 @@ export default function LoginPage() {
               { icon: "📄", label: "PDF / DOCX / TXT" },
               { icon: "🔍", label: "RAG 기반 검색" },
               { icon: "💬", label: "실시간 스트리밍" },
-              { icon: "🖼️", label: "VLM 이미지 분석" },
+              { icon: "🛡️", label: "품질 검증 (LLM Judge)" },
             ].map((f) => (
               <span
                 key={f.label}
@@ -240,7 +240,7 @@ export default function LoginPage() {
           style={{ fontSize: "0.75rem", color: "var(--text3)" }}
           className="animate-fade-in"
         >
-          WithBuddy 2.0 · RAG · Multi-Agent · VLM
+          WithBuddy 2.0 · RAG · Multi-Agent
         </p>
       </div>
 

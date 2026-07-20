@@ -1,6 +1,8 @@
+import logging
 import re
+from collections import defaultdict
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile
 from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +12,8 @@ from app.database import get_db
 from app.services.file_parser import extract_text
 from app.services.ingestion import ingest_documents
 from app.services.no_result import get_no_results
+
+logger = logging.getLogger(__name__)
 
 _COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
 
@@ -108,3 +112,89 @@ async def cluster_no_results(company_code: str | None = None):
         _check_company_code(company_code)
     # TODO: 군집화 연동
     return []
+
+
+@router.get("/documents")
+async def list_documents(company_code: str = Query(...)):
+    """인덱싱된 문서 목록 조회."""
+    company_code = _check_company_code(company_code)
+
+    try:
+        from app.ai.core.vectorstore import get_vectorstore
+
+        vs = get_vectorstore()
+        results = vs.get(where={"company_code": company_code})
+    except Exception as e:
+        logger.error("문서 목록 조회 실패 (company=%s): %s", company_code, e)
+        raise HTTPException(500, "문서 목록 조회에 실패했습니다")
+
+    if not results or not results.get("metadatas"):
+        return []
+
+    # source별 그룹핑
+    source_map: dict[str, dict] = defaultdict(lambda: {"chunk_count": 0, "indexed_at": None})
+    for meta in results["metadatas"]:
+        if not meta:
+            continue
+        source = meta.get("source", "unknown")
+        source_map[source]["chunk_count"] += 1
+        # indexed_at: 메타데이터에 시간이 없으므로 None 유지
+
+    return [
+        {
+            "source": source,
+            "chunk_count": info["chunk_count"],
+            "indexed_at": info["indexed_at"],
+        }
+        for source, info in sorted(source_map.items())
+    ]
+
+
+@router.delete("/documents")
+async def delete_document(
+    company_code: str = Query(...),
+    source: str = Query(...),
+):
+    """특정 문서의 모든 청크를 ChromaDB에서 삭제."""
+    company_code = _check_company_code(company_code)
+
+    try:
+        from app.ai.core.vectorstore import get_vectorstore
+
+        vs = get_vectorstore()
+        results = vs.get(
+            where={"company_code": company_code},
+        )
+    except Exception as e:
+        logger.error("문서 삭제 조회 실패 (company=%s, source=%s): %s", company_code, source, e)
+        raise HTTPException(500, "문서 삭제에 실패했습니다")
+
+    if not results or not results.get("ids"):
+        raise HTTPException(404, "해당 문서를 찾을 수 없습니다")
+
+    # source가 일치하는 청크 ID 필터링
+    ids_to_delete = [
+        doc_id
+        for doc_id, meta in zip(results["ids"], results["metadatas"])
+        if meta and meta.get("source") == source
+    ]
+
+    if not ids_to_delete:
+        raise HTTPException(404, "해당 문서를 찾을 수 없습니다")
+
+    try:
+        collection = vs._collection
+        collection.delete(ids=ids_to_delete)
+    except Exception as e:
+        logger.error("문서 삭제 실패 (company=%s, source=%s): %s", company_code, source, e)
+        raise HTTPException(500, "문서 삭제에 실패했습니다")
+
+    # BM25 인덱스 재구축
+    try:
+        from app.services.ingestion import _rebuild_bm25
+
+        _rebuild_bm25(company_code, vs)
+    except Exception as e:
+        logger.warning("BM25 재구축 실패 (company=%s): %s", company_code, e)
+
+    return {"deleted": len(ids_to_delete), "source": source}

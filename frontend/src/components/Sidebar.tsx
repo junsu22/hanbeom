@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { ingestFiles } from "@/lib/api";
 import type { IngestResult } from "@/types/chat";
 
@@ -18,12 +20,42 @@ interface Props {
   onIndexedUpdate: (files: Record<string, boolean>) => void;
 }
 
-type Tab = "file" | "notion" | "image";
+type Tab = "file";
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: "file", label: "파일" },
-  { key: "notion", label: "노션" },
-  { key: "image", label: "이미지" },
+const NAV_ITEMS = [
+  {
+    href: "/chat",
+    label: "채팅",
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin",
+    label: "대시보드",
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="14" y="14" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/documents",
+    label: "문서 관리",
+    icon: (
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="9" y1="13" x2="15" y2="13" />
+        <line x1="9" y1="17" x2="13" y2="17" />
+      </svg>
+    ),
+  },
 ];
 
 export default function Sidebar({
@@ -38,6 +70,7 @@ export default function Sidebar({
   indexedFiles,
   onIndexedUpdate,
 }: Props) {
+  const pathname = usePathname();
   const [tab, setTab] = useState<Tab>("file");
   const [files, setFiles] = useState<File[]>([]);
   const [ingesting, setIngesting] = useState(false);
@@ -70,6 +103,12 @@ export default function Sidebar({
       return [...prev, ...incoming.filter((f) => !names.has(f.name))];
     });
     setResult(null);
+  };
+
+  // Determine active nav item: exact match for /admin, prefix match otherwise
+  const isNavActive = (href: string) => {
+    if (href === "/admin") return pathname === "/admin";
+    return pathname === href || pathname.startsWith(href + "/");
   };
 
   if (!open) return null;
@@ -203,6 +242,69 @@ export default function Sidebar({
           </div>
         </div>
 
+        {/* ── Navigation ── */}
+        <div style={{ padding: "12px 12px 0" }}>
+          <div
+            style={{
+              fontSize: "0.65rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "var(--text3)",
+              marginBottom: 6,
+              paddingLeft: 4,
+            }}
+          >
+            메뉴
+          </div>
+          <nav style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+            {NAV_ITEMS.map((item) => {
+              const active = isNavActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 9,
+                    padding: "8px 10px",
+                    borderRadius: 10,
+                    fontSize: "0.8125rem",
+                    fontWeight: active ? 600 : 400,
+                    color: active ? "var(--accent)" : "var(--text2)",
+                    background: active
+                      ? "color-mix(in srgb, var(--accent) 12%, transparent)"
+                      : "transparent",
+                    border: active
+                      ? "1px solid color-mix(in srgb, var(--accent) 25%, transparent)"
+                      : "1px solid transparent",
+                    textDecoration: "none",
+                    transition: "background 0.15s, color 0.15s, border-color 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!active) {
+                      (e.currentTarget as HTMLAnchorElement).style.background = "var(--surface)";
+                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--text)";
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!active) {
+                      (e.currentTarget as HTMLAnchorElement).style.background = "transparent";
+                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--text2)";
+                    }
+                  }}
+                >
+                  <span style={{ color: active ? "var(--accent)" : "var(--text3)", flexShrink: 0 }}>
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
         {/* ── Theme toggle ── */}
         <div style={{ padding: "12px 12px 0" }}>
           <button
@@ -257,43 +359,8 @@ export default function Sidebar({
 
         {/* ── Document indexing ── */}
         <section style={{ padding: "0 12px" }}>
-          <SectionLabel>문서 인덱싱</SectionLabel>
+          <SectionLabel>문서 업로드</SectionLabel>
 
-          {/* Tab switcher */}
-          <div
-            style={{
-              display: "flex",
-              background: "var(--surface)",
-              borderRadius: 10,
-              padding: 3,
-              gap: 2,
-              marginBottom: 10,
-            }}
-          >
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => { setTab(t.key); setResult(null); }}
-                style={{
-                  flex: 1,
-                  padding: "5px 0",
-                  borderRadius: 8,
-                  border: "none",
-                  background: tab === t.key ? "var(--card)" : "transparent",
-                  color: tab === t.key ? "var(--text)" : "var(--text3)",
-                  fontSize: "0.75rem",
-                  fontWeight: tab === t.key ? 600 : 400,
-                  cursor: "pointer",
-                  boxShadow: tab === t.key ? "0 1px 4px var(--shadow)" : "none",
-                  transition: "background 0.15s, color 0.15s",
-                }}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {/* File tab */}
           {tab === "file" && (
             <div>
               <label
@@ -395,62 +462,6 @@ export default function Sidebar({
                   </button>
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Notion tab */}
-          {tab === "notion" && (
-            <div>
-              <input
-                type="url"
-                placeholder="https://notion.so/..."
-                className="input-base"
-                style={{ marginBottom: 8 }}
-              />
-              <p style={{ fontSize: "0.7rem", color: "var(--text3)", marginBottom: 8 }}>
-                노션 페이지 URL을 붙여넣으면 자동 인덱싱됩니다.
-              </p>
-              <button
-                disabled
-                className="btn-primary"
-                style={{ width: "100%", padding: "9px", opacity: 0.45 }}
-              >
-                노션 인덱싱 (준비 중)
-              </button>
-            </div>
-          )}
-
-          {/* Image tab */}
-          {tab === "image" && (
-            <div>
-              <label
-                style={{
-                  display: "block",
-                  border: "2px dashed var(--border)",
-                  borderRadius: 12,
-                  padding: "20px 16px",
-                  textAlign: "center",
-                  cursor: "pointer",
-                  marginBottom: 8,
-                }}
-              >
-                <div style={{ fontSize: "1.25rem", marginBottom: 6 }}>🖼️</div>
-                <div style={{ fontSize: "0.75rem", color: "var(--text2)", lineHeight: 1.4 }}>
-                  이미지를 드래그하거나<br />
-                  <span style={{ color: "var(--accent)", fontWeight: 600 }}>클릭해서 선택</span>하세요
-                </div>
-                <div style={{ fontSize: "0.65rem", color: "var(--text3)", marginTop: 4 }}>
-                  PNG · JPG · WEBP — VLM OCR 추출
-                </div>
-                <input type="file" multiple accept="image/*" style={{ display: "none" }} />
-              </label>
-              <button
-                disabled
-                className="btn-primary"
-                style={{ width: "100%", padding: "9px", opacity: 0.45 }}
-              >
-                OCR 인덱싱 (준비 중)
-              </button>
             </div>
           )}
 
@@ -579,7 +590,7 @@ export default function Sidebar({
             로그아웃
           </button>
           <p style={{ fontSize: "0.65rem", color: "var(--text3)", textAlign: "center", marginTop: 12 }}>
-            WithBuddy 2.0 · RAG · Multi-Agent · VLM
+            WithBuddy 2.0 · RAG · Multi-Agent
           </p>
         </div>
       </aside>

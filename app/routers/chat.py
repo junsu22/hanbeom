@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, BackgroundTasks, Depends
 from sse_starlette.sse import EventSourceResponse
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -5,9 +7,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.chains.rag_chain import run_rag, run_rag_stream
 from app.auth import verify_api_key
 from app.database import async_session, get_db
+from app.models.chat_log import ChatLog
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.no_result import detect_no_result, save_no_result
 from app.services.slack_notifier import notify_no_result
+
+logger = logging.getLogger(__name__)
 
 # 사후 검증 경고 접두사 — full_answer 축적에서 제외
 _JUDGE_WARNING_PREFIX = "\n\n---\n⚠️"
@@ -29,9 +34,25 @@ async def chat(
         conversation_history=history,
     )
 
-    if detect_no_result(result["answer"]):
+    is_no_result = detect_no_result(result["answer"])
+
+    if is_no_result:
         await save_no_result(db, request.question, request.company_code, result["intent"])
         bg.add_task(notify_no_result, request.question, request.company_code)
+
+    # ChatLog 저장
+    try:
+        chat_log = ChatLog(
+            question=request.question,
+            answer=result["answer"],
+            intent=result.get("intent", "rag"),
+            company_code=request.company_code,
+            is_no_result=is_no_result,
+        )
+        db.add(chat_log)
+        await db.commit()
+    except Exception as e:
+        logger.error("ChatLog 저장 실패: %s", e)
 
     return ChatResponse(**result)
 
@@ -55,9 +76,25 @@ async def chat_stream(request: ChatRequest):
             yield {"data": chunk}
 
         # 스트리밍 완료 후 미답변 감지 — 별도 DB 세션 + Slack 알림
-        if detect_no_result(answer_only):
+        is_no_result = detect_no_result(answer_only)
+        if is_no_result:
             async with async_session() as db:
                 await save_no_result(db, request.question, request.company_code)
             await notify_no_result(request.question, request.company_code)
+
+        # ChatLog 저장
+        try:
+            async with async_session() as db:
+                chat_log = ChatLog(
+                    question=request.question,
+                    answer=answer_only,
+                    intent="rag",
+                    company_code=request.company_code,
+                    is_no_result=is_no_result,
+                )
+                db.add(chat_log)
+                await db.commit()
+        except Exception as e:
+            logger.error("ChatLog 저장 실패 (stream): %s", e)
 
     return EventSourceResponse(generate())

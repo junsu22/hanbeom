@@ -14,6 +14,15 @@ interface Session {
   name: string;
 }
 
+const CHAT_QUICK_QUESTIONS = [
+  { icon: "📄", text: "업로드한 문서의 핵심을 요약해줘" },
+  { icon: "🔍", text: "최근에 바뀐 정책이나 규정이 있어?" },
+  { icon: "📋", text: "온보딩 절차가 어떻게 돼?" },
+  { icon: "💡", text: "이 내용을 쉽게 설명해줘" },
+  { icon: "🗂️", text: "관련 문서를 찾아줄 수 있어?" },
+  { icon: "✅", text: "체크해야 할 사항들을 정리해줘" },
+];
+
 export default function ChatPage() {
   const router = useRouter();
   const [session, setSession] = useState<Session | null>(null);
@@ -248,8 +257,68 @@ export default function ChatPage() {
               {messages.map((msg, i) => (
                 <ChatMessage key={i} message={msg} isLatest={i === messages.length - 1} />
               ))}
-              {/* Typing indicator is now handled inside ChatMessage */}
               <div ref={chatEndRef} />
+            </div>
+          </div>
+        )}
+
+        {/* Quick question chips — only shown when there are messages */}
+        {messages.length > 0 && !isStreaming && (
+          <div
+            style={{
+              borderTop: "1px solid var(--border)",
+              padding: "8px 16px",
+              flexShrink: 0,
+              overflowX: "auto",
+              background: "var(--bg)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                maxWidth: 760,
+                margin: "0 auto",
+                width: "max-content",
+                minWidth: "100%",
+              }}
+            >
+              {CHAT_QUICK_QUESTIONS.map((q, i) => (
+                <button
+                  key={i}
+                  onClick={() => handleSend(q.text)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "6px 14px",
+                    background: "var(--card)",
+                    border: "1px solid var(--border)",
+                    borderRadius: 99,
+                    fontSize: "0.78rem",
+                    color: "var(--text2)",
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                    flexShrink: 0,
+                    transition: "border-color 0.15s, color 0.15s, box-shadow 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    const el = e.currentTarget;
+                    el.style.borderColor = "var(--accent)";
+                    el.style.color = "var(--accent)";
+                    el.style.boxShadow = "0 2px 10px var(--glow)";
+                  }}
+                  onMouseLeave={(e) => {
+                    const el = e.currentTarget;
+                    el.style.borderColor = "var(--border)";
+                    el.style.color = "var(--text2)";
+                    el.style.boxShadow = "none";
+                  }}
+                >
+                  <span>{q.icon}</span>
+                  {q.text}
+                </button>
+              ))}
             </div>
           </div>
         )}
