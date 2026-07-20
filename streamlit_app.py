@@ -5,10 +5,17 @@ FastAPI 백엔드 API를 호출하여 동작.
 백엔드: uvicorn app.main:app --port 8000
 """
 
+import html
+import os
+import re
+
 import httpx
 import streamlit as st
 
 API_BASE = "http://localhost:8000"
+_API_KEY = os.getenv("API_KEY", "")
+_AUTH_HEADERS = {"Authorization": f"Bearer {_API_KEY}"} if _API_KEY else {}
+_COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
 
 # --- 페이지 설정 ---
 st.set_page_config(page_title="WithBuddy", page_icon="🤝", layout="wide")
@@ -139,6 +146,7 @@ def api_chat(question: str, company_code: str, history: list[dict]) -> dict:
                 "company_code": company_code,
                 "conversation_history": history,
             },
+            headers=_AUTH_HEADERS,
             timeout=60,
         )
         resp.raise_for_status()
@@ -158,6 +166,7 @@ def api_chat_stream(question: str, company_code: str, history: list[dict]):
                 "company_code": company_code,
                 "conversation_history": history,
             },
+            headers=_AUTH_HEADERS,
             timeout=60,
         ) as resp:
             resp.raise_for_status()
@@ -176,6 +185,7 @@ def api_ingest_files(files, company_code: str) -> dict:
             f"{API_BASE}/knowledge/ingest/files",
             params={"company_code": company_code},
             files=upload_files,
+            headers=_AUTH_HEADERS,
             timeout=120,
         )
         resp.raise_for_status()
@@ -217,6 +227,9 @@ with st.sidebar:
         label_visibility="collapsed",
         placeholder="조직 코드 입력",
     )
+    if not _COMPANY_CODE_RE.match(company_code):
+        st.error("영문, 숫자, -, _ 만 사용 가능 (최대 50자)")
+        st.stop()
 
     st.divider()
 
@@ -232,10 +245,11 @@ with st.sidebar:
 
     if uploaded_files:
         for f in uploaded_files:
+            safe_name = html.escape(f.name)
             status = "indexed" if f.name in st.session_state.indexed_files else "pending"
             label = "인덱싱 완료" if status == "indexed" else "대기 중"
             st.markdown(
-                f'<span class="status-badge {status}">📄 {f.name} — {label}</span>',
+                f'<span class="status-badge {status}">📄 {safe_name} — {label}</span>',
                 unsafe_allow_html=True,
             )
 

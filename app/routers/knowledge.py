@@ -1,5 +1,7 @@
+import re
+
 from fastapi import APIRouter, Depends, HTTPException, UploadFile
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import verify_api_key
@@ -8,6 +10,8 @@ from app.database import get_db
 from app.services.ingestion import ingest_documents
 from app.services.no_result import get_no_results
 
+_COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
+
 router = APIRouter(
     prefix="/knowledge",
     tags=["Knowledge"],
@@ -15,10 +19,23 @@ router = APIRouter(
 )
 
 
+def _check_company_code(code: str) -> str:
+    if not _COMPANY_CODE_RE.match(code):
+        raise HTTPException(400, "company_code는 영문, 숫자, -, _ 만 사용 가능 (최대 50자)")
+    return code
+
+
 class IngestTextRequest(BaseModel):
     texts: list[str]
     company_code: str
     source_names: list[str] | None = None
+
+    @field_validator("company_code")
+    @classmethod
+    def validate_company_code(cls, v: str) -> str:
+        if not _COMPANY_CODE_RE.match(v):
+            raise ValueError("company_code는 영문, 숫자, -, _ 만 사용 가능 (최대 50자)")
+        return v
 
 
 @router.post("/ingest")
@@ -35,6 +52,8 @@ async def ingest_text(body: IngestTextRequest):
 @router.post("/ingest/files")
 async def ingest_files(company_code: str, files: list[UploadFile]):
     """파일 업로드 → 텍스트 추출 → 인덱싱."""
+    company_code = _check_company_code(company_code)
+
     if len(files) > settings.MAX_FILES:
         raise HTTPException(400, f"최대 {settings.MAX_FILES}개 파일만 업로드 가능합니다")
 
@@ -64,6 +83,8 @@ async def list_no_results(
     db: AsyncSession = Depends(get_db),
 ):
     """미답변 질문 목록."""
+    if company_code:
+        _check_company_code(company_code)
     records = await get_no_results(db, company_code)
     return [
         {
@@ -80,5 +101,7 @@ async def list_no_results(
 @router.get("/no-result/clusters")
 async def cluster_no_results(company_code: str | None = None):
     """미답변 질문 의미 군집화."""
+    if company_code:
+        _check_company_code(company_code)
     # TODO: 군집화 연동
     return []

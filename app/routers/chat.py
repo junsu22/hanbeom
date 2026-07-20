@@ -9,6 +9,9 @@ from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.no_result import detect_no_result, save_no_result
 from app.services.slack_notifier import notify_no_result
 
+# 사후 검증 경고 접두사 — full_answer 축적에서 제외
+_JUDGE_WARNING_PREFIX = "\n\n---\n⚠️"
+
 router = APIRouter(prefix="/chat", tags=["Chat"], dependencies=[Depends(verify_api_key)])
 
 
@@ -40,18 +43,21 @@ async def chat_stream(request: ChatRequest):
     history = [t.model_dump() for t in request.conversation_history]
 
     async def generate():
-        full_answer = ""
+        answer_only = ""
         async for chunk in run_rag_stream(
             question=request.question,
             company_code=request.company_code,
             conversation_history=history,
         ):
-            full_answer += chunk
+            # 사후 경고 메시지는 답변 축적에서 제외 (no_result 오탐 방지)
+            if not chunk.startswith(_JUDGE_WARNING_PREFIX):
+                answer_only += chunk
             yield {"data": chunk}
 
-        # 스트리밍 완료 후 미답변 감지 — 별도 DB 세션 사용
-        if detect_no_result(full_answer):
+        # 스트리밍 완료 후 미답변 감지 — 별도 DB 세션 + Slack 알림
+        if detect_no_result(answer_only):
             async with async_session() as db:
                 await save_no_result(db, request.question, request.company_code)
+            await notify_no_result(request.question, request.company_code)
 
     return EventSourceResponse(generate())

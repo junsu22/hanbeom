@@ -1,6 +1,9 @@
+import re
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
+
+_COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
 
 
 class ConversationTurn(BaseModel):
@@ -11,6 +14,13 @@ class ConversationTurn(BaseModel):
 class ChatRequest(BaseModel):
     question: str
     company_code: str
+
+    @field_validator("company_code")
+    @classmethod
+    def validate_company_code(cls, v: str) -> str:
+        if not _COMPANY_CODE_RE.match(v):
+            raise ValueError("company_code는 영문, 숫자, -, _ 만 사용 가능 (최대 50자)")
+        return v
     user_id: int | None = None
     conversation_history: list[ConversationTurn] = []
 

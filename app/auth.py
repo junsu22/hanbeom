@@ -1,6 +1,8 @@
 """API 키 기반 인증."""
 
-from fastapi import Depends, HTTPException, Security
+import hmac
+
+from fastapi import HTTPException, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.config import settings
@@ -18,5 +20,7 @@ async def verify_api_key(
     if not settings.API_KEY:
         return
 
-    if credentials is None or credentials.credentials != settings.API_KEY:
+    if credentials is None or not hmac.compare_digest(
+        credentials.credentials, settings.API_KEY
+    ):
         raise HTTPException(status_code=401, detail="Invalid or missing API key")

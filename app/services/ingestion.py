@@ -1,10 +1,14 @@
 """문서 인덱싱 서비스: 파일 → 청킹 → ChromaDB + BM25 저장."""
 
+import logging
+
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.ai.core.tokenizer import tokenize
 from app.ai.core.vectorstore import content_hash, get_vectorstore, save_bm25_index
+
+logger = logging.getLogger(__name__)
 
 text_splitter = RecursiveCharacterTextSplitter(
     chunk_size=800,
@@ -41,11 +45,7 @@ async def ingest_documents(
                 )
             )
 
-    # 중복 감지: content_hash 기준 — 공개 API 사용
-    existing_docs = vectorstore.similarity_search(
-        "", k=0, filter={"company_code": company_code}
-    )
-    # similarity_search k=0이 빈 결과를 줄 수 있으므로 get으로 대체
+    # 중복 감지: content_hash 기준
     existing_hashes: set[str] = set()
     try:
         results = vectorstore.get(where={"company_code": company_code})
@@ -53,8 +53,8 @@ async def ingest_documents(
             existing_hashes = {
                 m.get("content_hash") for m in results["metadatas"] if m
             }
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning("중복 감지 실패 (company=%s): %s", company_code, e)
 
     new_chunks = [
         c for c in all_chunks if c.metadata["content_hash"] not in existing_hashes
@@ -74,7 +74,8 @@ def _rebuild_bm25(company_code: str, vectorstore):
     """해당 company_code의 전체 문서로 BM25 인덱스를 재구축한다."""
     try:
         results = vectorstore.get(where={"company_code": company_code})
-    except Exception:
+    except Exception as e:
+        logger.error("BM25 인덱스 재구축 실패 (company=%s): %s", company_code, e)
         return
 
     if not results or not results.get("documents"):
