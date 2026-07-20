@@ -12,7 +12,7 @@ import re
 import httpx
 import streamlit as st
 
-API_BASE = "http://localhost:8000"
+API_BASE = os.getenv("API_BASE", "http://localhost:8000")
 _API_KEY = os.getenv("API_KEY", "")
 _AUTH_HEADERS = {"Authorization": f"Bearer {_API_KEY}"} if _API_KEY else {}
 _COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")

@@ -1,0 +1,27 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data/chroma:/app/chroma_data
+      - ./data/db:/app/data
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/withbuddy.db
+      - CHROMA_PERSIST_DIR=./chroma_data
+    restart: unless-stopped
+
+  ui:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - API_BASE=http://api:8000
+    command: ["streamlit", "run", "streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    depends_on:
+      - api
+    restart: unless-stopped

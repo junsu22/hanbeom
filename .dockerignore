@@ -1,0 +1,13 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.git/
+.omc/
+.env
+*.db
+chroma_data/
+data/
+.pytest_cache/
+tests/
+.vscode/
