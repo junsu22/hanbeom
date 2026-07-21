@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "WithBuddy 2.0 — AI 지식 어시스턴트",
   description: "문서, 노션, 이미지를 지식으로 — WithBuddy 2.0과 함께",
-  icons: { icon: "/buddy.png" },
+  icons: { icon: "/buddy2.png" },
 };
 
 // Injected before React hydrates to prevent theme flash

@@ -295,12 +295,10 @@ export default function AdminDashboardPage() {
                     }}
                   >
                     <Image
-                      src="/buddy.png"
+                      src="/buddy2.png"
                       alt="Buddy"
                       width={52}
                       height={52}
-                      className="buddy-img"
-                      style={{ objectFit: "cover", objectPosition: "top" }}
                     />
                   </div>
 

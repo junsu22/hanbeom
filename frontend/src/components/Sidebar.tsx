@@ -164,11 +164,10 @@ export default function Sidebar({
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="Buddy"
               width={34}
-              height={47}
-              className="buddy-img"
+              height={34}
               style={{ width: 34, height: 47, objectFit: "cover", objectPosition: "top" }}
             />
           </div>
