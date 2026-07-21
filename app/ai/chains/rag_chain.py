@@ -108,7 +108,7 @@ async def run_rag_stream(
         )
         is_safe = await llm_judge(question, answer, documents)
         if not is_safe:
-            yield "이 부분은 정확하게 답변드리려면 담당자분 확인이 필요해요. 담당 부서에 한번 여쭤보시면 좋을 것 같아요!"
+            yield JUDGE_UNSAFE_MSG
         else:
             yield answer
         return
