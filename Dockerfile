@@ -1,11 +1,6 @@
-FROM python:3.13-slim
+FROM python:3.11-slim
 
 WORKDIR /app
-
-# 시스템 의존성
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
 
 # 의존성 설치
 COPY requirements.txt .
