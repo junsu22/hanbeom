@@ -63,13 +63,11 @@ export default function WelcomeScreen({ userName, onQuickQuestion }: Props) {
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="Buddy 마스코트"
               width={100}
               height={100}
-              className="buddy-img"
               priority
-              style={{ objectFit: "cover", objectPosition: "top" }}
             />
           </div>
           {/* Status dot */}

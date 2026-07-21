@@ -118,12 +118,10 @@ export default function LoginPage() {
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="WithBuddy"
               width={36}
-              height={50}
-              className="buddy-img"
-              style={{ width: 36, height: 50, objectFit: "cover", objectPosition: "top" }}
+              height={36}
               priority
             />
           </div>
@@ -156,11 +154,10 @@ export default function LoginPage() {
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="Buddy 마스코트"
               width={120}
               height={120}
-              className="buddy-img"
               priority
             />
             <div
@@ -283,12 +280,10 @@ export default function LoginPage() {
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="WithBuddy"
               width={32}
-              height={44}
-              className="buddy-img"
-              style={{ width: 32, height: 44, objectFit: "cover", objectPosition: "top" }}
+              height={32}
               priority
             />
           </div>

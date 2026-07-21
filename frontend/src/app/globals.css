@@ -163,9 +163,6 @@ body {
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; box-shadow: none; }
 
-/* ─── Pixelated mascot ─── */
-.buddy-img { image-rendering: pixelated; image-rendering: crisp-edges; }
-
 /* ─── Message prose ─── */
 .prose-message {
   font-size: 0.875rem;

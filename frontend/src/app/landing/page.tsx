@@ -32,7 +32,7 @@ export default function LandingPage() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 32, height: 32, borderRadius: 8, overflow: "hidden", border: "1px solid var(--border)" }}>
-            <Image src="/buddy.png" alt="Buddy" width={32} height={44} className="buddy-img" style={{ width: 32, height: 44, objectFit: "cover", objectPosition: "top" }} />
+            <Image src="/buddy2.png" alt="Buddy" width={32} height={32} />
           </div>
           <span style={{ fontWeight: 700, fontSize: "1.1rem" }}>WithBuddy 2.0</span>
         </div>
@@ -122,13 +122,11 @@ export default function LandingPage() {
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="Buddy"
               width={120}
               height={120}
-              className="buddy-img"
               priority
-              style={{ objectFit: "cover", objectPosition: "top" }}
             />
           </div>
         </div>
@@ -383,7 +381,7 @@ export default function LandingPage() {
         }}
       >
         <div style={{ width: 80, height: 80, margin: "0 auto 20px", borderRadius: 20, overflow: "hidden", background: "var(--surface)", border: "1px solid var(--border)" }}>
-          <Image src="/buddy.png" alt="Buddy" width={80} height={80} className="buddy-img" style={{ objectFit: "cover", objectPosition: "top" }} />
+          <Image src="/buddy2.png" alt="Buddy" width={80} height={80} />
         </div>
         <h2 style={{ fontSize: "2rem", fontWeight: 700, marginBottom: 12 }}>
           지금 바로 시작하세요

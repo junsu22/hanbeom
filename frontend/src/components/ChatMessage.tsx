@@ -39,11 +39,10 @@ export default function ChatMessage({ message, isLatest }: Props) {
             }}
           >
             <Image
-              src="/buddy.png"
+              src="/buddy2.png"
               alt="Buddy"
               width={36}
               height={36}
-              className="buddy-img"
               style={{
                 width: 36,
                 height: 36,
