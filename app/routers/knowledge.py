@@ -106,12 +106,21 @@ async def list_no_results(
 
 
 @router.get("/no-result/clusters")
-async def cluster_no_results(company_code: str | None = None):
+async def cluster_no_results(company_code: str = Query(...), top_n: int = Query(5)):
     """미답변 질문 의미 군집화."""
-    if company_code:
-        _check_company_code(company_code)
-    # TODO: 군집화 연동
-    return []
+    _check_company_code(company_code)
+    from app.services.question_clusterer import compute_clusters
+    return await compute_clusters(company_code, top_n=top_n)
+
+
+@router.get("/no-result/summary")
+async def summarize_no_results(company_code: str = Query(...)):
+    """미답변 질문 군집화 + AI 요약 리포트."""
+    _check_company_code(company_code)
+    from app.services.question_clusterer import compute_clusters, generate_summary
+    clusters = await compute_clusters(company_code)
+    summary = await generate_summary(clusters)
+    return {"clusters": clusters, "summary": summary}
 
 
 @router.get("/documents")
