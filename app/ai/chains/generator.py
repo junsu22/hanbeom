@@ -77,7 +77,7 @@ async def generate_answer_stream(
             if len(buffer) >= PREFETCH_BUFFER_SIZE:
                 # no_result 조기 감지
                 if any(kw in buffer for kw in NO_RESULT_KEYWORDS):
-                    yield "등록된 문서에서 관련 내용을 찾지 못했습니다. 관리자에게 문의해 주세요."
+                    yield "아쉽지만 이 내용은 아직 등록된 문서에 없네요. 담당자분께 여쭤보시면 정확히 알 수 있을 거예요!"
                     return
                 yield buffer
                 buffer_flushed = True
@@ -87,6 +87,6 @@ async def generate_answer_stream(
     # 버퍼가 플러시되지 않은 채 스트림 종료
     if not buffer_flushed and buffer:
         if any(kw in buffer for kw in NO_RESULT_KEYWORDS):
-            yield "등록된 문서에서 관련 내용을 찾지 못했습니다. 관리자에게 문의해 주세요."
+            yield "아쉽지만 이 내용은 아직 등록된 문서에 없네요. 담당자분께 여쭤보시면 정확히 알 수 있을 거예요!"
         else:
             yield buffer
