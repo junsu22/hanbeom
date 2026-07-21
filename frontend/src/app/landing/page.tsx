@@ -145,9 +145,9 @@ export default function LandingPage() {
             margin: "0 auto 16px",
           }}
         >
-          사내 지식을
+          슬랙에서 물어보면
           <br />
-          <span style={{ color: "var(--accent)" }}>버디</span>에게 물어보세요
+          <span style={{ color: "var(--accent)" }}>AI</span>가 답해드려요
         </h1>
 
         <p
@@ -160,9 +160,9 @@ export default function LandingPage() {
             margin: "0 auto 32px",
           }}
         >
-          문서를 업로드하면 AI가 내용을 학습하고,
+          별도 앱 필요 없이 슬랙에서 바로,
           <br />
-          직원들의 질문에 정확한 답변을 실시간으로 제공합니다.
+          사내 문서 기반으로 정확한 답변을 실시간으로 제공합니다.
         </p>
 
         <div className="animate-fade-in" style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
@@ -206,7 +206,7 @@ export default function LandingPage() {
           왜 WithBuddy인가?
         </h2>
         <p style={{ textAlign: "center", color: "var(--text2)", marginBottom: 48 }}>
-          기존 검색으로는 찾을 수 없던 답을, AI가 문서에서 찾아 요약합니다.
+          슬랙에서 바로 쓰는 사내 지식 AI
         </p>
 
         <div
@@ -389,7 +389,7 @@ export default function LandingPage() {
           지금 바로 시작하세요
         </h2>
         <p style={{ color: "var(--text2)", marginBottom: 28, fontSize: "1.05rem" }}>
-          5분이면 첫 번째 AI 지식봇이 만들어집니다.
+          5분이면 슬랙에서 AI 답변을 받을 수 있습니다.
         </p>
         <button
           onClick={() => router.push("/")}
@@ -417,7 +417,7 @@ export default function LandingPage() {
           © 2026 WithBuddy. All rights reserved.
         </span>
         <span style={{ fontSize: "0.8rem", color: "var(--text3)" }}>
-          RAG · Multi-Agent · SSE Streaming · LangGraph
+          Slack Bot · RAG · Real-time · 한국어 특화
         </span>
       </footer>
     </div>
@@ -426,49 +426,49 @@ export default function LandingPage() {
 
 const FEATURES = [
   {
-    icon: "🔍",
-    title: "하이브리드 RAG 검색",
-    desc: "키워드(BM25) + 의미(벡터) 검색을 동시에 실행하고 RRF로 병합합니다. 한국어 형태소 분석으로 검색 정확도를 높입니다.",
+    icon: "💬",
+    title: "슬랙에서 바로 질문",
+    desc: "별도 앱 설치 없이 슬랙에서 @WithBuddy 멘션하면 바로 답변합니다. 직원들이 이미 쓰는 채널에서 그대로 사용하세요.",
   },
   {
-    icon: "🤖",
-    title: "Multi-Agent 오케스트레이션",
-    desc: "LangGraph StateGraph가 질문 의도를 자동 분류합니다. 1회 LLM 호출로 Intent와 명확화 질문을 동시에 판별합니다.",
+    icon: "📚",
+    title: "사내 문서 기반 정확한 답변",
+    desc: "회사 규정, 매뉴얼에서 근거를 찾아 답변합니다. 출처가 없는 내용은 답변하지 않아 할루시네이션을 차단합니다.",
   },
   {
-    icon: "🛡️",
-    title: "이중 품질 검증",
-    desc: "Self-Verifier가 문서 관련성을 판정하고, LLM Judge가 답변의 정확성을 4항목으로 검증합니다. 할루시네이션을 원천 차단합니다.",
+    icon: "🙋",
+    title: "신입 온보딩 자동화",
+    desc: "반복되는 질문을 AI가 대신 답변합니다. HR·총무 업무 부담을 줄이고 신입이 스스로 궁금증을 해결할 수 있습니다.",
   },
   {
     icon: "⚡",
-    title: "실시간 SSE 스트리밍",
-    desc: "답변이 생성되는 즉시 스트리밍으로 전달합니다. 선행 버퍼로 미답변을 조기 감지하여 불필요한 대기를 제거합니다.",
+    title: "5분 만에 설정 완료",
+    desc: "사내 문서를 업로드하고 슬랙 워크스페이스에 연동하면 바로 시작입니다. 복잡한 설정이 필요 없습니다.",
   },
   {
-    icon: "📄",
-    title: "다양한 문서 지원",
-    desc: "PDF, DOCX, TXT, MD 파일을 드래그앤드롭으로 업로드하면 자동으로 청킹·인덱싱합니다.",
+    icon: "🔔",
+    title: "미답변 자동 알림",
+    desc: "AI가 답변하지 못한 질문은 담당자에게 슬랙으로 자동 알림을 보냅니다. 놓치는 질문이 없습니다.",
   },
   {
     icon: "🏢",
-    title: "멀티테넌트 격리",
-    desc: "회사별 문서 공간이 완전히 분리됩니다. 하나의 인프라에서 여러 조직을 독립적으로 운영할 수 있습니다.",
+    title: "회사별 독립 공간",
+    desc: "문서와 데이터가 회사별로 완전히 분리됩니다. 다른 회사의 정보가 섞일 걱정 없이 안심하고 사용하세요.",
   },
 ];
 
 const STEPS = [
   {
-    title: "문서를 업로드하세요",
-    desc: "PDF, DOCX, TXT 등 사내 문서를 드래그앤드롭으로 업로드합니다. 자동으로 청킹·인덱싱됩니다.",
+    title: "사내 문서를 업로드하세요",
+    desc: "PDF, DOCX 등 사내 규정·매뉴얼을 업로드하면 AI가 자동으로 학습합니다. 드래그앤드롭으로 간단하게.",
   },
   {
-    title: "질문하세요",
-    desc: "직원들이 자연어로 질문하면 AI가 문서에서 근거를 찾아 정확한 답변을 실시간으로 제공합니다.",
+    title: "슬랙에 WithBuddy를 추가하세요",
+    desc: "워크스페이스에 봇을 추가하면 바로 연동 완료입니다. 채널 초대 한 번으로 모든 직원이 사용할 수 있습니다.",
   },
   {
-    title: "대시보드로 관리하세요",
-    desc: "미답변 질문을 추적하고, 문서 보강 영역을 파악하여 지식 기반을 지속적으로 개선합니다.",
+    title: "슬랙에서 질문하세요",
+    desc: "@WithBuddy 연차 며칠이야? 처럼 질문하면 바로 답변합니다. 직원들이 새로운 앱을 배울 필요가 없습니다.",
   },
 ];
 
@@ -487,7 +487,7 @@ const PLANS = [
     price: "₩50,000",
     period: " /월",
     desc: "성장하는 팀을 위한 플랜.",
-    features: ["문서 무제한", "월 1,000질문", "하이브리드 검색", "LLM Judge 품질 검증", "관리자 대시보드", "Slack 알림"],
+    features: ["문서 무제한", "월 1,000질문", "하이브리드 검색", "LLM Judge 품질 검증", "관리자 대시보드", "슬랙 봇 연동"],
     cta: "Pro 시작하기",
     highlight: true,
   },

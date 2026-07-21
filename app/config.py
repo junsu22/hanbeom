@@ -31,6 +31,8 @@ class Settings:
     # Slack
     SLACK_BOT_TOKEN: str = os.getenv("SLACK_BOT_TOKEN", "")
     SLACK_CHANNEL_ID: str = os.getenv("SLACK_CHANNEL_ID", "")
+    SLACK_SIGNING_SECRET: str = os.getenv("SLACK_SIGNING_SECRET", "")
+    SLACK_DEFAULT_COMPANY: str = os.getenv("SLACK_DEFAULT_COMPANY", "default")
 
 
 settings = Settings()
