@@ -54,6 +54,12 @@
   --glow:      rgba(52, 152, 219, 0.15);
 }
 
+/* ─── Buddy Image ─── */
+img[alt="Buddy"], img[alt="Buddy 마스코트"], img[alt="WithBuddy"] {
+  background: white;
+  border-radius: 50%;
+}
+
 /* ─── Base ─── */
 *, *::before, *::after { box-sizing: border-box; }
 
