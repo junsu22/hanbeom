@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncGenerator
 
+from app.ai.agents.communication_agent import run_communication_agent, format_communication_answer
 from app.ai.agents.orchestrator import classify_intent
 from app.ai.chains.generator import generate_answer, generate_answer_stream
 from app.ai.chains.query_processor import rewrite_with_context
@@ -22,6 +23,10 @@ async def run_rag(
 
     if intent == "clarifying" and clarifying_question:
         return {"answer": clarifying_question, "sources": [], "intent": intent}
+
+    if intent == "communication":
+        result = await run_communication_agent(question)
+        return {"answer": format_communication_answer(result), "sources": [], "intent": intent}
 
     if intent in FIXED_RESPONSES:
         return {"answer": FIXED_RESPONSES[intent], "sources": [], "intent": intent}
@@ -68,6 +73,11 @@ async def run_rag_stream(
 
     if intent == "clarifying" and clarifying_question:
         yield clarifying_question
+        return
+
+    if intent == "communication":
+        result = await run_communication_agent(question)
+        yield format_communication_answer(result)
         return
 
     if intent in FIXED_RESPONSES:
