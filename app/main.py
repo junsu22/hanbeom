@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, engine
-from app.routers import chat, company, dashboard, knowledge, user
+from app.routers import chat, company, dashboard, knowledge, slack_bot, user
 
 # LangSmith 트레이싱 — 환경변수 설정 (langchain이 자동 감지)
 if settings.LANGCHAIN_TRACING_V2.lower() == "true" and settings.LANGCHAIN_API_KEY:
@@ -43,6 +43,7 @@ app.include_router(company.router)
 app.include_router(user.router)
 app.include_router(knowledge.router)
 app.include_router(dashboard.router)
+app.include_router(slack_bot.router)
 
 
 @app.get("/health")
