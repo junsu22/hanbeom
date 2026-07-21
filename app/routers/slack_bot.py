@@ -11,6 +11,7 @@ from app.ai.chains.rag_chain import run_rag
 from app.config import settings
 from app.database import async_session
 from app.models.chat_log import ChatLog
+from app.services.contacts import find_contact_by_keyword, get_default_contact, format_contact_message
 from app.services.no_result import detect_no_result, save_no_result
 from app.services.slack_notifier import notify_no_result
 
@@ -100,12 +101,15 @@ async def _handle_message(event: dict):
         )
         answer = result["answer"]
 
-        # 미답변 감지
+        # 미답변 감지 + 담당자 안내
         is_no_result = detect_no_result(answer)
         if is_no_result:
             async with async_session() as db:
                 await save_no_result(db, question, company_code)
             await notify_no_result(question, company_code)
+            # 질문에 맞는 담당자 찾기, 없으면 기본 담당자
+            contact = find_contact_by_keyword(company_code, question) or get_default_contact(company_code)
+            answer += format_contact_message(contact)
 
         # ChatLog 저장
         try:

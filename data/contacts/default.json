@@ -1,0 +1,24 @@
+{
+  "company_name": "기본 회사",
+  "default_department": "경영지원팀",
+  "contacts": [
+    {
+      "department": "경영지원팀",
+      "name": "담당자",
+      "position": "",
+      "keywords": ["인사", "연차", "휴가", "급여", "복리후생", "근태", "채용", "총무", "경비", "법인카드", "계약", "사내 규정", "온보딩", "수습"],
+      "channels": [
+        {"type": "SLACK", "value": "@hr-team"}
+      ]
+    },
+    {
+      "department": "IT팀",
+      "name": "담당자",
+      "position": "",
+      "keywords": ["노트북", "모니터", "IT 장비", "계정", "MFA", "VPN", "소프트웨어", "비밀번호", "보안", "프린터"],
+      "channels": [
+        {"type": "SLACK", "value": "@it-team"}
+      ]
+    }
+  ]
+}

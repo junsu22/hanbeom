@@ -6,6 +6,8 @@
 
 from datetime import date
 
+from app.services.contacts import format_contact_for_prompt
+
 # 정적 블록 — 캐시 대상 (모든 요청에서 동일)
 STATIC_SYSTEM_PROMPT = """당신은 조직 내부 지식을 도와주는 친근한 AI 동료 "버디"입니다.
 등록된 문서만을 근거로 답변하되, 같은 팀 동료에게 설명하듯 자연스럽고 따뜻하게 응답합니다.
@@ -43,18 +45,25 @@ STATIC_SYSTEM_PROMPT = """당신은 조직 내부 지식을 도와주는 친근�
 - 불필요하게 길게 쓰지 마세요. 3~5문장이면 충분합니다."""
 
 
+def _build_dynamic_text(company_code: str) -> str:
+    """동적 블록(회사코드·날짜·담당자)을 생성한다."""
+    today = date.today().isoformat()
+    parts = [f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today}"]
+
+    contacts_text = format_contact_for_prompt(company_code)
+    if contacts_text:
+        parts.append(contacts_text)
+
+    return "\n\n".join(parts)
+
+
 def build_system_prompt(company_code: str) -> str:
     """정적 + 동적 블록을 결합한 시스템 프롬프트를 반환한다."""
-    today = date.today().isoformat()
-    dynamic = f"\n\n## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today}"
-    return STATIC_SYSTEM_PROMPT + dynamic
+    return STATIC_SYSTEM_PROMPT + "\n\n" + _build_dynamic_text(company_code)
 
 
 def build_system_messages(company_code: str) -> list[dict]:
     """Anthropic Prompt Caching이 적용된 시스템 메시지 목록을 반환한다."""
-    today = date.today().isoformat()
-    dynamic_text = f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today}"
-
     return [
         {
             "type": "text",
@@ -63,6 +72,6 @@ def build_system_messages(company_code: str) -> list[dict]:
         },
         {
             "type": "text",
-            "text": dynamic_text,
+            "text": _build_dynamic_text(company_code),
         },
     ]
