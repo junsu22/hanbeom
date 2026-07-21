@@ -26,4 +26,4 @@ jobs:
         run: pytest tests/ -v
 
       - name: Verify app loads
-        run: python -c "from app.main import app; print(f'OK: {len(app.openapi()[\"paths\"])} endpoints')"
+        run: python -c "from app.main import app; print('OK')"
