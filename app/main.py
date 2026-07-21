@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.database import Base, engine
+from app.database import Base, async_session, engine
 from app.routers import chat, company, contact, dashboard, knowledge, slack_bot, user
 
 # LangSmith 트레이싱 — 환경변수 설정 (langchain이 자동 감지)
@@ -19,6 +19,10 @@ if settings.LANGCHAIN_TRACING_V2.lower() == "true" and settings.LANGCHAIN_API_KE
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    # 데모 시드 데이터
+    from app.seed import seed_demo_data
+    async with async_session() as db:
+        await seed_demo_data(db)
     yield
     await engine.dispose()
 
