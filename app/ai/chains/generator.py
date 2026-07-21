@@ -7,6 +7,7 @@ from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
 from app.ai.core.llm import get_llm
 from app.ai.prompts.system import build_system_messages
+from app.ai.chains.messages import NO_RESULT_MSG
 from app.services.no_result import NO_RESULT_KEYWORDS
 
 # 선행 버퍼 크기: no_result 조기 감지용
@@ -77,7 +78,7 @@ async def generate_answer_stream(
             if len(buffer) >= PREFETCH_BUFFER_SIZE:
                 # no_result 조기 감지
                 if any(kw in buffer for kw in NO_RESULT_KEYWORDS):
-                    yield "아쉽지만 이 내용은 아직 등록된 문서에 없네요. 담당자분께 여쭤보시면 정확히 알 수 있을 거예요!"
+                    yield NO_RESULT_MSG
                     return
                 yield buffer
                 buffer_flushed = True
