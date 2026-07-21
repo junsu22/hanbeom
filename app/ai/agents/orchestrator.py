@@ -32,6 +32,15 @@ sensitive: AI가 직접 답하면 안 되는 민감한 질문
   - 소송/고소/손해배상/임금체불 등 법적 분쟁 관련
   ⚠️ 노동법/근로기준법 "제도" 질문은 sensitive 아님 → rag로 분류
 
+communication: 말투 개선, 메일/메시지 작성, 커뮤니케이션 채널 추천
+  - 말투 개선/검토: "이렇게 써도 돼?", "이 표현 어때?", "더 좋은 표현 있어?"
+  - 메일/메시지 작성: "메일 써줘", "연차 신청 메일 써줘", "초안 작성해줘", "메일 어떻게 써?"
+  - 채널 추천: "메일로 해야 해?", "슬랙으로 보내도 돼?", "대면으로 말해야 해?"
+  - 어떻게 말해야 하는지: "어떻게 말해야 해", "뭐라고 해야", "어떻게 표현해"
+  ⚠️ "메일", "이메일", "메시지 써", "초안" 중 하나라도 있으면 앞에 어떤 주제가 붙어도 communication
+  ⚠️ "보안 USB 누구한테 받아?" 같은 물품 수령 대상 질문은 communication 아님 → rag
+  ⚠️ "담당자 연락처 알려줘", "누구한테 물어봐요?" 같은 연락처 질문은 communication 아님 → rag
+
 rag: 조직 내부 문서로 답할 수 있는 업무 관련 질문 (기본값, 도메인 무관)
   - 회사 규정/절차: 연차 신청, 경비 처리, IT장비, 계약서, 취업규칙 등
   - 복지혜택 문의: "복지카드 언제부터 써요?", "건강검진 지원돼요?", "경조금 얼마야?"
@@ -53,7 +62,7 @@ clarifying: intent가 rag인데 질문이 너무 모호하여 의미를 특정�
   - "연차", "반차", "경조사비", "수습평가" 등 HR 제도 단어 단독 → 해당 주제 전반 안내 요청으로 명확 → rag
   - "경비 정산 어떻게 해요?", "법인카드 사용 후 어떻게 해요?" → 절차 질문으로 명확 → rag
 
-판단 우선순위: chitchat > sensitive > out_of_scope > clarifying > rag
+판단 우선순위: chitchat > sensitive > out_of_scope > communication > clarifying > rag
 
 ## 2. clarifying 판단 (intent == "clarifying"일 때만)
 모호한 질문이면 clarifying_question을 생성하세요. 존댓말, 선택지 제시.
@@ -96,7 +105,7 @@ async def _classify(state: OrchestratorState) -> dict:
         clarifying_question = parsed.get("clarifying_question", "")
     except (json.JSONDecodeError, AttributeError):
         # 파싱 실패 시 텍스트에서 intent 추출
-        intents = ["rag", "chitchat", "out_of_scope", "sensitive", "clarifying"]
+        intents = ["rag", "chitchat", "out_of_scope", "sensitive", "communication", "clarifying"]
         intent = "rag"
         for i in intents:
             if i in content:
@@ -127,6 +136,7 @@ def build_orchestrator_graph() -> StateGraph:
             "chitchat": END,
             "out_of_scope": END,
             "sensitive": END,
+            "communication": END,
             "clarifying": END,
         },
     )
