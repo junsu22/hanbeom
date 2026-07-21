@@ -108,7 +108,7 @@ async def _handle_message(event: dict):
                 await save_no_result(db, question, company_code)
             await notify_no_result(question, company_code)
             # 질문에 맞는 담당자 찾기, 없으면 기본 담당자
-            contact = find_contact_by_keyword(company_code, question) or get_default_contact(company_code)
+            contact = await find_contact_by_keyword(company_code, question) or await get_default_contact(company_code)
             answer += format_contact_message(contact)
 
         # ChatLog 저장

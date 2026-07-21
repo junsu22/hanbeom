@@ -14,14 +14,14 @@ from app.services.no_result import NO_RESULT_KEYWORDS
 PREFETCH_BUFFER_SIZE = 120
 
 
-def _build_messages(
+async def _build_messages(
     question: str,
     documents: list[Document],
     company_code: str,
     conversation_history: list[dict] | None = None,
 ) -> list:
     # Prompt Caching 적용된 시스템 메시지
-    system_content = build_system_messages(company_code)
+    system_content = await build_system_messages(company_code)
     system_msg = SystemMessage(content=system_content)
 
     context = "\n\n---\n\n".join(doc.page_content for doc in documents)
@@ -48,7 +48,7 @@ async def generate_answer(
 ) -> str:
     """검색된 문서를 기반으로 답변을 생성한다."""
     llm = get_llm(temperature=0)
-    messages = _build_messages(question, documents, company_code, conversation_history)
+    messages = await _build_messages(question, documents, company_code, conversation_history)
     response = await llm.ainvoke(messages)
     return response.content
 
@@ -64,7 +64,7 @@ async def generate_answer_stream(
     선행 버퍼로 no_result를 조기 감지하여 고정 문구로 교체한다.
     """
     llm = get_llm(temperature=0, streaming=True)
-    messages = _build_messages(question, documents, company_code, conversation_history)
+    messages = await _build_messages(question, documents, company_code, conversation_history)
 
     buffer = ""
     buffer_flushed = False
