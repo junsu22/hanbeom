@@ -145,9 +145,9 @@ export default function LandingPage() {
             margin: "0 auto 16px",
           }}
         >
-          슬랙에서 물어보면
+          어디서든 물어보면
           <br />
-          <span style={{ color: "var(--accent)" }}>AI</span>가 답해드려요
+          <span style={{ color: "var(--accent)" }}>버디</span>가 답해드려요
         </h1>
 
         <p
@@ -160,7 +160,7 @@ export default function LandingPage() {
             margin: "0 auto 32px",
           }}
         >
-          별도 앱 필요 없이 슬랙에서 바로,
+          웹, 슬랙, 카카오톡 — 어디서든 질문하세요.
           <br />
           사내 문서 기반으로 정확한 답변을 실시간으로 제공합니다.
         </p>
@@ -206,7 +206,7 @@ export default function LandingPage() {
           왜 WithBuddy인가?
         </h2>
         <p style={{ textAlign: "center", color: "var(--text2)", marginBottom: 48 }}>
-          슬랙에서 바로 쓰는 사내 지식 AI
+          이미 쓰는 도구에서 바로 쓰는 사내 지식 AI
         </p>
 
         <div
@@ -389,7 +389,7 @@ export default function LandingPage() {
           지금 바로 시작하세요
         </h2>
         <p style={{ color: "var(--text2)", marginBottom: 28, fontSize: "1.05rem" }}>
-          5분이면 슬랙에서 AI 답변을 받을 수 있습니다.
+          5분이면 어디서든 AI 답변을 받을 수 있습니다.
         </p>
         <button
           onClick={() => router.push("/")}
@@ -417,7 +417,7 @@ export default function LandingPage() {
           © 2026 WithBuddy. All rights reserved.
         </span>
         <span style={{ fontSize: "0.8rem", color: "var(--text3)" }}>
-          Slack Bot · RAG · Real-time · 한국어 특화
+          Web · Slack · KakaoTalk · RAG · 한국어 특화
         </span>
       </footer>
     </div>
@@ -426,9 +426,9 @@ export default function LandingPage() {
 
 const FEATURES = [
   {
-    icon: "💬",
-    title: "슬랙에서 바로 질문",
-    desc: "별도 앱 설치 없이 슬랙에서 @WithBuddy 멘션하면 바로 답변합니다. 직원들이 이미 쓰는 채널에서 그대로 사용하세요.",
+    icon: "🌐",
+    title: "웹·슬랙·카톡 어디서든",
+    desc: "반응형 웹 채팅은 기본, 슬랙·카카오톡·팀즈까지 연동됩니다. 직원들이 이미 쓰는 도구에서 그대로 사용하세요.",
   },
   {
     icon: "📚",
@@ -443,12 +443,12 @@ const FEATURES = [
   {
     icon: "⚡",
     title: "5분 만에 설정 완료",
-    desc: "사내 문서를 업로드하고 슬랙 워크스페이스에 연동하면 바로 시작입니다. 복잡한 설정이 필요 없습니다.",
+    desc: "사내 문서를 업로드하면 바로 시작입니다. 슬랙·카톡 연동도 클릭 몇 번이면 끝납니다.",
   },
   {
     icon: "🔔",
-    title: "미답변 자동 알림",
-    desc: "AI가 답변하지 못한 질문은 담당자에게 슬랙으로 자동 알림을 보냅니다. 놓치는 질문이 없습니다.",
+    title: "미답변 시 담당자 자동 연결",
+    desc: "AI가 답변하지 못한 질문은 적절한 담당자를 자동으로 안내합니다. 고객센터로 떠넘기지 않습니다.",
   },
   {
     icon: "🏢",
@@ -463,12 +463,12 @@ const STEPS = [
     desc: "PDF, DOCX 등 사내 규정·매뉴얼을 업로드하면 AI가 자동으로 학습합니다. 드래그앤드롭으로 간단하게.",
   },
   {
-    title: "슬랙에 WithBuddy를 추가하세요",
-    desc: "워크스페이스에 봇을 추가하면 바로 연동 완료입니다. 채널 초대 한 번으로 모든 직원이 사용할 수 있습니다.",
+    title: "채널을 연결하세요",
+    desc: "웹 채팅은 기본 제공. 슬랙, 카카오톡, 팀즈 중 쓰는 도구에 맞춰 연동하세요.",
   },
   {
-    title: "슬랙에서 질문하세요",
-    desc: "@WithBuddy 연차 며칠이야? 처럼 질문하면 바로 답변합니다. 직원들이 새로운 앱을 배울 필요가 없습니다.",
+    title: "어디서든 질문하세요",
+    desc: "웹에서, 슬랙에서, 카톡에서 — 어디서든 질문하면 바로 답변합니다. 새 앱을 배울 필요가 없습니다.",
   },
 ];
 
@@ -487,7 +487,7 @@ const PLANS = [
     price: "₩50,000",
     period: " /월",
     desc: "성장하는 팀을 위한 플랜.",
-    features: ["문서 무제한", "월 1,000질문", "하이브리드 검색", "LLM Judge 품질 검증", "관리자 대시보드", "슬랙 봇 연동"],
+    features: ["문서 무제한", "월 1,000질문", "하이브리드 검색", "LLM Judge 품질 검증", "관리자 대시보드", "슬랙·카톡·팀즈 연동"],
     cta: "Pro 시작하기",
     highlight: true,
   },
