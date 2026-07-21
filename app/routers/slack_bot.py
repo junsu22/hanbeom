@@ -41,17 +41,17 @@ def _verify_signature(request_body: bytes, timestamp: str, signature: str) -> bo
 async def slack_events(request: Request):
     """Slack Event Subscriptions 엔드포인트."""
     body = await request.body()
+    payload = await request.json()
+
+    # Slack URL 검증 (앱 등록 시 1회) — 서명 검증 전에 처리
+    if payload.get("type") == "url_verification":
+        return {"challenge": payload["challenge"]}
+
     timestamp = request.headers.get("X-Slack-Request-Timestamp", "0")
     signature = request.headers.get("X-Slack-Signature", "")
 
     if not _verify_signature(body, timestamp, signature):
         return Response(status_code=403)
-
-    payload = await request.json()
-
-    # Slack URL 검증 (앱 등록 시 1회)
-    if payload.get("type") == "url_verification":
-        return {"challenge": payload["challenge"]}
 
     # 이벤트 처리
     event = payload.get("event", {})
