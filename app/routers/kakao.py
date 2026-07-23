@@ -4,7 +4,11 @@ import logging
 
 from fastapi import APIRouter, Request
 
-from app.ai.chains.rag_chain import run_rag
+from app.ai.agents.orchestrator import classify_intent
+from app.ai.chains.chitchat import generate_chitchat
+from app.ai.chains.generator import generate_answer
+from app.ai.chains.retriever import hybrid_search
+from app.ai.chains.messages import FIXED_RESPONSES, NO_RESULT_MSG
 from app.config import settings
 from app.database import async_session
 from app.models.chat_log import ChatLog
@@ -30,12 +34,19 @@ async def kakao_webhook(request: Request):
     )
 
     try:
-        result = await run_rag(
-            question=utterance,
-            company_code=company_code,
-            conversation_history=[],
-        )
-        answer = result["answer"]
+        # 카카오 5초 제한 — self_verify/llm_judge 생략한 빠른 경로
+        intent, _ = await classify_intent(utterance)
+
+        if intent == "chitchat":
+            answer = await generate_chitchat(utterance)
+        elif intent in FIXED_RESPONSES:
+            answer = FIXED_RESPONSES[intent]
+        else:
+            documents = await hybrid_search(utterance, company_code)
+            if not documents:
+                answer = NO_RESULT_MSG
+            else:
+                answer = await generate_answer(utterance, documents, company_code, [])
 
         is_no_result = detect_no_result(answer)
         if is_no_result:
@@ -52,7 +63,7 @@ async def kakao_webhook(request: Request):
                 db.add(ChatLog(
                     question=utterance,
                     answer=answer,
-                    intent=result.get("intent", "rag"),
+                    intent=intent,
                     company_code=company_code,
                     is_no_result=is_no_result,
                 ))
