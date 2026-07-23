@@ -1,23 +1,10 @@
-"""한국어 형태소 분석 (kiwipiepy) — BM25 색인 품질 개선."""
+"""한국어 간이 토크나이저 — BM25 색인용 정규식 기반."""
 
-from functools import lru_cache
+import re
 
-from kiwipiepy import Kiwi
-
-# 조사, 어미 등 불용 태그
-STOP_TAGS = {"JKS", "JKC", "JKG", "JKO", "JKB", "JKV", "JKQ", "JX", "JC", "EP", "EF", "EC", "ETN", "ETM", "SF", "SP", "SS", "SE", "SO", "SW"}
-
-
-@lru_cache(maxsize=1)
-def get_kiwi() -> Kiwi:
-    return Kiwi()
+_SPLIT_RE = re.compile(r"[\s\.,!?;:·\-_/\\|()「」『』【】\[\]{}<>\"']+")
 
 
 def tokenize(text: str) -> list[str]:
-    """텍스트를 형태소 분석하여 의미 있는 토큰만 반환."""
-    kiwi = get_kiwi()
-    tokens = []
-    for token in kiwi.tokenize(text):
-        if token.tag not in STOP_TAGS and len(token.form) > 1:
-            tokens.append(token.form)
-    return tokens
+    """텍스트를 공백/구두점 기준으로 분리하여 2자 이상 토큰만 반환."""
+    return [tok for tok in _SPLIT_RE.split(text) if len(tok) >= 2]
