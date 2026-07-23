@@ -4,6 +4,7 @@ from collections.abc import AsyncGenerator
 
 from app.ai.agents.communication_agent import run_communication_agent, format_communication_answer
 from app.ai.agents.orchestrator import classify_intent
+from app.ai.chains.chitchat import generate_chitchat
 from app.ai.chains.generator import generate_answer, generate_answer_stream
 from app.ai.chains.query_processor import rewrite_with_context
 from app.ai.chains.retriever import hybrid_search
@@ -27,6 +28,10 @@ async def run_rag(
     if intent == "communication":
         result = await run_communication_agent(question)
         return {"answer": format_communication_answer(result), "sources": [], "intent": intent}
+
+    if intent == "chitchat":
+        answer = await generate_chitchat(question)
+        return {"answer": answer, "sources": [], "intent": intent}
 
     if intent in FIXED_RESPONSES:
         return {"answer": FIXED_RESPONSES[intent], "sources": [], "intent": intent}
@@ -78,6 +83,11 @@ async def run_rag_stream(
     if intent == "communication":
         result = await run_communication_agent(question)
         yield format_communication_answer(result)
+        return
+
+    if intent == "chitchat":
+        answer = await generate_chitchat(question)
+        yield answer
         return
 
     if intent in FIXED_RESPONSES:

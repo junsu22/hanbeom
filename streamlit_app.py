@@ -82,7 +82,7 @@ def _inject_css():
     }}
     div[data-testid="stChatMessageAvatarImage"] img {{
         width: 40px !important; height: 40px !important;
-        border-radius: 12px !important; object-fit: cover !important;
+        border-radius: 12px !important; object-fit: contain !important;
         image-rendering: pixelated !important;
     }}
 
@@ -247,9 +247,9 @@ def api_ingest_text(texts: list[str], company_code: str, names: list[str] | None
 # ============================================================
 with st.sidebar:
     # 로고
-    col_img, col_txt = st.columns([0.18, 0.82])
+    col_img, col_txt = st.columns([0.12, 0.88])
     with col_img:
-        st.image(BUDDY_AVATAR, width=36)
+        st.image(BUDDY_AVATAR, width=28)
     with col_txt:
         st.markdown('<div class="sb-logo">WithBuddy</div>', unsafe_allow_html=True)
     st.markdown('<div class="sb-sub">AI 지식 어시스턴트 v2</div>', unsafe_allow_html=True)
