@@ -18,7 +18,6 @@ if settings.LANGCHAIN_TRACING_V2.lower() == "true" and settings.LANGCHAIN_API_KE
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     # 데모 시드 데이터
     from app.seed import seed_demo_data
