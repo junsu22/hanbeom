@@ -1,13 +1,15 @@
 import logging
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sse_starlette.sse import EventSourceResponse
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.chains.rag_chain import run_rag, run_rag_stream
-from app.auth import verify_api_key
+from app.auth import get_current_user, get_optional_user, verify_api_key
 from app.database import async_session, get_db
 from app.models.chat_log import ChatLog
+from app.models.user import User
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.no_result import detect_no_result, save_no_result
 from app.services.slack_notifier import notify_no_result
@@ -17,7 +19,7 @@ logger = logging.getLogger(__name__)
 # 사후 검증 경고 접두사 — full_answer 축적에서 제외
 _JUDGE_WARNING_PREFIX = "\n\n---\n⚠️"
 
-router = APIRouter(prefix="/chat", tags=["Chat"], dependencies=[Depends(verify_api_key)])
+router = APIRouter(prefix="/chat", tags=["Chat"])
 
 
 @router.post("", response_model=ChatResponse)
@@ -25,6 +27,7 @@ async def chat(
     request: ChatRequest,
     bg: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    user: User | None = Depends(get_optional_user),
 ):
     """동기 답변 엔드포인트."""
     history = [t.model_dump() for t in request.conversation_history]
@@ -37,7 +40,10 @@ async def chat(
     is_no_result = detect_no_result(result["answer"])
 
     if is_no_result:
-        await save_no_result(db, request.question, request.company_code, result["intent"])
+        await save_no_result(
+            db, request.question, request.company_code, result["intent"],
+            user_id=user.id if user else None,
+        )
         bg.add_task(notify_no_result, request.question, request.company_code)
 
     # ChatLog 저장
@@ -48,6 +54,7 @@ async def chat(
             intent=result.get("intent", "rag"),
             company_code=request.company_code,
             is_no_result=is_no_result,
+            user_id=user.id if user else None,
         )
         db.add(chat_log)
         await db.commit()
@@ -58,10 +65,14 @@ async def chat(
 
 
 @router.post("/stream")
-async def chat_stream(request: ChatRequest):
+async def chat_stream(
+    request: ChatRequest,
+    user: User | None = Depends(get_optional_user),
+):
     """SSE 스트리밍 답변 엔드포인트."""
 
     history = [t.model_dump() for t in request.conversation_history]
+    user_id = user.id if user else None
 
     async def generate():
         answer_only = ""
@@ -79,7 +90,8 @@ async def chat_stream(request: ChatRequest):
         is_no_result = detect_no_result(answer_only)
         if is_no_result:
             async with async_session() as db:
-                await save_no_result(db, request.question, request.company_code)
+                await save_no_result(db, request.question, request.company_code,
+                                     user_id=user_id)
             await notify_no_result(request.question, request.company_code)
 
         # ChatLog 저장
@@ -91,6 +103,7 @@ async def chat_stream(request: ChatRequest):
                     intent="rag",
                     company_code=request.company_code,
                     is_no_result=is_no_result,
+                    user_id=user_id,
                 )
                 db.add(chat_log)
                 await db.commit()
@@ -98,3 +111,32 @@ async def chat_stream(request: ChatRequest):
             logger.error("ChatLog 저장 실패 (stream): %s", e)
 
     return EventSourceResponse(generate())
+
+
+@router.get("/history")
+async def chat_history(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    """유저별 채팅 이력 조회."""
+    result = await db.execute(
+        select(ChatLog)
+        .where(ChatLog.user_id == user.id)
+        .order_by(ChatLog.created_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    logs = result.scalars().all()
+    return [
+        {
+            "id": log.id,
+            "question": log.question,
+            "answer": log.answer,
+            "intent": log.intent,
+            "is_no_result": log.is_no_result,
+            "created_at": log.created_at.isoformat(),
+        }
+        for log in logs
+    ]

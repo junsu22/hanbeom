@@ -5,8 +5,10 @@ import logging
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import hash_password
 from app.models.company import Company
 from app.models.contact import Contact
+from app.models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +52,17 @@ async def seed_demo_data(db: AsyncSession) -> None:
         ),
     ]
     db.add_all(contacts)
+
+    # 데모 유저
+    demo_user = User(
+        email="demo@withbuddy.com",
+        name="데모 사용자",
+        password_hash=hash_password("demo1234"),
+        role="admin",
+        company_id=company.id,
+    )
+    db.add(demo_user)
+
     await db.commit()
 
-    logger.info("데모 시드 데이터 생성 완료 (회사: demo, 담당자: %d명)", len(contacts))
+    logger.info("데모 시드 데이터 생성 완료 (회사: demo, 담당자: %d명, 유저: demo@withbuddy.com)", len(contacts))

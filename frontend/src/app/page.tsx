@@ -3,11 +3,15 @@
 import { useState, useEffect, FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { login, signup, setToken } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [companyCode, setCompanyCode] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [companyCode, setCompanyCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -39,25 +43,34 @@ export default function LoginPage() {
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
 
-    const code = companyCode.trim();
-    const userName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedName = name.trim();
+    const trimmedCode = companyCode.trim();
 
-    if (!code) { setError("회사 코드를 입력해주세요."); return; }
-    if (!userName) { setError("이름을 입력해주세요."); return; }
+    if (!trimmedEmail) { setError("이메일을 입력해주세요."); return; }
+    if (!password) { setError("비밀번호를 입력해주세요."); return; }
+    if (mode === "signup" && !trimmedName) { setError("이름을 입력해주세요."); return; }
+    if (mode === "signup" && !trimmedCode) { setError("회사 코드를 입력해주세요."); return; }
 
     setLoading(true);
     try {
+      const result = mode === "login"
+        ? await login(trimmedEmail, password)
+        : await signup(trimmedEmail, password, trimmedName, trimmedCode);
+
+      setToken(result.access_token);
       sessionStorage.setItem(
         "wb_session",
-        JSON.stringify({ companyCode: code, name: userName })
+        JSON.stringify({ companyCode: result.user.company_code, name: result.user.name })
       );
       router.push("/chat");
-    } catch {
-      setError("로그인 중 오류가 발생했습니다. 다시 시도해주세요.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "오류가 발생했습니다. 다시 시도해주세요.";
+      setError(msg);
       setLoading(false);
     }
   };
@@ -316,18 +329,20 @@ export default function LoginPage() {
                   marginBottom: 6,
                 }}
               >
-                시작하기
+                {mode === "login" ? "로그인" : "회원가입"}
               </h2>
               <p style={{ fontSize: "0.875rem", color: "var(--text2)" }}>
-                조직 코드와 이름을 입력하면 바로 시작돼요.
+                {mode === "login"
+                  ? "이메일과 비밀번호를 입력해주세요."
+                  : "계정 정보를 입력하고 시작하세요."}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-              {/* Company code */}
+              {/* Email */}
               <div>
                 <label
-                  htmlFor="company-code"
+                  htmlFor="email"
                   style={{
                     display: "block",
                     fontSize: "0.8rem",
@@ -338,24 +353,24 @@ export default function LoginPage() {
                     textTransform: "uppercase",
                   }}
                 >
-                  회사 코드
+                  이메일
                 </label>
                 <input
-                  id="company-code"
-                  type="text"
-                  value={companyCode}
-                  onChange={(e) => setCompanyCode(e.target.value)}
-                  placeholder="예: acme, kakao, naver"
-                  autoComplete="organization"
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  autoComplete="email"
                   className="input-base"
                   disabled={loading}
                 />
               </div>
 
-              {/* Name */}
+              {/* Password */}
               <div>
                 <label
-                  htmlFor="name"
+                  htmlFor="password"
                   style={{
                     display: "block",
                     fontSize: "0.8rem",
@@ -366,19 +381,78 @@ export default function LoginPage() {
                     textTransform: "uppercase",
                   }}
                 >
-                  이름
+                  비밀번호
                 </label>
                 <input
-                  id="name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="홍길동"
-                  autoComplete="name"
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
                   className="input-base"
                   disabled={loading}
                 />
               </div>
+
+              {/* Signup-only fields */}
+              {mode === "signup" && (
+                <>
+                  <div>
+                    <label
+                      htmlFor="name"
+                      style={{
+                        display: "block",
+                        fontSize: "0.8rem",
+                        fontWeight: 600,
+                        color: "var(--text2)",
+                        marginBottom: 6,
+                        letterSpacing: "0.02em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      이름
+                    </label>
+                    <input
+                      id="name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="홍길동"
+                      autoComplete="name"
+                      className="input-base"
+                      disabled={loading}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="company-code"
+                      style={{
+                        display: "block",
+                        fontSize: "0.8rem",
+                        fontWeight: 600,
+                        color: "var(--text2)",
+                        marginBottom: 6,
+                        letterSpacing: "0.02em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      회사 코드
+                    </label>
+                    <input
+                      id="company-code"
+                      type="text"
+                      value={companyCode}
+                      onChange={(e) => setCompanyCode(e.target.value)}
+                      placeholder="예: acme, kakao, naver"
+                      autoComplete="organization"
+                      className="input-base"
+                      disabled={loading}
+                    />
+                  </div>
+                </>
+              )}
 
               {/* Error */}
               {error && (
@@ -404,22 +478,49 @@ export default function LoginPage() {
                 className="btn-primary"
                 style={{ marginTop: 4, width: "100%", padding: "0.75rem" }}
               >
-                {loading ? "접속 중..." : "버디와 대화 시작하기 →"}
+                {loading
+                  ? (mode === "login" ? "로그인 중..." : "가입 중...")
+                  : (mode === "login" ? "로그인 →" : "회원가입 →")}
               </button>
             </form>
 
+            {/* Mode toggle */}
             <p
               style={{
                 marginTop: "1.25rem",
+                fontSize: "0.8125rem",
+                color: "var(--text2)",
+                textAlign: "center",
+              }}
+            >
+              {mode === "login" ? "계정이 없으신가요?" : "이미 계정이 있으신가요?"}{" "}
+              <button
+                type="button"
+                onClick={() => { setMode(mode === "login" ? "signup" : "login"); setError(""); }}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  color: "var(--accent)",
+                  fontWeight: 600,
+                  fontSize: "inherit",
+                }}
+              >
+                {mode === "login" ? "회원가입" : "로그인"}
+              </button>
+            </p>
+
+            <p
+              style={{
+                marginTop: "0.75rem",
                 fontSize: "0.75rem",
                 color: "var(--text3)",
                 textAlign: "center",
                 lineHeight: 1.5,
               }}
             >
-              로그인 정보는 이 브라우저 세션에만 저장되며
-              <br />
-              서버로 전송되지 않습니다.
+              로그인 정보는 안전하게 암호화되어 저장됩니다
             </p>
           </div>
         </div>

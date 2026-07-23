@@ -6,7 +6,7 @@ import Sidebar from "@/components/Sidebar";
 import ChatMessage from "@/components/ChatMessage";
 import ChatInput from "@/components/ChatInput";
 import WelcomeScreen from "@/components/WelcomeScreen";
-import { chatStream, chatSync } from "@/lib/api";
+import { chatStream, chatSync, getMe, getToken, clearToken } from "@/lib/api";
 import type { Message, ConversationTurn } from "@/types/chat";
 
 interface Session {
@@ -33,17 +33,31 @@ export default function ChatPage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const chatEndRef = useRef<HTMLDivElement>(null);
 
-  // Auth guard — read session from sessionStorage
+  // Auth guard — JWT 토큰 검증, 실패 시 sessionStorage 폴백
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("wb_session");
-      if (!raw) { router.replace("/"); return; }
-      const parsed: Session = JSON.parse(raw);
-      if (!parsed.companyCode || !parsed.name) { router.replace("/"); return; }
-      setSession(parsed);
-    } catch {
-      router.replace("/");
+    async function checkAuth() {
+      const token = getToken();
+      if (token) {
+        try {
+          const user = await getMe();
+          setSession({ companyCode: user.company_code, name: user.name });
+          return;
+        } catch {
+          clearToken();
+        }
+      }
+      // JWT 없으면 기존 세션 폴백
+      try {
+        const raw = sessionStorage.getItem("wb_session");
+        if (!raw) { router.replace("/"); return; }
+        const parsed: Session = JSON.parse(raw);
+        if (!parsed.companyCode || !parsed.name) { router.replace("/"); return; }
+        setSession(parsed);
+      } catch {
+        router.replace("/");
+      }
     }
+    checkAuth();
   }, [router]);
 
   // Sync theme
@@ -65,6 +79,7 @@ export default function ChatPage() {
   }, [theme]);
 
   const handleLogout = useCallback(() => {
+    clearToken();
     try { sessionStorage.removeItem("wb_session"); } catch { /* ignore */ }
     router.replace("/");
   }, [router]);

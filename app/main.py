@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, async_session, engine
-from app.routers import chat, company, contact, dashboard, knowledge, slack_bot, user
+from app.routers import auth, chat, company, contact, dashboard, knowledge, slack_bot, user
 
 # LangSmith 트레이싱 — 환경변수 설정 (langchain이 자동 감지)
 if settings.LANGCHAIN_TRACING_V2.lower() == "true" and settings.LANGCHAIN_API_KEY:
@@ -46,6 +46,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(chat.router)
 app.include_router(company.router)
 app.include_router(user.router)

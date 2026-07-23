@@ -32,3 +32,29 @@ export interface IngestResult {
   skipped: number;
   error?: string;
 }
+
+// ─── Auth ────────────────────────────────────────────────────
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  name: string;
+  role: string;
+  company_id: number;
+  company_code: string;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  user: AuthUser;
+}
+
+export interface ChatHistoryItem {
+  id: number;
+  question: string;
+  answer: string;
+  intent: string;
+  is_no_result: boolean;
+  created_at: string;
+}

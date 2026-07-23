@@ -24,12 +24,14 @@ async def save_no_result(
     question: str,
     company_code: str,
     intent: str = "rag",
+    user_id: int | None = None,
 ) -> NoResultQuestion:
     """미답변 질문을 DB에 저장한다."""
     record = NoResultQuestion(
         question=question,
         company_code=company_code,
         intent=intent,
+        user_id=user_id,
     )
     db.add(record)
     await db.commit()
