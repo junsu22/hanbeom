@@ -32,23 +32,13 @@ async def seed_demo_data(db: AsyncSession) -> None:
     contacts = [
         Contact(
             company_code="demo",
-            department="경영지원팀",
-            name="김지수",
+            department="운영팀",
+            name="담당자",
             position="매니저",
-            keywords="인사,연차,휴가,급여,복리후생,근태,채용,총무,경비,법인카드,계약,사내 규정,온보딩,수습",
+            keywords="문의,안내,상담,예약,신청,취소,환불,비용,일정,프로그램,행사",
             channel_type="SLACK",
-            channel_value="@jisoo.kim",
+            channel_value="@manager",
             is_default=True,
-        ),
-        Contact(
-            company_code="demo",
-            department="IT팀",
-            name="박민준",
-            position="담당자",
-            keywords="노트북,모니터,IT 장비,계정,MFA,VPN,소프트웨어,비밀번호,보안,프린터,화면 잠금",
-            channel_type="SLACK",
-            channel_value="@minjun.park",
-            is_default=False,
         ),
     ]
     db.add_all(contacts)
