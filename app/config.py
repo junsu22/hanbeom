@@ -16,7 +16,16 @@ class Settings:
     LANGCHAIN_PROJECT: str = os.getenv("LANGCHAIN_PROJECT", "withbuddy-v2")
 
     # Database
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./withbuddy.db")
+    _raw_db_url: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./withbuddy.db")
+
+    @property
+    def DATABASE_URL(self) -> str:
+        url = self._raw_db_url
+        if url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        elif url.startswith("postgres://"):
+            url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+        return url
 
     # ChromaDB
     CHROMA_PERSIST_DIR: str = os.getenv("CHROMA_PERSIST_DIR", "./chroma_data")
