@@ -24,9 +24,9 @@ v2는 기존 팀프로젝트 WithBuddy(super-buddy)와 완전히 별개.
 
 ## 배포 URL
 
-- 백엔드 (Railway): https://withbuddy-v2-production.up.railway.app
+- 백엔드 (Railway): https://withbuddy-v2-production-a81f.up.railway.app
 - 프론트엔드 (Vercel): https://frontend-five-wine-1dp79w82y8.vercel.app
-- API Docs: https://withbuddy-v2-production.up.railway.app/docs
+- API Docs: https://withbuddy-v2-production-a81f.up.railway.app/docs
 
 ## 고도화 로드맵 (A+C 조합)
 
