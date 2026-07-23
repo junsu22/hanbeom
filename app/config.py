@@ -46,5 +46,8 @@ class Settings:
     SLACK_SIGNING_SECRET: str = os.getenv("SLACK_SIGNING_SECRET", "")
     SLACK_DEFAULT_COMPANY: str = os.getenv("SLACK_DEFAULT_COMPANY", "default")
 
+    # Kakao
+    KAKAO_DEFAULT_COMPANY: str = os.getenv("KAKAO_DEFAULT_COMPANY", "default")
+
 
 settings = Settings()

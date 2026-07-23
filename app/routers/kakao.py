@@ -1,0 +1,72 @@
+"""카카오 오픈빌더 스킬 서버 — 학원/소상공인 고객 질문에 RAG 답변."""
+
+import logging
+
+from fastapi import APIRouter, Request
+
+from app.ai.chains.rag_chain import run_rag
+from app.config import settings
+from app.database import async_session
+from app.models.chat_log import ChatLog
+from app.services.contacts import find_contact_by_keyword, get_default_contact, format_contact_message
+from app.services.no_result import detect_no_result, save_no_result
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/kakao", tags=["Kakao Bot"])
+
+
+@router.post("/webhook")
+async def kakao_webhook(request: Request):
+    """카카오 오픈빌더 스킬 서버 엔드포인트."""
+    body = await request.json()
+
+    utterance = body["userRequest"]["utterance"]
+
+    # 오픈빌더 스킬 파라미터로 학원별 코드 전달 가능
+    company_code = (
+        body.get("action", {}).get("params", {}).get("company_code")
+        or settings.KAKAO_DEFAULT_COMPANY
+    )
+
+    try:
+        result = await run_rag(
+            question=utterance,
+            company_code=company_code,
+            conversation_history=[],
+        )
+        answer = result["answer"]
+
+        is_no_result = detect_no_result(answer)
+        if is_no_result:
+            async with async_session() as db:
+                await save_no_result(db, utterance, company_code)
+            contact = (
+                await find_contact_by_keyword(company_code, utterance)
+                or await get_default_contact(company_code)
+            )
+            answer += format_contact_message(contact)
+
+        try:
+            async with async_session() as db:
+                db.add(ChatLog(
+                    question=utterance,
+                    answer=answer,
+                    intent=result.get("intent", "rag"),
+                    company_code=company_code,
+                    is_no_result=is_no_result,
+                ))
+                await db.commit()
+        except Exception as e:
+            logger.error("ChatLog 저장 실패 (kakao): %s", e)
+
+    except Exception as e:
+        logger.error("카카오 봇 답변 실패: %s", e)
+        answer = "죄송합니다, 일시적인 오류가 발생했습니다. 잠시 후 다시 질문해주세요."
+
+    return {
+        "version": "2.0",
+        "template": {
+            "outputs": [{"simpleText": {"text": answer}}]
+        }
+    }
