@@ -65,7 +65,12 @@ def _vector_search(
 ) -> list[tuple[Document, float]]:
     """ChromaDB 벡터 유사도 검색."""
     vectorstore = get_vectorstore()
-    filter_dict = {"company_code": {"$in": [company_code, ""]}}
+    filter_dict = {
+        "$or": [
+            {"company_code": {"$eq": company_code}},
+            {"company_code": {"$eq": ""}},
+        ]
+    }
     results = vectorstore.similarity_search_with_relevance_scores(
         query, k=top_k, filter=filter_dict
     )
