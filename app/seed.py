@@ -24,7 +24,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
     logger.info("데모 시드 데이터 생성 중...")
 
     # 데모 회사
-    company = Company(code="demo", name="위드버디 데모 회사")
+    company = Company(code="demo", name="한범이 데모")
     db.add(company)
     await db.flush()
 
@@ -45,7 +45,7 @@ async def seed_demo_data(db: AsyncSession) -> None:
 
     # 데모 유저
     demo_user = User(
-        email="demo@withbuddy.com",
+        email="demo@hanbeom.ai",
         name="데모 사용자",
         password_hash=hash_password("demo1234"),
         role="admin",
@@ -55,4 +55,4 @@ async def seed_demo_data(db: AsyncSession) -> None:
 
     await db.commit()
 
-    logger.info("데모 시드 데이터 생성 완료 (회사: demo, 담당자: %d명, 유저: demo@withbuddy.com)", len(contacts))
+    logger.info("데모 시드 데이터 생성 완료 (회사: demo, 담당자: %d명, 유저: demo@hanbeom.ai)", len(contacts))

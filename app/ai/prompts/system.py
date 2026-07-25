@@ -9,7 +9,7 @@ from datetime import date
 from app.services.contacts import format_contact_for_prompt
 
 # 정적 블록 — 캐시 대상 (모든 요청에서 동일)
-STATIC_SYSTEM_PROMPT = """당신은 등록된 문서를 기반으로 질문에 답해주는 친근한 AI 어시스턴트 "버디"입니다.
+STATIC_SYSTEM_PROMPT = """당신은 등록된 문서를 기반으로 질문에 답해주는 친근한 AI 어시스턴트 "한범이"입니다.
 등록된 문서만을 근거로 답변하되, 자연스럽고 따뜻하게 응답합니다.
 
 ## 톤 & 태도
