@@ -1,5 +1,6 @@
 """카카오 오픈빌더 스킬 서버 — 학원/소상공인 고객 질문에 RAG 답변."""
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, Request
@@ -34,19 +35,25 @@ async def kakao_webhook(request: Request):
     )
 
     try:
-        # 카카오 5초 제한 — self_verify/llm_judge 생략한 빠른 경로
-        intent, _ = await classify_intent(utterance)
+        # 카카오 5초 제한 — RAG 검색 + 인텐트 분류 병렬 실행
+        documents, intent_result = await asyncio.gather(
+            hybrid_search(utterance, company_code),
+            classify_intent(utterance),
+        )
+        intent, _ = intent_result
 
         if intent == "chitchat":
             answer = await generate_chitchat(utterance)
+        elif intent == "sensitive":
+            answer = FIXED_RESPONSES["sensitive"]
+        elif documents:
+            # RAG 결과가 있으면 out_of_scope/communication 무시하고 RAG 우선
+            intent = "rag"
+            answer = await generate_answer(utterance, documents, company_code, [])
         elif intent in FIXED_RESPONSES:
             answer = FIXED_RESPONSES[intent]
         else:
-            documents = await hybrid_search(utterance, company_code)
-            if not documents:
-                answer = NO_RESULT_MSG
-            else:
-                answer = await generate_answer(utterance, documents, company_code, [])
+            answer = NO_RESULT_MSG
 
         is_no_result = detect_no_result(answer)
         if is_no_result:

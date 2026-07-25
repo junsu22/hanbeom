@@ -1,0 +1,91 @@
+"""OCR 메뉴 분석: Claude Vision으로 한국 메뉴판 이미지 → 구조화 분석."""
+
+import base64
+
+from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import HumanMessage
+
+from app.config import settings
+
+MENU_ANALYZE_PROMPT = """You are HanBeom 🐯, a Korean culture expert helping foreigners understand Korean menus.
+
+Analyze this Korean menu image and return a JSON array of dishes you can see.
+
+For each dish, return:
+{
+  "name_korean": "Korean name (한글)",
+  "name_roman": "Romanization (e.g. Bibimbap)",
+  "name_english": "English translation",
+  "description": "1-2 sentence friendly description in English",
+  "description_korean": "1-2 sentence friendly description in Korean (한국어)",
+  "price": "price if visible, else null",
+  "spicy": 0-3 (0=not spicy, 1=mild 🌶, 2=medium 🌶🌶, 3=hot 🌶🌶🌶),
+  "vegetarian": true/false,
+  "halal": true/false/null (null if uncertain),
+  "allergens": ["list of common allergens: gluten, dairy, egg, nuts, shellfish, soy, pork, beef"],
+  "must_try": true/false (your honest recommendation)
+}
+
+Rules:
+- If a dish name is unclear, do your best to guess from visual context
+- Be honest about halal (most Korean dishes contain pork or alcohol-based ingredients)
+- Common Korean allergens: most dishes have soy sauce (gluten+soy), many have egg, seafood
+- Return ONLY valid JSON array, no other text
+- If you cannot read the menu at all, return: {"error": "Cannot read menu clearly"}
+
+Example output:
+[
+  {
+    "name_korean": "비빔밥",
+    "name_roman": "Bibimbap",
+    "name_english": "Mixed Rice Bowl",
+    "description": "A classic Korean dish of rice topped with assorted vegetables, a fried egg, and gochujang sauce. Mix everything together before eating!",
+    "price": "9,000원",
+    "spicy": 1,
+    "vegetarian": true,
+    "halal": null,
+    "allergens": ["egg", "soy"],
+    "must_try": true
+  }
+]"""
+
+
+async def analyze_menu(image_bytes: bytes, media_type: str = "image/jpeg") -> dict:
+    """메뉴 이미지를 분석하여 구조화된 결과를 반환한다."""
+    b64 = base64.standard_b64encode(image_bytes).decode("utf-8")
+
+    llm = ChatAnthropic(
+        model="claude-haiku-4-5-20251001",
+        api_key=settings.ANTHROPIC_API_KEY,
+        temperature=0,
+        max_tokens=2048,
+    )
+
+    message = HumanMessage(content=[
+        {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": media_type,
+                "data": b64,
+            },
+        },
+        {
+            "type": "text",
+            "text": MENU_ANALYZE_PROMPT,
+        },
+    ])
+
+    response = await llm.ainvoke([message])
+    raw = response.content.strip()
+
+    # JSON 코드블록 제거
+    if raw.startswith("```"):
+        lines = raw.split("\n")
+        raw = "\n".join(lines[1:-1] if lines[-1] == "```" else lines[1:])
+
+    import json
+    try:
+        return {"items": json.loads(raw)}
+    except json.JSONDecodeError:
+        return {"error": "Failed to parse menu", "raw": raw}

@@ -1,7 +1,11 @@
-"""하이브리드 검색: BM25 키워드 + 벡터 의미 검색 병렬 실행 후 점수 병합."""
+"""하이브리드 검색: BM25 키워드 + 벡터 의미 검색 후 점수 병합.
+
+chromadb 1.x Rust 백엔드는 스레드 안전하지 않으므로
+모든 chromadb 호출을 이벤트 루프 메인 스레드에서 동기 실행.
+"""
 
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
+import logging
 
 from langchain_core.documents import Document
 
@@ -9,7 +13,7 @@ from app.ai.core.tokenizer import tokenize
 from app.ai.core.vectorstore import get_vectorstore, load_bm25_index
 from app.ai.chains.query_processor import decompose_question, expand_synonyms
 
-_executor = ThreadPoolExecutor(max_workers=4)
+logger = logging.getLogger(__name__)
 
 
 async def hybrid_search(
@@ -17,22 +21,17 @@ async def hybrid_search(
 ) -> list[Document]:
     """BM25 + 벡터 검색 결과를 RRF로 병합하여 반환한다.
 
-    복합 질문은 자동 분리 → 서브쿼리별 병렬 검색 → dedup 병합.
+    복합 질문은 자동 분리 → 서브쿼리별 순차 검색 → dedup 병합.
     """
     sub_queries = await decompose_question(query)
 
     if len(sub_queries) == 1:
-        return await _search_single(sub_queries[0], company_code, top_k)
+        return _search_single(sub_queries[0], company_code, top_k)
 
-    # 서브쿼리별 병렬 검색
-    tasks = [_search_single(sq, company_code, top_k) for sq in sub_queries]
-    all_results = await asyncio.gather(*tasks)
-
-    # dedup 병합
     seen_hashes: set[str] = set()
     merged: list[Document] = []
-    for docs in all_results:
-        for doc in docs:
+    for sq in sub_queries:
+        for doc in _search_single(sq, company_code, top_k):
             h = doc.metadata.get("content_hash", doc.page_content[:100])
             if h not in seen_hashes:
                 seen_hashes.add(h)
@@ -41,40 +40,32 @@ async def hybrid_search(
     return merged[:top_k]
 
 
-async def _search_single(
+def _search_single(
     query: str, company_code: str, top_k: int
 ) -> list[Document]:
-    """단일 쿼리에 대해 BM25 + 벡터 병렬 검색 후 RRF 병합."""
+    """단일 쿼리 BM25 + 벡터 검색 후 RRF 병합 (동기, 메인 스레드 실행)."""
     expanded = expand_synonyms(query)
-    loop = asyncio.get_running_loop()
-
-    vector_task = loop.run_in_executor(
-        _executor, _vector_search, query, company_code, top_k
-    )
-    bm25_task = loop.run_in_executor(
-        _executor, _bm25_search, expanded, company_code, top_k
-    )
-
-    vector_results, bm25_results = await asyncio.gather(vector_task, bm25_task)
-
+    vector_results = _vector_search(query, company_code, top_k)
+    bm25_results = _bm25_search(expanded, company_code, top_k)
     return _rrf_merge(vector_results, bm25_results, top_k)
 
 
 def _vector_search(
     query: str, company_code: str, top_k: int
 ) -> list[tuple[Document, float]]:
-    """ChromaDB 벡터 유사도 검색."""
+    """ChromaDB 벡터 유사도 검색 (필터 없이 검색 후 Python 후처리 필터링)."""
     vectorstore = get_vectorstore()
-    filter_dict = {
-        "$or": [
-            {"company_code": {"$eq": company_code}},
-            {"company_code": {"$eq": ""}},
+    try:
+        raw = vectorstore.similarity_search_with_relevance_scores(query, k=top_k * 4)
+        results = [
+            (doc, score) for doc, score in raw
+            if doc.metadata.get("company_code") in (company_code, "")
         ]
-    }
-    results = vectorstore.similarity_search_with_relevance_scores(
-        query, k=top_k, filter=filter_dict
-    )
-    return results
+        logger.info("vector search: raw=%d filtered=%d company=%s", len(raw), len(results), company_code)
+        return sorted(results, key=lambda x: x[1], reverse=True)[:top_k]
+    except Exception as e:
+        logger.error("vector search failed: %s", e)
+        return []
 
 
 def _bm25_search(
@@ -107,7 +98,21 @@ def _bm25_search(
     # 배치 조회 (N+1 방지)
     fetch_ids = [doc_id for doc_id, _ in scored_pairs]
     vectorstore = get_vectorstore()
-    fetched = vectorstore.get_by_ids(fetch_ids)
+    try:
+        fetched = vectorstore.get_by_ids(fetch_ids)
+    except Exception as e:
+        logger.warning("get_by_ids failed, fallback to get(): %s", e)
+        raw = vectorstore.get(ids=fetch_ids)
+        from langchain_core.documents import Document as _Doc
+        fetched = [
+            _Doc(page_content=text, metadata=meta or {}, id=doc_id)
+            for doc_id, text, meta in zip(
+                raw.get("ids", []),
+                raw.get("documents", []),
+                raw.get("metadatas", []),
+            )
+            if text
+        ]
 
     score_map = {doc_id: score for doc_id, score in scored_pairs}
     results = []
@@ -115,6 +120,7 @@ def _bm25_search(
         doc_score = score_map.get(doc.id, 0)
         results.append((doc, doc_score))
 
+    logger.info("bm25 search: scored=%d fetched=%d", len(scored_pairs), len(results))
     return results
 
 

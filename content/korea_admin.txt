@@ -1,0 +1,50 @@
+Korea Admin Guide — 한국 행정 가이드 (For Foreigners)
+
+=== FOREIGNER REGISTRATION / 외국인 등록증 ===
+
+Q: How do I get a foreigner registration card in Korea? Alien registration card process?
+A: If you stay in Korea for more than 90 days on a non-tourist visa, you must register within 90 days of arrival. Visit HiKorea website (www.hikorea.go.kr) — fully available in English — to apply online or make an appointment. Or visit the nearest Immigration Office (출입국외국인청). Required documents: passport (original), one passport-size photo (3.5x4.5cm), completed application form (available on-site), fee of 30,000 won. Tip: go early in the morning (9am) to avoid long waits. Avoid lunchtime (12-1pm). The card is usually ready to pick up within 2-3 weeks. Keep this card with you at all times — it is your official ID in Korea.
+
+외국인 등록증은 입국 후 90일 내에 만들어야 해요. hikorea.go.kr에서 온라인 신청 가능(영어 지원). 여권, 사진, 신청서, 수수료 30,000원 필요. 오전 9시 일찍 가면 대기시간이 짧아요.
+
+=== BANK ACCOUNT / 은행 계좌 ===
+
+Q: How do I open a bank account in Korea as a foreigner?
+A: Opening a bank account requires: passport, foreigner registration card (ARC), and Korean phone number. Recommended banks for foreigners: KEB Hana Bank (외환은행) and Shinhan Bank (신한은행) have English-speaking staff at some branches. IBK (기업은행) is popular with foreign workers. Bring all documents and visit a branch in person — most banks require in-person registration. Some banks allow account opening without ARC if you have a valid visa — ask in advance. Internet banking and mobile banking apps (토스, 카카오뱅크) require a Korean phone number for authentication. Kakao Bank (카카오뱅크) is easiest to set up once you have ARC.
+
+외국인 계좌는 여권+외국인등록증+한국 전화번호가 필요해요. 하나은행, 신한은행에 영어 직원이 있어요. 카카오뱅크는 등록증 있으면 앱으로 쉽게 만들 수 있어요.
+
+=== HEALTH INSURANCE / 건강보험 ===
+
+Q: Do foreigners get health insurance in Korea? Korean national health insurance for foreigners?
+A: Foreigners staying more than 6 months in Korea are automatically enrolled in the National Health Insurance (건강보험공단, NHIS). Employed foreigners are enrolled through their employer. Self-employed or independent foreigners enroll at the National Health Insurance Service (NHIS) office or online at nhis.or.kr. Monthly premiums vary based on income and status. With NHIS, hospital visits cost a fraction — a clinic visit may cost only 3,000-10,000 won out of pocket. Emergency room visits: go to any hospital. Show your ARC (foreigner registration card) at the hospital. Pharmacies (약국) are everywhere and many medications are available without prescription.
+
+외국인도 6개월 이상 체류하면 건강보험에 자동 가입돼요. 병원 방문 시 외국인등록증을 제시하면 돼요. 약국은 처방전 없이 살 수 있는 약이 많아요.
+
+=== HOSPITAL / 병원 ===
+
+Q: How do I go to a hospital in Korea as a foreigner? Medical care for foreigners in Korea?
+A: Major hospitals in Seoul with international clinics (English-speaking staff): Seoul National University Hospital (서울대병원), Severance Hospital (세브란스병원), Samsung Medical Center (삼성서울병원), Asan Medical Center (아산병원). For non-emergency: visit a local clinic (의원) or health center (보건소) — much faster and cheaper. Pharmacies (약국) are open until late and can advise on common medications. Emergency: call 119 for ambulance (operators can connect to English interpreter). Non-emergency health questions: call 1339 (24-hour medical helpline, English available). Show your ARC and health insurance card at hospitals. Keep receipts for insurance claims.
+
+영어 지원 병원: 서울대병원, 세브란스병원, 삼성서울병원. 응급은 119, 의료 상담은 1339(영어 통역 가능). 약국에서 간단한 약은 처방 없이 살 수 있어요.
+
+=== KOREAN PHONE NUMBER / 한국 전화번호 ===
+
+Q: How do I get a Korean phone number? Korean phone plan for foreigners?
+A: Options for foreigners: (1) Prepaid SIM (선불 유심) — buy at airport or convenience store, requires passport, no contract. Good for short stays. (2) Postpaid plan (후불 요금제) — requires ARC and Korean bank account, cheaper monthly rates, for long-term stays. (3) eSIM — available from KT and SKT for compatible phones, can be purchased online. Recommended for short stays (under 3 months): prepaid unlimited data SIM from GS25 or CU convenience store — about 10,000-30,000 won per week. A Korean phone number is required for many services: bank accounts, Kakao, Naver, and government registrations.
+
+단기 체류: 편의점 선불 유심 추천(여권 필요). 장기 체류: 외국인등록증+은행계좌 있으면 후불요금제. 한국 전화번호는 카카오, 네이버, 은행 가입에 필요해요.
+
+=== VISA TYPES / 비자 종류 ===
+
+Q: What visa do I need for Korea? Types of Korean visas?
+A: Common visa types: Tourist (B-2) — visa-free for many countries up to 90 days (US, EU, most Western countries). Check Korea e-Visa website for your country. Working Holiday (H-1) — for ages 18-30, available for select countries, allows work and travel. Work visa (E-series) — E-7 for skilled workers, requires job offer. Student visa (D-2) — for university enrollment. Digital Nomad visa (F-1-D) — for remote workers earning above income threshold, 1-2 year stay. Visa extension: apply at the Immigration Office or online at HiKorea before your current visa expires. Overstaying is a serious offense.
+
+관광 비자는 많은 국가에서 90일 무비자예요. 워킹홀리데이(H-1), 취업(E-7), 유학(D-2), 디지털노마드(F-1-D) 비자가 있어요. 비자 연장은 hikorea.go.kr에서 신청해요.
+
+=== USEFUL EMERGENCY NUMBERS / 긴급 전화번호 ===
+
+Q: What are the emergency numbers in Korea? Who to call in an emergency in Korea?
+A: 119 — Fire and Ambulance (소방서/구급대). English interpreter available. 112 — Police (경찰). English interpreter available on request. 110 — Government helpline (정부민원), various services. 1330 — Korea Tourism Helpline (관광안내전화) — English, Japanese, Chinese, 24/7. Great for tourist questions. 1339 — Medical helpline (의료상담). 120 — Seoul Dasan Call Center (다산콜센터) for Seoul residents. Tourist Police (관광경찰): uniformed officers near major tourist areas who speak foreign languages.
+
+응급: 119(소방/구급), 112(경찰). 여행 안내: 1330 (24시간, 영어 가능). 의료 상담: 1339. 모두 영어 통역 연결 가능해요.

@@ -39,3 +39,11 @@ htmlcov/
 
 # OMC
 .omc/
+
+# Logs
+*.log
+server*.log
+
+# Test artifacts
+test_docs/
+test_menu.jpg

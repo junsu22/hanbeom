@@ -55,10 +55,11 @@ async def run_rag(
         question, documents, company_code, conversation_history
     )
 
-    # LLM Judge: 고위험 답변 검증
-    is_safe = await llm_judge(question, answer, documents)
-    if not is_safe:
-        answer = JUDGE_UNSAFE_MSG
+    # LLM Judge: 고위험 답변만 검증
+    if await _is_high_risk(question):
+        is_safe = await llm_judge(question, answer, documents)
+        if not is_safe:
+            answer = JUDGE_UNSAFE_MSG
 
     sources = [
         {"content": doc.page_content[:200], "source": doc.metadata.get("source", "")}

@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, async_session, engine
-from app.routers import auth, chat, company, contact, dashboard, knowledge, slack_bot, user, kakao
+from app.routers import auth, chat, company, contact, dashboard, knowledge, menu, slack_bot, user, kakao
 
 logger = logging.getLogger(__name__)
 
@@ -62,9 +62,10 @@ _cors_origins = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000,https://frontend-five-wine-1dp79w82y8.vercel.app,https://frontend-five-wine-1dp79w82y8.vercel.app",
 ).split(",")
+_cors_origins_final = [o.strip() for o in _cors_origins] + ["null"]  # allow file:// prototype
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in _cors_origins],
+    allow_origins=_cors_origins_final,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -79,6 +80,7 @@ app.include_router(dashboard.router)
 app.include_router(slack_bot.router)
 app.include_router(contact.router)
 app.include_router(kakao.router)
+app.include_router(menu.router)
 
 
 @app.get("/health")

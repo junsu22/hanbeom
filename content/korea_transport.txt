@@ -1,0 +1,43 @@
+Korea Transport Guide — 한국 교통 가이드
+
+=== T-MONEY CARD / 티머니 카드 ===
+
+Q: How do I use T-money card in Korea? How to buy and charge T-money?
+A: T-money is a rechargeable transit card used for subways, buses, and even some taxis in Korea. Buy one at any convenience store (GS25, CU, 7-Eleven, Emart24) for about 2,500 won. To charge: go to a convenience store checkout counter and say "티머니 충전해주세요" (T-money chungjeom haejuseyo) = please charge my T-money. Or use the charging machines at subway stations (look for the T-money logo). Minimum charge is 1,000 won, recommended to load 10,000-20,000 won at a time. How to use: tap the yellow card reader when entering the subway or bus, and tap again when exiting. You'll hear a beep confirming the tap. Discounts: T-money gives a discount compared to single-trip tickets. Works on nearly all public transport in Korea.
+
+T-머니 카드는 편의점에서 2,500원에 구매해요. "티머니 충전해주세요"라고 하면 충전해줘요. 지하철 타고 내릴 때 노란 단말기에 태그하면 돼요.
+
+=== SUBWAY / 지하철 ===
+
+Q: How do I use the Seoul subway? Seoul metro guide for foreigners?
+A: Seoul subway is one of the best in the world — clean, on-time, affordable, and extensive. Lines are numbered (Line 1 through 9) and color-coded. Station names are in Korean, English, Chinese, and Japanese. Download KakaoMap or Naver Map for real-time navigation — both have English mode and are more accurate than Google Maps in Korea. At stations: buy a single-journey ticket at the ticket machine (select English), or use T-money card. Tap your T-money card at the turnstile when entering and exiting. Transfers between lines within the same station are usually free within a time window. Peak hours are 7-9am and 6-8pm — very crowded. Priority seats (노약자석) at the ends of each car are for elderly, pregnant, and disabled — do not sit in them. Subway runs until around midnight, starts again at 5:30am.
+
+서울 지하철은 노선별로 번호와 색깔이 있어요. 카카오맵을 설치하면 영어로 길 안내받을 수 있어요. T-머니로 타고 내릴 때 단말기에 태그하면 돼요.
+
+=== BUS / 버스 ===
+
+Q: How do I take the bus in Korea? Korean bus system guide?
+A: Tap your T-money card on the reader near the driver when boarding. Tap again when exiting — important for transfer discounts. Bus colors indicate routes: blue buses (간선) are main city routes, green buses (지선) are feeder/local routes, red buses (광역) are express routes between cities/suburbs, yellow buses are inner-city circular routes. Real-time bus arrival is shown at bus stops on digital displays. KakaoMap and Naver Map show bus routes and real-time arrivals in English. Bus numbers are displayed on the front of the bus. Say your destination or show your phone to the driver if you're unsure.
+
+버스 탈 때 T-머니 단말기에 태그하고, 내릴 때도 태그해요. 카카오맵으로 버스 노선과 도착 시간을 확인할 수 있어요.
+
+=== KAKAOMAP / 카카오맵 ===
+
+Q: What is the best map app for Korea? Navigation app for Seoul?
+A: KakaoMap is the best navigation app for Korea. Download it from the App Store or Google Play. Switch to English in settings. Features: real-time subway and bus directions with platform numbers, walking directions, estimated fares, traffic conditions. For driving: Kakao Navi or Naver Map are preferred. Google Maps works but has limited real-time transit data in Korea due to data restrictions. KakaoMap shows: which exit to use at subway stations, exact bus platform locations, walking time, and transfer instructions. Highly recommended over Google Maps for Korea.
+
+한국에서 지도 앱은 카카오맵이 가장 좋아요. 구글맵보다 정확해요. 영어 지원 돼요. 지하철 몇 번 출구로 나가야 하는지도 알려줘요.
+
+=== TAXI / 택시 ===
+
+Q: How do I take a taxi in Korea? Kakao Taxi guide for foreigners?
+A: Taxis in Korea are affordable and metered. To hail a taxi, stand by the roadside and raise your hand — taxis with a lit sign on top are available. Kakao T app is the easiest way to book taxis — it has an English version, shows the estimated fare, and lets you enter destination by text. Standard taxis (일반 택시) are orange or silver. Premium taxis (모범 택시) are black and more expensive. Tell the driver your destination — showing the address on your phone works. Most taxis now accept T-money cards as payment. Tip: not required or expected. Kakao Taxi also offers English-speaking driver service in Seoul (select "외국인 친화" option).
+
+택시는 카카오T 앱으로 부르는 게 편해요. 영어 지원 돼요. 목적지 주소를 폰으로 보여줘도 돼요. 팁은 안 줘도 돼요.
+
+=== SIM CARD / 유심 ===
+
+Q: How do I get a SIM card in Korea? Korean phone SIM for foreigners?
+A: Buy a prepaid SIM card (선불 유심) at the airport immediately after arrival — there are booths in the arrival hall of Incheon Airport. Also available at convenience stores (GS25, CU) and phone shops throughout the city. Bring your passport — required for registration. Options: data-only SIM (data SIM, 데이터 전용), or voice+data SIM. Popular providers: KT, SKT, LG U+. 7-day, 30-day, and unlimited data plans are available. Average cost: 10-30,000 won for a week of unlimited data. eSIM is available for newer phone models — purchase online from KT or SKT website before arrival.
+
+공항 도착 홀에서 유심 구매할 수 있어요. 여권이 필요해요. 편의점에서도 살 수 있어요. 데이터 전용 유심 추천해요.

@@ -1,11 +1,11 @@
 """고정 응답 메시지 상수 — 톤 일관성을 위해 한 곳에서 관리."""
 
 FIXED_RESPONSES = {
-    "chitchat": "안녕하세요! 한범이예요. 궁금한 게 있으면 편하게 물어보세요!",
-    "out_of_scope": "아직 학습되지 않은 내용이에요. 담당자에게 문의해주세요!",
-    "sensitive": "이 내용은 민감한 부분이라 제가 직접 답변드리기 어려워요. 담당자분께 직접 여쭤보시는 게 정확할 거예요!",
+    "chitchat": "Hey! I'm HanBeom 🐯 Ask me anything about life in Korea — food, transport, culture, hidden spots, admin stuff. I've got you!",
+    "out_of_scope": "Hmm, that's a bit outside my Korea zone! I'm best at Korean life, culture, travel, and daily tips. Try asking me something Korea-related 🐯",
+    "sensitive": "That's a sensitive topic I'd rather not answer directly. For important personal or legal matters, it's best to consult a professional in person.",
 }
 
-NO_RESULT_MSG = "아직 학습되지 않은 내용이에요. 담당자에게 문의해주세요!"
-JUDGE_UNSAFE_MSG = "이 부분은 정확하게 답변드리려면 담당자분 확인이 필요해요. 담당 부서에 한번 여쭤보시면 좋을 것 같아요!"
-JUDGE_WARNING_MSG = "\n\n---\n⚠️ 위 답변이 정확하지 않을 수 있어요. 중요한 내용이라면 담당자분께 한번 더 확인해보세요!"
+NO_RESULT_MSG = "I don't have info on that yet! But feel free to ask me about Korean food, transport, etiquette, hidden spots, or admin stuff 🐯"
+JUDGE_UNSAFE_MSG = "For this kind of question, I'd recommend double-checking with an official source or a professional — I want to make sure you get accurate info!"
+JUDGE_WARNING_MSG = "\n\n---\n⚠️ Please double-check the above — for important matters, verify with an official source."
