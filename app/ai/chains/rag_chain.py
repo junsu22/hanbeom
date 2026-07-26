@@ -14,7 +14,9 @@ from app.ai.chains.generator import generate_answer, generate_answer_stream
 from app.ai.chains.query_processor import rewrite_with_context
 from app.ai.chains.retriever import hybrid_search
 from app.ai.chains.messages import (
-    FIXED_RESPONSES, NO_RESULT_MSG, NO_RESULT_MSG_KO, JUDGE_UNSAFE_MSG, JUDGE_WARNING_MSG,
+    FIXED_RESPONSES, NO_RESULT_MSG,
+    NO_RESULT_MSG_KO, NO_RESULT_MSG_JA, NO_RESULT_MSG_ZH, NO_RESULT_MSG_TH,
+    JUDGE_UNSAFE_MSG, JUDGE_WARNING_MSG,
 )
 from app.ai.chains.verifier import self_verify, llm_judge
 
@@ -162,7 +164,15 @@ async def run_rag_stream(
 
 
 def _no_result_msg(question: str) -> str:
-    return NO_RESULT_MSG_KO if any('가' <= c <= '힣' for c in question) else NO_RESULT_MSG
+    if any('가' <= c <= '힣' for c in question):
+        return NO_RESULT_MSG_KO
+    if any('ぁ' <= c <= 'ん' or 'ァ' <= c <= 'ン' for c in question):
+        return NO_RESULT_MSG_JA
+    if any('฀' <= c <= '๿' for c in question):
+        return NO_RESULT_MSG_TH
+    if any('一' <= c <= '鿿' for c in question):
+        return NO_RESULT_MSG_ZH
+    return NO_RESULT_MSG
 
 
 _LOCATION_KEYWORDS = [

@@ -8,5 +8,8 @@ FIXED_RESPONSES = {
 
 NO_RESULT_MSG = "I don't have info on that yet! But feel free to ask me about Korean food, transport, etiquette, hidden spots, or admin stuff 🐯"
 NO_RESULT_MSG_KO = "아직 그 정보는 없어요! 한국 음식, 교통, 문화, 숨은 명소, 생활 정보 등은 잘 알고 있으니 편하게 물어보세요 🐯"
+NO_RESULT_MSG_JA = "その情報はまだないです！韓国の食事、交通、文化、穴場スポット、生活情報などは何でも聞いてください 🐯"
+NO_RESULT_MSG_ZH = "暂时没有这方面的信息！关于韩国美食、交通、文化、隐藏景点或生活小贴士，欢迎随时提问 🐯"
+NO_RESULT_MSG_TH = "ยังไม่มีข้อมูลนั้นเลย! ถามเรื่องอาหาร การเดินทาง วัฒนธรรม สถานที่ซ่อนเร้น หรือการใช้ชีวิตในเกาหลีได้เลยนะ 🐯"
 JUDGE_UNSAFE_MSG = "For this kind of question, I'd recommend double-checking with an official source or a professional — I want to make sure you get accurate info!"
 JUDGE_WARNING_MSG = "\n\n---\n⚠️ Please double-check the above — for important matters, verify with an official source."
