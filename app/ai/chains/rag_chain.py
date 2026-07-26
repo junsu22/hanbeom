@@ -207,7 +207,7 @@ async def _search_kakao_places(query: str) -> str:
             addr = d.get("road_address_name") or d.get("address_name", "")
             cat = d.get("category_group_name", "")
             phone = d.get("phone", "")
-            url = d.get("place_url", "")
+            url = d.get("place_url", "").replace("http://", "https://")
             line = f"- {name} ({cat})\n  주소: {addr}\n  전화: {phone}"
             if url:
                 line += f"\n  카카오맵: {url}"
