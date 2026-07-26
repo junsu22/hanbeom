@@ -57,6 +57,7 @@ async def run_rag(
                     "[실시간 장소 검색 결과 - 카카오맵]\n"
                     "⚠️ 주의: 아래 데이터에 없는 특징·리뷰·분위기는 절대 지어내지 마세요. "
                     "가게명/주소/전화번호/카테고리만 사용하세요.\n"
+                    "⚠️ 필수: 각 가게의 '카카오맵:' 링크를 응답에 반드시 그대로 포함하세요.\n"
                     f"{kakao_results}"
                 ),
                 metadata={"source": "kakao_local_api"}
@@ -212,7 +213,10 @@ async def _search_kakao_places(query: str) -> str:
             cat = d.get("category_group_name", "")
             phone = d.get("phone", "")
             url = d.get("place_url", "")
-            lines.append(f"- {name} ({cat}) | {addr} | {phone} | {url}")
+            line = f"- {name} ({cat})\n  주소: {addr}\n  전화: {phone}"
+            if url:
+                line += f"\n  카카오맵: {url}"
+            lines.append(line)
         return "\n".join(lines)
     except Exception:
         return ""
