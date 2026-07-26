@@ -1,5 +1,11 @@
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한범이 — Korea AI Friend</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#1C3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="한범이">
+<link rel="apple-touch-icon" href="/static/icon-512.svg">
 
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -648,4 +654,8 @@ function clearTyping(id) {
 
 renderChips();
 setTimeout(() => reply(STRINGS[lang].greet, 600), 300);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+}
 </script>
