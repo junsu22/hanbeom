@@ -1,4 +1,4 @@
-"""메인 RAG 체인: Intent 분류 → 검색 → 생성 → 품질 검증 통합."""
+"""메인 RAG 체인: Intent 분류 → 검색 → 생성 → 품질 검증 통합. v2"""
 
 from collections.abc import AsyncGenerator
 
