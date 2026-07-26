@@ -14,9 +14,7 @@ from app.ai.chains.generator import generate_answer, generate_answer_stream
 from app.ai.chains.query_processor import rewrite_with_context
 from app.ai.chains.retriever import hybrid_search
 from app.ai.chains.messages import (
-    FIXED_RESPONSES, NO_RESULT_MSG,
-    NO_RESULT_MSG_KO, NO_RESULT_MSG_JA, NO_RESULT_MSG_ZH, NO_RESULT_MSG_TH,
-    JUDGE_UNSAFE_MSG, JUDGE_WARNING_MSG,
+    FIXED_RESPONSES, get_msg, JUDGE_UNSAFE_MSG, JUDGE_WARNING_MSG,
 )
 from app.ai.chains.verifier import self_verify, llm_judge
 
@@ -41,7 +39,7 @@ async def run_rag(
         return {"answer": answer, "sources": [], "intent": intent}
 
     if intent in FIXED_RESPONSES:
-        return {"answer": FIXED_RESPONSES[intent], "sources": [], "intent": intent}
+        return {"answer": get_msg(intent, question), "sources": [], "intent": intent}
 
     # 멀티턴 컨텍스트 rewrite
     search_query = question
@@ -60,12 +58,12 @@ async def run_rag(
     documents = await hybrid_search(search_query, company_code)
 
     if not documents:
-        return {"answer": _no_result_msg(question), "sources": [], "intent": intent}
+        return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
 
     # Self-Verifier: 문서 관련성 판정
     is_relevant = await self_verify(question, documents)
     if not is_relevant:
-        return {"answer": _no_result_msg(question), "sources": [], "intent": intent}
+        return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
 
     answer = await generate_answer(
         question, documents, company_code, conversation_history
@@ -108,7 +106,7 @@ async def run_rag_stream(
         return
 
     if intent in FIXED_RESPONSES:
-        yield FIXED_RESPONSES[intent]
+        yield get_msg(intent, question)
         return
 
     # 멀티턴 컨텍스트 rewrite
@@ -119,13 +117,13 @@ async def run_rag_stream(
     documents = await hybrid_search(search_query, company_code)
 
     if not documents:
-        yield NO_RESULT_MSG
+        yield get_msg("no_result", question)
         return
 
     # Self-Verifier
     is_relevant = await self_verify(question, documents)
     if not is_relevant:
-        yield NO_RESULT_MSG
+        yield get_msg("no_result", question)
         return
 
     # Self-Verifier 통과 후 카카오 실시간 장소 결과 주입
@@ -162,17 +160,6 @@ async def run_rag_stream(
     if not is_safe:
         yield JUDGE_WARNING_MSG
 
-
-def _no_result_msg(question: str) -> str:
-    if any('가' <= c <= '힣' for c in question):
-        return NO_RESULT_MSG_KO
-    if any('ぁ' <= c <= 'ん' or 'ァ' <= c <= 'ン' for c in question):
-        return NO_RESULT_MSG_JA
-    if any('฀' <= c <= '๿' for c in question):
-        return NO_RESULT_MSG_TH
-    if any('一' <= c <= '鿿' for c in question):
-        return NO_RESULT_MSG_ZH
-    return NO_RESULT_MSG
 
 
 _LOCATION_KEYWORDS = [
