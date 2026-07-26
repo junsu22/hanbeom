@@ -2,6 +2,8 @@
 
 from collections.abc import AsyncGenerator
 
+import os
+
 import httpx
 from langchain_core.documents import Document
 
@@ -48,7 +50,6 @@ async def run_rag(
     if _is_location_query(question):
         kakao_query = _clean_kakao_query(search_query)
         kakao_results = await _search_kakao_places(kakao_query)
-        print(f"[DEBUG] kakao_results={repr(kakao_results)[:100]}")
         if kakao_results:
             rag_docs = await hybrid_search(search_query, company_code)
             kakao_doc = Document(
@@ -175,7 +176,8 @@ _LOCATION_KEYWORDS = [
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
 ]
 
-_N8N_WEBHOOK_URL = "http://localhost:8080/webhook/restaurant-search"
+_KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
+_KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 
 _REQUEST_VERBS = ["알려줘", "알려주세요", "추천해줘", "추천해주세요", "찾아줘", "찾아주세요", "어디야", "어디 있어", "있어?", "있나요", "알려줄래"]
 
@@ -191,12 +193,16 @@ def _is_location_query(question: str) -> bool:
 
 
 async def _search_kakao_places(query: str) -> str:
-    import logging
-    logger = logging.getLogger(__name__)
+    if not _KAKAO_REST_API_KEY:
+        return ""
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.post(_N8N_WEBHOOK_URL, json={"query": query})
-            docs = resp.json().get("documents", [])[:5]
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            resp = await client.get(
+                _KAKAO_API_URL,
+                params={"query": query, "size": 5},
+                headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+            )
+            docs = resp.json().get("documents", [])
         if not docs:
             return ""
         lines = []
