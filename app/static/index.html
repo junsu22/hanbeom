@@ -401,10 +401,16 @@ function now() {
   return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
 }
 
-function linkify(text) {
-  const esc = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  return esc.replace(/(https?:\/\/[^\s]+)/g,
+function renderMarkdown(text) {
+  let h = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // bold
+  h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // horizontal rule
+  h = h.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
+  // URLs
+  h = h.replace(/(https?:\/\/[^\s<]+)/g,
     '<a href="$1" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;word-break:break-all;">$1</a>');
+  return h;
 }
 
 function addMsg(text, isUser) {
@@ -415,7 +421,7 @@ function addMsg(text, isUser) {
   bw.className = 'bubble-wrap';
   const b = document.createElement('div');
   b.className = 'bubble';
-  if (isUser) { b.textContent = text; } else { b.innerHTML = linkify(text); }
+  if (isUser) { b.textContent = text; } else { b.innerHTML = renderMarkdown(text); }
   if (!isUser && !greetBubbleEl) greetBubbleEl = b;
   const t = document.createElement('div');
   t.className = 'msg-time';
