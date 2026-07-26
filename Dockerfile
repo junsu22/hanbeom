@@ -6,7 +6,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 소스 복사
+# 소스 복사 (캐시 무효화용 ARG)
+ARG CACHEBUST=1
 COPY app/ app/
 COPY data/ data/
 COPY alembic/ alembic/
