@@ -14,7 +14,7 @@ from app.ai.chains.generator import generate_answer, generate_answer_stream
 from app.ai.chains.query_processor import rewrite_with_context
 from app.ai.chains.retriever import hybrid_search
 from app.ai.chains.messages import (
-    FIXED_RESPONSES, NO_RESULT_MSG, JUDGE_UNSAFE_MSG, JUDGE_WARNING_MSG,
+    FIXED_RESPONSES, NO_RESULT_MSG, NO_RESULT_MSG_KO, JUDGE_UNSAFE_MSG, JUDGE_WARNING_MSG,
 )
 from app.ai.chains.verifier import self_verify, llm_judge
 
@@ -58,12 +58,12 @@ async def run_rag(
     documents = await hybrid_search(search_query, company_code)
 
     if not documents:
-        return {"answer": NO_RESULT_MSG, "sources": [], "intent": intent}
+        return {"answer": _no_result_msg(question), "sources": [], "intent": intent}
 
     # Self-Verifier: 문서 관련성 판정
     is_relevant = await self_verify(question, documents)
     if not is_relevant:
-        return {"answer": NO_RESULT_MSG, "sources": [], "intent": intent}
+        return {"answer": _no_result_msg(question), "sources": [], "intent": intent}
 
     answer = await generate_answer(
         question, documents, company_code, conversation_history
@@ -159,6 +159,10 @@ async def run_rag_stream(
     is_safe = await llm_judge(question, full_answer, documents)
     if not is_safe:
         yield JUDGE_WARNING_MSG
+
+
+def _no_result_msg(question: str) -> str:
+    return NO_RESULT_MSG_KO if any('가' <= c <= '힣' for c in question) else NO_RESULT_MSG
 
 
 _LOCATION_KEYWORDS = [
