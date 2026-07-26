@@ -51,7 +51,9 @@ async def run_rag(
         kakao_query = _clean_kakao_query(search_query)
         kakao_results = await _search_kakao_places(kakao_query)
         if kakao_results:
-            return {"answer": kakao_results, "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}], "intent": intent}
+            header = f"**{kakao_query}** 검색 결과예요! 🗺️\n\n"
+            answer = header + kakao_results
+            return {"answer": answer, "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}], "intent": intent}
 
     documents = await hybrid_search(search_query, company_code)
 
