@@ -52,7 +52,12 @@ async def run_rag(
         if kakao_results:
             rag_docs = await hybrid_search(search_query, company_code)
             kakao_doc = Document(
-                page_content=f"[실시간 장소 검색 결과 - 카카오맵]\n{kakao_results}",
+                page_content=(
+                    "[실시간 장소 검색 결과 - 카카오맵]\n"
+                    "⚠️ 주의: 아래 데이터에 없는 특징·리뷰·분위기는 절대 지어내지 마세요. "
+                    "가게명/주소/전화번호/카테고리만 사용하세요.\n"
+                    f"{kakao_results}"
+                ),
                 metadata={"source": "kakao_local_api"}
             )
             all_docs = [kakao_doc] + (rag_docs or [])
