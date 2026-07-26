@@ -46,20 +46,12 @@ async def run_rag(
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
 
-    # 장소 검색 쿼리 → 카카오 API 우선, self_verify 생략
+    # 장소 검색 쿼리 → 카카오 API 직접 반환 (LLM URL 드랍 우회)
     if _is_location_query(question):
         kakao_query = _clean_kakao_query(search_query)
         kakao_results = await _search_kakao_places(kakao_query)
         if kakao_results:
-            # 장소 목록은 직접 포맷 (LLM이 URL을 드랍하는 문제 우회)
-            rag_docs = await hybrid_search(search_query, company_code)
-            tip_doc = Document(
-                page_content="[문화 팁 전용] 장소 목록은 이미 제공됨. 현지 문화·팁만 한두 문장으로 짧게 추가하세요.",
-                metadata={"source": "tip_only"}
-            )
-            tip_answer = await generate_answer(question, (rag_docs or []) + [tip_doc], company_code, conversation_history)
-            answer = f"{kakao_results}\n\n---\n{tip_answer}"
-            return {"answer": answer, "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}], "intent": intent}
+            return {"answer": kakao_results, "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}], "intent": intent}
 
     documents = await hybrid_search(search_query, company_code)
 
