@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.database import Base, async_session, engine
@@ -60,7 +62,7 @@ app = FastAPI(
 
 _cors_origins = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:3000,http://127.0.0.1:3000,https://frontend-five-wine-1dp79w82y8.vercel.app,https://frontend-five-wine-1dp79w82y8.vercel.app",
+    "http://localhost:3000,http://127.0.0.1:3000,https://hanbeom.up.railway.app,https://frontend-five-wine-1dp79w82y8.vercel.app",
 ).split(",")
 _cors_origins_final = [o.strip() for o in _cors_origins] + ["null"]  # allow file:// prototype
 app.add_middleware(
@@ -86,3 +88,11 @@ app.include_router(menu.router)
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/")
+async def root():
+    return FileResponse("app/static/index.html")
+
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")

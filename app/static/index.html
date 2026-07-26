@@ -1,0 +1,638 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한범이 — Korea AI Friend</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --or: #E07B2A; --or-lt: #FFF3E8; --nv: #1C3557;
+  --bg: #F5F3EF; --sfc: #FFFFFF; --txt: #1A1A2E;
+  --txt-2: #6B7280; --bdr: #E5E2DC; --shd: rgba(28,53,87,0.09);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #111318; --sfc: #1E2128; --txt: #F0EDE8;
+  --txt-2: #8B8FA8; --bdr: #2A2E3A; --shd: rgba(0,0,0,0.3);
+}}
+:root[data-theme="light"] { --bg:#F5F3EF;--sfc:#FFF;--txt:#1A1A2E;--txt-2:#6B7280;--bdr:#E5E2DC;--shd:rgba(28,53,87,.09); }
+:root[data-theme="dark"]  { --bg:#111318;--sfc:#1E2128;--txt:#F0EDE8;--txt-2:#8B8FA8;--bdr:#2A2E3A;--shd:rgba(0,0,0,.3); }
+
+body {
+  font-family: -apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  background: var(--bg); min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; transition: background .3s;
+}
+
+.phone {
+  width: 393px; height: 852px; background: var(--bg);
+  border-radius: 50px;
+  box-shadow: 0 0 0 11px #18181B, 0 0 0 13px #2D2D30, 0 50px 100px rgba(0,0,0,.4);
+  overflow: hidden; display: flex; flex-direction: column; position: relative;
+}
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 36px; background: #18181B;
+  border-radius: 0 0 22px 22px; z-index: 20;
+}
+
+.statusbar {
+  background: var(--nv); color: rgba(255,255,255,.9);
+  padding: 16px 24px 8px; display: flex;
+  justify-content: space-between; align-items: center;
+  font-size: 14px; font-weight: 600; flex-shrink: 0;
+}
+
+.chat-header {
+  background: var(--nv); padding: 10px 18px 18px;
+  display: flex; align-items: center; gap: 11px;
+  flex-shrink: 0; position: relative; overflow: hidden;
+}
+.chat-header::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    radial-gradient(ellipse 60px 30px at 10% 80%,rgba(255,255,255,.04) 0%,transparent 70%),
+    radial-gradient(ellipse 80px 40px at 90% 20%,rgba(255,255,255,.03) 0%,transparent 70%);
+}
+.hdr-avatar {
+  width:46px;height:46px;background:var(--or-lt);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex-shrink:0;border:2px solid rgba(255,255,255,.15);
+}
+.hdr-info { flex:1; }
+.hdr-name { color:#fff;font-size:17px;font-weight:700;letter-spacing:-.4px; }
+.hdr-sub  { color:rgba(255,255,255,.6);font-size:12px;margin-top:2px;display:flex;align-items:center;gap:5px; }
+.online   { width:7px;height:7px;background:#4ADE80;border-radius:50%; }
+.hdr-btn {
+  background:rgba(255,255,255,.12);border:none;border-radius:50%;
+  width:34px;height:34px;color:rgba(255,255,255,.9);font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .15s;flex-shrink:0;font-weight:700;
+  font-family:inherit;
+}
+.hdr-btn:hover { background:rgba(255,255,255,.22); }
+.hdr-btns { display:flex;gap:6px; }
+
+.msgs {
+  flex:1;overflow-y:auto;padding:14px 14px 6px;
+  display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth;
+}
+.msgs::-webkit-scrollbar { width:0; }
+.date-sep {
+  text-align:center;font-size:11px;color:var(--txt-2);
+  margin:4px 0 8px;display:flex;align-items:center;gap:8px;
+}
+.date-sep::before,.date-sep::after { content:'';flex:1;height:1px;background:var(--bdr); }
+
+.msg-row {
+  display:flex;gap:7px;
+  animation:pop-in .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop-in {
+  from{opacity:0;transform:translateY(10px) scale(.96)}
+  to  {opacity:1;transform:translateY(0)    scale(1)}
+}
+.msg-row.bot  { align-self:flex-start;max-width:88%; }
+.msg-row.user { align-self:flex-end;max-width:82%;flex-direction:row-reverse; }
+.msg-av {
+  width:30px;height:30px;background:var(--or-lt);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;align-self:flex-end;
+}
+.bubble-wrap { display:flex;flex-direction:column;gap:2px; }
+.msg-row.user .bubble-wrap { align-items:flex-end; }
+.bubble {
+  padding:10px 14px;border-radius:18px;font-size:13.5px;
+  line-height:1.6;white-space:pre-line;word-break:break-word;
+}
+.msg-row.bot  .bubble { background:var(--sfc);color:var(--txt);border-bottom-left-radius:4px;box-shadow:0 1px 6px var(--shd); }
+.msg-row.user .bubble { background:var(--nv);color:#fff;border-bottom-right-radius:4px; }
+.msg-time { font-size:10px;color:var(--txt-2);padding:0 2px; }
+
+.typing-row { display:flex;gap:7px;align-self:flex-start; }
+.typing-bubble {
+  background:var(--sfc);border-radius:18px;border-bottom-left-radius:4px;
+  padding:13px 16px;display:flex;gap:5px;align-items:center;
+  box-shadow:0 1px 6px var(--shd);
+}
+.tdot { width:7px;height:7px;background:var(--txt-2);border-radius:50%;animation:tdot 1.2s infinite; }
+.tdot:nth-child(2){animation-delay:.15s}
+.tdot:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+
+.chips-area { padding:8px 14px 6px;flex-shrink:0; }
+.chips-label {
+  font-size:10.5px;color:var(--txt-2);font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;
+}
+.chips-label + .chips { margin-bottom:6px; }
+.chips { display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;padding-right:14px; }
+.chips::-webkit-scrollbar { height:0; }
+.chip {
+  padding:7px 13px;background:var(--sfc);border:1.5px solid var(--bdr);
+  border-radius:22px;font-size:13px;cursor:pointer;transition:all .15s;
+  color:var(--txt);white-space:nowrap;font-family:inherit;
+}
+.chip:hover {
+  background:var(--or);border-color:var(--or);color:#fff;
+  transform:translateY(-1px);box-shadow:0 4px 12px rgba(224,123,42,.3);
+}
+
+.input-area {
+  padding:8px 14px 36px;background:var(--sfc);
+  border-top:1px solid var(--bdr);display:flex;gap:8px;align-items:center;flex-shrink:0;
+}
+.input-field {
+  flex:1;padding:11px 16px;background:var(--bg);
+  border:1.5px solid var(--bdr);border-radius:24px;font-size:16px;
+  outline:none;font-family:inherit;color:var(--txt);transition:border-color .15s;
+}
+.input-field:focus { border-color:var(--or); }
+.input-field::placeholder { color:var(--txt-2); }
+.cam-btn {
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:var(--or-lt);color:var(--or);font-size:18px;
+  cursor:pointer;flex-shrink:0;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;
+}
+.cam-btn:hover { background:var(--or);color:#fff;transform:scale(1.05); }
+
+.send-btn {
+  width:40px;height:40px;background:var(--or);border:none;
+  border-radius:50%;color:#fff;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s,box-shadow .15s;flex-shrink:0;
+}
+.send-btn:hover { transform:scale(1.08);box-shadow:0 4px 14px rgba(224,123,42,.45); }
+
+.desktop-label {
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.35);font-size:12px;pointer-events:none;
+}
+@media(max-width:430px){
+  body{padding:0;background:var(--bg);}
+  .phone{width:100%;height:100vh;border-radius:0;box-shadow:none;}
+  .desktop-label{display:none;}
+}
+</style>
+
+<div class="phone" id="phone">
+  <div class="notch"></div>
+
+  <div class="statusbar">
+    <span>9:41</span>
+    <div style="display:flex;gap:6px;align-items:center;font-size:13px;">
+      <span>▲▲▲</span><span>WiFi</span><span>🔋</span>
+    </div>
+  </div>
+
+  <div class="chat-header">
+    <div class="hdr-avatar">🐯</div>
+    <div class="hdr-info">
+      <div class="hdr-name">한범이</div>
+      <div class="hdr-sub"><span class="online"></span>Korea AI Friend · 온라인</div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hdr-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">☀</button>
+    </div>
+  </div>
+
+  <div class="msgs" id="msgs">
+    <div class="date-sep">Today · 오늘</div>
+  </div>
+
+  <div class="chips-area" id="chipsArea">
+    <div class="chips-label" id="labelInfo">Quick ask</div>
+    <div class="chips" id="chipsInfo"></div>
+    <div class="chips-label" id="labelEtiq" style="margin-top:8px;">Etiquette 예절</div>
+    <div class="chips" id="chipsEtiq"></div>
+  </div>
+
+  <div class="input-area">
+    <button class="cam-btn" onclick="Q('imgInput').click()" title="Scan menu">📷</button>
+    <input type="file" id="imgInput" accept="image/*" capture="environment" style="display:none" onchange="scanMenu(this)">
+    <input class="input-field" id="inp" type="text"
+      placeholder="Ask anything... 뭐든 물어보세요!"
+      onkeydown="onKey(event)" />
+    <button class="send-btn" onclick="send()">▶</button>
+  </div>
+</div>
+
+<div class="desktop-label">한범이 · Korea AI Friend</div>
+
+<script>
+const Q = id => document.getElementById(id);
+
+let lang = 'en';
+let greetBubbleEl = null;
+
+const DATA = {
+  food: {
+    q:  { en: "Good spots for eating alone? 🍜", kr: "혼밥하기 좋은 식당 추천해줘요 🍜" },
+    a:  {
+      en: `Eating alone? Totally normal here! 🐯\n\nNear Hongdae...\n\n🍜 Counter-seat ramen shops\nOrder at the vending machine by the door.\nSitting alone at the counter is completely normal!\n\n🥩 Solo BBQ restaurants\nLook for "1인분 됩니다" signs — 1 portion available.\nOffice workers eat solo here all the time.\n\n💡 Tip\nSay "혼자요" (hon-ja-yo) = "just me"\nCounter seats are most comfortable for solo dining.\n\nWhich neighborhood are you near?\nI'll find you something specific! 🐯`,
+      kr: `혼밥 완전 괜찮아요! 🐯\n\n홍대 근처라면...\n\n🍜 카운터석 라멘집\n입구 자판기로 주문하고 카운터에 앉아요.\n혼자 와도 전혀 어색하지 않아요!\n\n🥩 1인 삼겹살집\n"1인분 됩니다" 붙어있는 식당 많아요.\n점심시간엔 직장인들도 혼밥 많이 해요.\n\n💡 Tip\n"혼자요" 라고 말하면 돼요.\n카운터석 있는 곳이 제일 편해요.\n\n어느 동네 근처예요?\n더 구체적으로 찾아드릴게요 🐯`
+    }
+  },
+  transport: {
+    q:  { en: "How do I use the subway? 🚇", kr: "지하철 카드 어떻게 충전해요? 🚇" },
+    a:  {
+      en: `T-money card — essential for getting around! 🐯\n\n1️⃣ Buy one (~$2 / 2,500원)\nAt any GS25, CU, or 7-Eleven\n\n2️⃣ Charge it\nAt the convenience store counter\nOr at the charging machines in subway stations\n\n3️⃣ Use it\nTap the yellow reader entering AND exiting!\nYou'll hear a beep — that means success 😄\n\n💡 App tip\nDownload KakaoMap — English supported, real-time arrivals.\nWay more accurate than Google Maps here!\n\nAnything else? 🐯`,
+      kr: `T-머니 카드! 외국인 필수예요 🐯\n\n1️⃣ 구매 (약 2,500원)\nGS25 · CU · 세븐일레븐 편의점에서\n\n2️⃣ 충전\n편의점 계산대: "티머니 충전해주세요"\n또는 지하철역 충전기 사용\n\n3️⃣ 사용법\n탈 때 & 내릴 때 노란 단말기에 태그!\n삐 소리 나면 성공이에요 😄\n\n💡 앱 추천\n카카오맵 — 영어 지원, 실시간 도착정보!\n\n뭔가 더 모르는 거 있어요? 🐯`
+    }
+  },
+  culture: {
+    q:  { en: "How do I call restaurant staff? 🎎", kr: "식당에서 이모라고 불러도 돼요? 🎎" },
+    a:  {
+      en: `Totally fine — actually very natural! 😄🐯\n\nHow to call staff in Korean restaurants:\n👩 "이모~!" (ee-mo) — female staff, warm/familiar term\n👨 "아저씨~!" (ah-juh-shee) — male staff\n🙋 "저기요~!" (juh-gi-yo) — gender neutral, safest option\n\nWhy "이모" (Aunt)?\n\nIn Korea, calling familiar adults by family terms\nis a sign of warmth, not rudeness!\nIt means "we're like family here" 🤗\n\n🔔 If there's a buzzer on the table, press it.\nNo buzzer? Raise your hand slightly — they'll come! 🐯`,
+      kr: `완전 괜찮아요! 오히려 자연스러워요 😄🐯\n\n한국 식당에서 직원 부를 때:\n👩 "이모~!" — 여성 직원, 친근한 표현\n👨 "아저씨~!" — 남성 직원\n🙋 "저기요~!" — 성별 무관, 제일 무난\n\n왜 이모(Aunt)라고 불러요?\n\n한국은 친근한 어른을 가족처럼 부르는\n문화가 있어요. 무례한 게 아니라\n오히려 따뜻한 표현이에요! 🤗\n\n🔔 테이블에 벨이 있으면 눌러도 되고,\n없으면 손 살짝 들면 바로 와요 🐯`
+    }
+  },
+  admin: {
+    q:  { en: "How do I get a foreigner registration? 📋", kr: "외국인 등록증 어떻게 만들어요? 📋" },
+    a:  {
+      en: `Must do within 90 days of arrival! 🐯\n\n📱 Online application (recommended!)\nHiKorea: www.hikorea.go.kr\n→ English fully supported\n\n🏢 Or visit in person\nYour nearest Immigration Office\n\n📋 What you need\n• Passport (original)\n• 1 photo (3.5×4.5cm)\n• Application form (fill out on-site)\n• Fee: 30,000원 (~$22)\n\n⏰ Pro tip\nGo at 9am sharp — wait times are much shorter!\nAvoid lunch hour (12–1pm).\n\nMore questions about documents? Ask me! 🐯`,
+      kr: `입국 후 90일 내에 꼭 만들어야 해요! 🐯\n\n📱 온라인 신청 (추천!)\n하이코리아 hikorea.go.kr\n→ 영어 지원 됩니다\n\n🏢 방문\n가까운 출입국외국인청\n\n📋 준비물\n• 여권 원본\n• 사진 1장 (3.5×4.5cm)\n• 신청서 (현장 작성 가능)\n• 수수료 30,000원\n\n⏰ 꿀팁\n오전 9시에 가면 대기시간 확 줄어요!\n점심시간(12~13시)은 피하세요.\n\n더 궁금한 서류 있으면 물어봐요 🐯`
+    }
+  },
+  hidden: {
+    q:  { en: "Show me hidden local spots! ✨", kr: "한국 사람도 모르는 곳 알려줘요! ✨" },
+    a:  {
+      en: `This is my specialty! 🐯✨\n\n🏘️ Ikseon-dong Hanok Village\nRight next to Gyeongbokgung — barely any tourists.\n100-year-old Korean alleyways with indie cafés hiding inside.\nThe most "real Korea" feeling you'll find.\n\n🌊 Mangwon Han River Park\nWay more local than Yeouido.\nBuy snacks at a convenience store and sit by the river.\nYou'll be right next to young Koreans doing the exact same thing.\n\n🏡 Haebangchon (HBC)\nRight next to Itaewon but a totally different world.\nOld neighborhood alleys, tiny indie cafés, vintage shops.\n\nWhich area are you staying in?\nI'll give you a personalized pick! 🐯`,
+      kr: `오, 이거 제 전문이에요! 🐯✨\n\n🏘️ 익선동 한옥마을\n경복궁 바로 옆인데 관광객이 별로 없어요.\n100년 된 한옥 골목에 독립 카페들이 숨어있어요.\n\n🌊 망원한강공원\n여의도보다 훨씬 로컬스러워요.\n편의점 음식 사서 강변에서 먹으면\n한국 젊은이들이랑 같은 공기 마셔요.\n\n🏡 해방촌\n이태원 바로 옆인데 다른 세계예요.\n오래된 골목에 작은 독립 카페, 빈티지숍.\n\n어느 동네 근처예요?\n맞춤 추천 해드릴게요! 🐯`
+    }
+  },
+  tip: {
+    q:  { en: "Do I tip in Korea? 💴", kr: "한국은 팁을 줘야 해요? 💴" },
+    a:  {
+      en: `Don't tip — it can actually confuse them! 🐯\n\nKorea has no tipping culture at all.\n\n💴 Menu price = total price\nThat's it. No service charge, no extras.\n\nWhy not?\nService is considered already included in the price.\nIf you leave a tip, the staff might run after you\nto give it back 😄\n\n⚠️ Exceptions\nLuxury hotel concierge, some spas\n(They'll accept it but it's never expected)\n\nComing from the US? I know it feels weird —\nbut your wallet will thank you! 🐯`,
+      kr: `팁 주면 안 돼요! 오히려 당황할 수 있어요 🐯\n\n한국에는 팁 문화가 없어요.\n\n💴 메뉴판 가격 = 내는 금액\n추가 요금 없어요. 그게 전부예요!\n\n왜 없냐고요?\n서비스가 이미 가격에 포함돼 있다고 생각해요.\n팁을 두고 가면 직원이 쫓아와서 돌려줄 수도 있어요 😄\n\n⚠️ 예외\n고급 호텔 컨시어지, 일부 스파\n(받긴 하지만 필수는 아니에요)\n\n지갑 걱정 덜어도 돼요! 🐯`
+    }
+  },
+  drink: {
+    q:  { en: "Korean drinking etiquette? 🍺", kr: "한국 술자리 예절 알려줘요 🍺" },
+    a:  {
+      en: `Korean drinking culture has rules! 🐯🍺\n\nJust remember these 3 things:\n\n1️⃣ Don't pour your own glass\nFill others' glasses when they're empty.\nSomeone will fill yours — that's the culture!\n\n2️⃣ Receive with two hands\nWhen someone pours for you, hold your glass\nwith both hands (or support your wrist).\n\n3️⃣ Turn away from elders when drinking\nWhen drinking with someone older, turn your head to the side.\nLooking directly at them while drinking is impolite!\n\n💡 Useful phrases\n"건배!" (gun-bae) = Cheers!\n"원샷!" (won-shat) = Bottoms up!\n"저 술 못 해요" = I don't drink\n\nNot drinking is totally okay! 🐯`,
+      kr: `한국 술자리, 규칙이 있어요! 🐯🍺\n\n기본 3가지만 알면 돼요\n\n1️⃣ 내 잔은 내가 안 채워요\n옆 사람 잔이 비면 채워주는 게 예의예요.\n내 잔도 누군가 채워줄 거예요!\n\n2️⃣ 두 손으로 받기\n잔 받을 때 두 손이 기본이에요.\n한 손으로 팔목 아래 살짝 받쳐도 OK!\n\n3️⃣ 어른 앞에서 고개 돌리기\n윗사람이랑 마실 때 옆으로 고개 돌리고 마셔요.\n\n💡 유용한 표현\n"건배!" = Cheers! / "원샷!" = Bottoms up!\n"저 술 못 해요" = I don't drink\n\n못 마셔도 전혀 괜찮아요 🐯`
+    }
+  },
+  age: {
+    q:  { en: "Why do Koreans ask my age? 🎂", kr: "한국 사람들이 왜 나이를 물어봐요? 🎂" },
+    a:  {
+      en: `It's not rude — there's a real reason! 🐯\n\nKorean has two speech levels:\n• 반말 (banmal) — casual speech between friends\n• 존댓말 (jondaemal) — formal/polite speech\n\nAge determines which level to use,\nso Koreans naturally ask first.\nIt's about respect, not nosiness! 😊\n\n🔢 Korean age vs. your age\nSince 2023, Korea officially uses international age.\nBut in daily life, old habits are still common:\nOld system = born as 1 year old, +1 every New Year\n\n→ You might be "1-2 years older" in Korean age!\n\n💬 Useful phrases\n"저 __살이에요" = I'm __ years old\n"동갑이에요!" = Same age! (instant friendship 😄) 🐯`,
+      kr: `무례한 게 아니에요! 이유가 있어요 🐯\n\n한국어엔 반말과 존댓말이 있어요.\n나이에 따라 말하는 방식이 달라지거든요.\n그래서 자연스럽게 나이를 먼저 확인해요.\n\n🔢 한국 나이 vs 만 나이\n2023년부터 공식적으로 만 나이 사용!\n하지만 일상에선 아직 혼용 중이에요.\n예전 방식 = 태어나면 1살, 새해마다 +1살\n\n💬 유용한 표현\n"저 __살이에요" — I'm __ years old\n"동갑이에요!" — Same age! (바로 친구 😄) 🐯`
+    }
+  }
+};
+
+const CHIPS_INFO = [
+  { type:'menu',      en:'📷 Scan menu',    kr:'📷 메뉴 분석',   ja:'📷 メニュー',     zh:'📷 扫描菜单',  th:'📷 สแกนเมนู' },
+  { type:'food',      en:'🍜 Food spots',   kr:'🍜 맛집',        ja:'🍜 グルメ',       zh:'🍜 美食',      th:'🍜 ร้านอาหาร' },
+  { type:'transport', en:'🚇 Transport',    kr:'🚇 교통',        ja:'🚇 交통',         zh:'🚇 交通',      th:'🚇 การเดินทาง' },
+  { type:'culture',   en:'🎎 Culture',      kr:'🎎 문화',        ja:'🎎 文化',         zh:'🎎 文化',      th:'🎎 วัฒนธรรม' },
+  { type:'admin',     en:'📋 Admin',        kr:'📋 행정',        ja:'📋 行政',         zh:'📋 行政',      th:'📋 เอกสาร' },
+  { type:'hidden',    en:'✨ Hidden gems',  kr:'✨숨은 명소',    ja:'✨ 穴場スポット', zh:'✨ 隐藏景点',  th:'✨ สถานที่ลับ' },
+];
+const CHIPS_ETIQ = [
+  { type:'tip',   en:'💴 Tipping',          kr:'💴 팁 문화',     ja:'💴 チップ',       zh:'💴 小费',      th:'💴 ทิป' },
+  { type:'drink', en:'🍺 Drinking rules',   kr:'🍺 술 예절',     ja:'🍺 飲み会文化',   zh:'🍺 饮酒礼仪',  th:'🍺 มารยาทดื่ม' },
+  { type:'age',   en:'🎂 Age culture',      kr:'🎂 나이 문화',   ja:'🎂 年齢文化',     zh:'🎂 年龄文化',  th:'🎂 วัฒนธรรมอายุ' },
+];
+
+const KEYWORDS = [
+  { k:['food','eat','restaurant','ramen','bbq','meal','혼밥','맛집','식당','먹'], t:'food' },
+  { k:['subway','transport','card','bus','tmoney','티머니','지하철','교통','버스'], t:'transport' },
+  { k:['call','staff','server','이모','문화','눈치','호칭'], t:'culture' },
+  { k:['registration','visa','foreigner','bank','외국인','등록증','비자','행정','은행'], t:'admin' },
+  { k:['hidden','local','secret','spots','숨은','모르는','로컬','명소'], t:'hidden' },
+  { k:['tip','tipping','gratuity','팁','봉사료'], t:'tip' },
+  { k:['drink','alcohol','soju','beer','cheers','술','소주','맥주','건배','원샷'], t:'drink' },
+  { k:['age','why age','나이','살','동갑'], t:'age' },
+];
+
+const LANGS = ['en', 'kr', 'ja', 'zh', 'th'];
+const LANG_LABELS = { en: 'EN', kr: 'KR', ja: 'JP', zh: 'ZH', th: 'TH' };
+
+const STRINGS = {
+  en: {
+    greet: `Welcome to Korea! 🐯\n\nHey, I'm HanBeom 😊\nSubway, food spots, etiquette, hidden gems —\nI know Korea inside out. Just ask!\n\nAsk me anything 🐾`,
+    fallback: `Hmm, let me understand better! 🐯\n\nTry asking like this:\n• "Good spots for eating alone near Hongdae"\n• "How do I use the T-money card"\n• "Do I tip in Korea?"\n• "Korean drinking rules"\n• "Why do Koreans ask my age?"\n• "Show me hidden local spots"`,
+    labelInfo: 'Quick ask',
+    labelEtiq: 'Etiquette 예절',
+    placeholder: 'Ask anything... 뭐든 물어보세요!',
+    hiReply: 'Hi there! 🐯 Great to meet you!\nWhat can I help you with?',
+  },
+  kr: {
+    greet: `한국에 오신 걸 환영해요! 🐯\n\n안녕하세요, 저는 한범이예요 😊\n지하철, 맛집, 예절, 숨은 명소까지\n다 알려드릴게요!\n\n궁금한 거 있으면 편하게 물어봐요! 🐾`,
+    fallback: `음~ 조금 더 알려주시면 도와드릴게요 🐯\n\n이렇게 물어봐도 돼요:\n• "홍대 혼밥 맛집 추천해줘"\n• "지하철 카드 어떻게 써요"\n• "한국은 팁을 줘야 해요?"\n• "술자리 예절 알려줘"\n• "왜 나이를 물어봐요?"\n• "한국 사람도 모르는 곳 알려줘"`,
+    labelInfo: '빠른 질문',
+    labelEtiq: '예절 · Etiquette',
+    placeholder: '뭐든 물어보세요...',
+    hiReply: '안녕하세요! 🐯 반가워요!\n무엇이든 편하게 물어보세요!',
+  },
+  ja: {
+    greet: `韓国へようこそ！ 🐯\n\nはじめまして、ハンボムです 😊\n地下鉄・グルメ・マナー・穴場スポット…\n韓国のことなら何でも聞いてね！\n\n気軽に話しかけてね 🐾`,
+    fallback: `うーん、もう少し教えてください！🐯\n\nこんな感じで聞いてみて：\n• "弘大で一人ご飯のおすすめ"\n• "Tマネーカードの使い方"\n• "韓国ではチップは必要？"\n• "韓国の飲み会マナー"\n• "なぜ年齢を聞くの？"\n• "地元民だけが知る穴場スポット"`,
+    labelInfo: 'クイック質問',
+    labelEtiq: 'エチケット',
+    placeholder: '何でも聞いてください...',
+    hiReply: 'こんにちは！🐯 はじめまして！\n何でも気軽に聞いてくださいね！',
+  },
+  zh: {
+    greet: `欢迎来到韩国！ 🐯\n\n你好，我是汉范 😊\n地铁、美食、礼仪、隐藏景点…\n有什么不懂的尽管问我！\n\n随时来找我 🐾`,
+    fallback: `嗯，能说得更具体一些吗？🐯\n\n可以这样问我：\n• "弘大附近适合一个人吃饭的地方"\n• "怎么用T-money卡"\n• "韩国需要给小费吗？"\n• "韩国喝酒的礼仪"\n• "为什么韩国人问年龄？"\n• "当地人才知道的隐藏景点"`,
+    labelInfo: '快速提问',
+    labelEtiq: '礼仪',
+    placeholder: '随时问我...',
+    hiReply: '你好！🐯 很高兴认识你！\n有什么我可以帮你的吗？',
+  },
+  th: {
+    greet: `ยินดีต้อนรับสู่เกาหลี！ 🐯\n\nสวัสดี ฉันชื่อฮันบอม 😊\nรถไฟใต้ดิน อาหาร มารยาท สถานที่ลับ…\nมีอะไรสงสัยถามฉันได้เลยนะ！\n\nถามได้ตลอดเลย 🐾`,
+    fallback: `อืมม บอกฉันเพิ่มเติมได้เลยนะ！🐯\n\nลองถามแบบนี้ดู：\n• "ร้านอาหารแถวฮงแดที่กินคนเดียวได้"\n• "วิธีใช้บัตร T-money"\n• "เกาหลีต้องให้ทิปไหม？"\n• "มารยาทการดื่มเหล้าเกาหลี"\n• "ทำไมคนเกาหลีถามอายุ？"\n• "สถานที่ลับที่นักท่องเที่ยวไม่รู้"`,
+    labelInfo: 'ถามเลย',
+    labelEtiq: 'มารยาท',
+    placeholder: 'ถามอะไรก็ได้...',
+    hiReply: 'สวัสดี！🐯 ยินดีที่ได้รู้จัก！\nถามได้เลยนะ มีฉันช่วยอยู่！',
+  },
+};
+
+const BADGES = {
+  en: { veg:'🥦 Veg',        meat:'🥩 Meat',   halal:'✅ Halal',  notHalal:'❌ Not halal' },
+  kr: { veg:'🥦 채식',        meat:'🥩 육류',   halal:'✅ 할랄',   notHalal:'❌ 비할랄' },
+  ja: { veg:'🥦 ベジ',        meat:'🥩 肉類',   halal:'✅ ハラル', notHalal:'❌ 非ハラル' },
+  zh: { veg:'🥦 素食',        meat:'🥩 荤食',   halal:'✅ 清真',   notHalal:'❌ 非清真' },
+  th: { veg:'🥦 มังสวิรัติ',  meat:'🥩 มีเนื้อ', halal:'✅ ฮาลาล', notHalal:'❌ ไม่ฮาลาล' },
+};
+
+const ALLERGEN_I18N = {
+  gluten:    { kr:'글루텐',   ja:'グルテン',  zh:'麸质',   th:'กลูเตน' },
+  dairy:     { kr:'유제품',   ja:'乳製品',    zh:'乳制品',  th:'นม' },
+  egg:       { kr:'계란',     ja:'卵',        zh:'鸡蛋',   th:'ไข่' },
+  nuts:      { kr:'견과류',   ja:'ナッツ',    zh:'坚果',   th:'ถั่ว' },
+  shellfish: { kr:'갑각류',   ja:'甲殻類',    zh:'甲壳类',  th:'หอย' },
+  soy:       { kr:'대두',     ja:'大豆',      zh:'大豆',   th:'ถั่วเหลือง' },
+  pork:      { kr:'돼지고기', ja:'豚肉',      zh:'猪肉',   th:'หมู' },
+  beef:      { kr:'소고기',   ja:'牛肉',      zh:'牛肉',   th:'เนื้อวัว' },
+  fish:      { kr:'생선',     ja:'魚',        zh:'鱼',    th:'ปลา' },
+  wheat:     { kr:'밀',       ja:'小麦',      zh:'小麦',   th:'ข้าวสาลี' },
+};
+
+function renderChips() {
+  [['chipsInfo', CHIPS_INFO], ['chipsEtiq', CHIPS_ETIQ]].forEach(([id, list]) => {
+    const el = Q(id);
+    el.innerHTML = '';
+    list.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'chip';
+      btn.textContent = c[lang];
+      btn.onclick = () => chip(c.type);
+      el.appendChild(btn);
+    });
+  });
+  const s = STRINGS[lang];
+  Q('labelInfo').textContent = s.labelInfo;
+  Q('labelEtiq').textContent = s.labelEtiq;
+  Q('inp').placeholder = s.placeholder;
+}
+
+function now() {
+  const d = new Date();
+  return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function addMsg(text, isUser) {
+  const wrap = Q('msgs');
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + (isUser ? 'user' : 'bot');
+  const bw = document.createElement('div');
+  bw.className = 'bubble-wrap';
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.textContent = text;
+  if (!isUser && !greetBubbleEl) greetBubbleEl = b;
+  const t = document.createElement('div');
+  t.className = 'msg-time';
+  t.textContent = now();
+  bw.appendChild(b); bw.appendChild(t);
+  if (!isUser) {
+    const av = document.createElement('div');
+    av.className = 'msg-av'; av.textContent = '🐯';
+    row.appendChild(av);
+  }
+  row.appendChild(bw);
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function showTyping() {
+  const wrap = Q('msgs');
+  const row = document.createElement('div');
+  row.className = 'typing-row'; row.id = 'typing';
+  const av = document.createElement('div');
+  av.className = 'msg-av'; av.textContent = '🐯';
+  const bub = document.createElement('div');
+  bub.className = 'typing-bubble';
+  bub.innerHTML = '<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  row.appendChild(av); row.appendChild(bub);
+  wrap.appendChild(row);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function rmTyping() { const t = Q('typing'); if (t) t.remove(); }
+
+function reply(text, delay) {
+  showTyping();
+  setTimeout(() => { rmTyping(); addMsg(text, false); }, delay);
+}
+
+// 같은 오리진에서 서빙되므로 상대 경로 사용
+const API_BASE = '';
+const COMPANY  = 'hanbeom';
+let history = [];
+
+async function askAI(question) {
+  try {
+    const res = await fetch(`${API_BASE}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question,
+        company_code: COMPANY,
+        conversation_history: history,
+      }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.answer) {
+      history.push({ role: 'user', content: question });
+      history.push({ role: 'assistant', content: data.answer });
+      if (history.length > 20) history = history.slice(-20);
+    }
+    return data.answer || null;
+  } catch {
+    return null;
+  }
+}
+
+function chip(type) {
+  if (type === 'menu') { Q('imgInput').click(); return; }
+  const d = DATA[type];
+  if (!d) return;
+  const q = d.q[lang] || d.q['en'];
+  addMsg(q, true);
+  showTyping();
+  askAI(q).then(answer => {
+    rmTyping();
+    addMsg(answer || d.a[lang] || d.a['en'], false);
+  });
+}
+
+function send() {
+  const inp = Q('inp');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  addMsg(txt, true);
+  inp.value = '';
+  const low = txt.toLowerCase();
+  showTyping();
+
+  askAI(txt).then(answer => {
+    if (answer) { rmTyping(); addMsg(answer, false); return; }
+
+    const greetRx = /안녕|hello|hi\b|hey|하이|ㅎㅇ|welcome/i;
+    if (greetRx.test(low)) {
+      rmTyping();
+      addMsg(STRINGS[lang].hiReply, false);
+      return;
+    }
+    let match = null;
+    for (const e of KEYWORDS) {
+      if (e.k.some(k => low.includes(k))) { match = e.t; break; }
+    }
+    setTimeout(() => {
+      rmTyping();
+      addMsg(match ? (DATA[match].a[lang] || DATA[match].a['en']) : STRINGS[lang].fallback, false);
+    }, 800);
+  });
+}
+
+function onKey(e) { if (e.key === 'Enter') send(); }
+
+let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+function toggleTheme() {
+  dark = !dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  Q('themeBtn').textContent = dark ? '☀' : '🌙';
+}
+
+function toggleLang() {
+  lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+  Q('langBtn').textContent = LANG_LABELS[lang];
+  renderChips();
+  if (greetBubbleEl) greetBubbleEl.textContent = STRINGS[lang].greet;
+}
+
+async function scanMenu(input) {
+  const file = input.files[0];
+  if (!file) return;
+  input.value = '';
+
+  const objUrl = URL.createObjectURL(file);
+  const userBubble = `<div class="bubble user"><img src="${objUrl}" style="max-width:180px;border-radius:12px;display:block;margin-bottom:6px;"><span>${lang==='en'?'📷 Scan this menu':'📷 메뉴 분석해줘'}</span></div>`;
+  addRaw(userBubble);
+
+  const tid = typing();
+  try {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(`${API_BASE}/menu/analyze`, { method:'POST', body: formData });
+    clearTyping(tid);
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    if (data.items && data.items.length > 0) {
+      addRaw(renderMenuCard(data.items));
+    } else {
+      reply(lang==='en' ? "Hmm, I couldn't read that menu clearly. Try a clearer photo! 📸" : "메뉴를 잘 읽지 못했어요. 더 선명한 사진으로 다시 시도해보세요! 📸");
+    }
+  } catch {
+    clearTyping(tid);
+    reply(lang==='en'
+      ? "📷 Menu scanner coming soon! 🐯"
+      : "📷 메뉴 스캔 기능 준비 중이에요! 🐯");
+  }
+}
+
+function renderMenuCard(items) {
+  const tag = (bg, color, text) => `<span style="background:${bg};color:${color};padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500;">${text}</span>`;
+  const b = BADGES[lang] || BADGES.en;
+  const badge = (ok, trueLabel, falseLabel) =>
+    ok === true  ? tag('#D1FAE5','#065F46', trueLabel) :
+    ok === false ? tag('#FEE2E2','#991B1B', falseLabel) :
+                   tag('#F3F4F6','#6B7280', '?');
+  const xlAllergy = a => (ALLERGEN_I18N[a.toLowerCase()]?.[lang]) || a;
+
+  const cards = items.map((d, i) => `
+    <div style="border:1px solid var(--bdr);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--sfc);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+        <div>
+          <span style="font-size:15px;font-weight:700;color:var(--txt);">${d.name_korean}</span>
+          <span style="font-size:12px;color:var(--txt-2);margin-left:6px;">${d.name_roman}</span>
+        </div>
+        ${d.must_try ? '<span style="font-size:11px;background:#FFF3E8;color:#E07B2A;padding:2px 8px;border-radius:10px;font-weight:600;">⭐ Must try</span>' : ''}
+      </div>
+      <div style="font-size:13px;font-weight:600;color:var(--or);margin-bottom:4px;">${d.name_english}${d.price ? ' · ' + d.price : ''}</div>
+      <div style="margin-bottom:8px;">
+        ${d.description_korean ? `<div style="display:flex;justify-content:flex-end;margin-bottom:3px;"><button id="desc-toggle-${i}" onclick="toggleDescLang(${i})" style="font-size:10px;padding:1px 7px;border-radius:6px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt-2);cursor:pointer;line-height:1.6;">KR</button></div>` : ''}
+        <div id="desc-en-${i}" style="font-size:12.5px;color:var(--txt-2);line-height:1.5;">${d.description}</div>
+        <div id="desc-kr-${i}" style="font-size:12.5px;color:var(--txt-2);line-height:1.5;display:none;">${d.description_korean || ''}</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+        ${d.spicy > 0 ? tag('#FFF3E8','#C05621','🌶'.repeat(d.spicy)) : ''}
+        ${badge(d.vegetarian, b.veg, b.meat)}
+        ${badge(d.halal, b.halal, b.notHalal)}
+        ${d.allergens && d.allergens.length ? tag('#FFFBEB','#92400E','⚠️ ' + d.allergens.map(xlAllergy).join(' · ')) : ''}
+      </div>
+    </div>`).join('');
+
+  return `<div class="bubble ai"><div style="font-weight:600;margin-bottom:10px;">📋 ${items.length} ${lang==='en'?'dish'+(items.length>1?'es':'') + ' found':'개 메뉴 분석 완료'}</div>${cards}</div>`;
+}
+
+function toggleDescLang(i) {
+  const en = document.getElementById('desc-en-' + i);
+  const kr = document.getElementById('desc-kr-' + i);
+  const btn = document.getElementById('desc-toggle-' + i);
+  const showingEn = en.style.display !== 'none';
+  en.style.display = showingEn ? 'none' : '';
+  kr.style.display = showingEn ? '' : 'none';
+  btn.textContent = showingEn ? 'EN' : 'KR';
+}
+
+function addRaw(html) {
+  const msgs = Q('msgs');
+  msgs.insertAdjacentHTML('beforeend', html);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function typing() {
+  const msgs = Q('msgs');
+  const row = document.createElement('div');
+  row.className = 'typing-row'; row.id = 'typingIndicator';
+  const av = document.createElement('div');
+  av.className = 'msg-av'; av.textContent = '🐯';
+  const bub = document.createElement('div');
+  bub.className = 'typing-bubble';
+  bub.innerHTML = '<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  row.appendChild(av); row.appendChild(bub);
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+  return 'typingIndicator';
+}
+
+function clearTyping(id) {
+  const el = Q(id);
+  if (el) el.remove();
+}
+
+renderChips();
+setTimeout(() => reply(STRINGS[lang].greet, 600), 300);
+</script>
