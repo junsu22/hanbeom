@@ -51,19 +51,14 @@ async def run_rag(
         kakao_query = _clean_kakao_query(search_query)
         kakao_results = await _search_kakao_places(kakao_query)
         if kakao_results:
+            # 장소 목록은 직접 포맷 (LLM이 URL을 드랍하는 문제 우회)
             rag_docs = await hybrid_search(search_query, company_code)
-            kakao_doc = Document(
-                page_content=(
-                    "[실시간 장소 검색 결과 - 카카오맵]\n"
-                    "⚠️ 주의: 아래 데이터에 없는 특징·리뷰·분위기는 절대 지어내지 마세요. "
-                    "가게명/주소/전화번호/카테고리만 사용하세요.\n"
-                    "⚠️ 필수: 각 가게의 '카카오맵:' 링크를 응답에 반드시 그대로 포함하세요.\n"
-                    f"{kakao_results}"
-                ),
-                metadata={"source": "kakao_local_api"}
+            tip_doc = Document(
+                page_content="[문화 팁 전용] 장소 목록은 이미 제공됨. 현지 문화·팁만 한두 문장으로 짧게 추가하세요.",
+                metadata={"source": "tip_only"}
             )
-            all_docs = [kakao_doc] + (rag_docs or [])
-            answer = await generate_answer(question, all_docs, company_code, conversation_history)
+            tip_answer = await generate_answer(question, (rag_docs or []) + [tip_doc], company_code, conversation_history)
+            answer = f"{kakao_results}\n\n---\n{tip_answer}"
             return {"answer": answer, "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}], "intent": intent}
 
     documents = await hybrid_search(search_query, company_code)
