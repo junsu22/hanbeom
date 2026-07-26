@@ -2,6 +2,9 @@
 
 from collections.abc import AsyncGenerator
 
+import httpx
+from langchain_core.documents import Document
+
 from app.ai.agents.communication_agent import run_communication_agent, format_communication_answer
 from app.ai.agents.orchestrator import classify_intent
 from app.ai.chains.chitchat import generate_chitchat
@@ -40,6 +43,21 @@ async def run_rag(
     search_query = question
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
+
+    # 장소 검색 쿼리 → 카카오 API 우선, self_verify 생략
+    if _is_location_query(question):
+        kakao_query = _clean_kakao_query(search_query)
+        kakao_results = await _search_kakao_places(kakao_query)
+        print(f"[DEBUG] kakao_results={repr(kakao_results)[:100]}")
+        if kakao_results:
+            rag_docs = await hybrid_search(search_query, company_code)
+            kakao_doc = Document(
+                page_content=f"[실시간 장소 검색 결과 - 카카오맵]\n{kakao_results}",
+                metadata={"source": "kakao_local_api"}
+            )
+            all_docs = [kakao_doc] + (rag_docs or [])
+            answer = await generate_answer(question, all_docs, company_code, conversation_history)
+            return {"answer": answer, "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}], "intent": intent}
 
     documents = await hybrid_search(search_query, company_code)
 
@@ -112,6 +130,15 @@ async def run_rag_stream(
         yield NO_RESULT_MSG
         return
 
+    # Self-Verifier 통과 후 카카오 실시간 장소 결과 주입
+    if _is_location_query(question):
+        kakao_results = await _search_kakao_places(search_query)
+        if kakao_results:
+            documents = [Document(
+                page_content=f"[실시간 장소 검색 결과 - 카카오맵]\n{kakao_results}",
+                metadata={"source": "kakao_local_api"}
+            )] + documents
+
     # 고위험 질문 → 스트리밍 억제 후 LLM Judge 사전 검증
     if await _is_high_risk(question):
         answer = await generate_answer(
@@ -136,6 +163,48 @@ async def run_rag_stream(
     is_safe = await llm_judge(question, full_answer, documents)
     if not is_safe:
         yield JUDGE_WARNING_MSG
+
+
+_LOCATION_KEYWORDS = [
+    "맛집", "식당", "카페", "음식점", "술집", "근처", "추천", "어디",
+    "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
+]
+
+_N8N_WEBHOOK_URL = "http://localhost:8080/webhook/restaurant-search"
+
+_REQUEST_VERBS = ["알려줘", "알려주세요", "추천해줘", "추천해주세요", "찾아줘", "찾아주세요", "어디야", "어디 있어", "있어?", "있나요", "알려줄래"]
+
+
+def _clean_kakao_query(query: str) -> str:
+    for verb in _REQUEST_VERBS:
+        query = query.replace(verb, "")
+    return query.strip()
+
+
+def _is_location_query(question: str) -> bool:
+    return any(kw in question for kw in _LOCATION_KEYWORDS)
+
+
+async def _search_kakao_places(query: str) -> str:
+    import logging
+    logger = logging.getLogger(__name__)
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(_N8N_WEBHOOK_URL, json={"query": query})
+            docs = resp.json().get("documents", [])[:5]
+        if not docs:
+            return ""
+        lines = []
+        for d in docs:
+            name = d.get("place_name", "")
+            addr = d.get("road_address_name") or d.get("address_name", "")
+            cat = d.get("category_group_name", "")
+            phone = d.get("phone", "")
+            url = d.get("place_url", "")
+            lines.append(f"- {name} ({cat}) | {addr} | {phone} | {url}")
+        return "\n".join(lines)
+    except Exception:
+        return ""
 
 
 async def _is_high_risk(question: str) -> bool:
