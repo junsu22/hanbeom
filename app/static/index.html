@@ -401,6 +401,12 @@ function now() {
   return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
 }
 
+function linkify(text) {
+  const esc = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc.replace(/(https?:\/\/[^\s]+)/g,
+    '<a href="$1" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;word-break:break-all;">$1</a>');
+}
+
 function addMsg(text, isUser) {
   const wrap = Q('msgs');
   const row = document.createElement('div');
@@ -409,7 +415,7 @@ function addMsg(text, isUser) {
   bw.className = 'bubble-wrap';
   const b = document.createElement('div');
   b.className = 'bubble';
-  b.textContent = text;
+  if (isUser) { b.textContent = text; } else { b.innerHTML = linkify(text); }
   if (!isUser && !greetBubbleEl) greetBubbleEl = b;
   const t = document.createElement('div');
   t.className = 'msg-time';
