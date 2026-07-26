@@ -1,0 +1,129 @@
+KOREA COMMUNICATION & CONNECTIVITY GUIDE
+
+== SIM CARDS FOR TOURISTS ==
+
+Best options for foreign visitors:
+
+1. Airport SIM (Incheon/Gimpo):
+   - Buy at Arrivals hall from KT, SK Telecom, LG U+ booths
+   - Unlimited data plans: 7 days ~30,000 KRW, 30 days ~50,000-80,000 KRW
+   - Comes with Korean phone number
+   - Some plans include calls, some data-only
+
+2. Convenience Store SIM:
+   - Available at GS25, CU, 7-Eleven
+   - Budget option, prepaid
+   - EG SIM and similar brands: 30,000-50,000 KRW for 30 days unlimited data
+
+3. eSIM (easiest for modern phones):
+   - Buy online before arriving — Airalo, Klook, KT M Mobile
+   - Activate before landing
+   - No physical card swap needed
+   - 7-day unlimited data: ~$15-25 USD
+   - Recommended for short trips
+
+4. Pocket WiFi (와이파이 도시락):
+   - Rent at airport or online, pickup at airport
+   - One device can connect 5-10 devices
+   - Good for groups or if no eSIM phone
+   - ~8,000-12,000 KRW/day
+
+Major carriers: SKT (SK텔레콤), KT (olleh), LG U+. All have good coverage. SKT generally best in rural areas.
+
+== FREE WIFI ==
+
+Korea has excellent free WiFi everywhere:
+- All subway stations: Connect to "Seoul Metro WiFi" or "PublicWifi@Seoul"
+- Convenience stores: Free WiFi inside
+- Cafes: Almost all have WiFi, password usually on receipt or posted
+- McDonald's, Starbucks, Paris Baguette: Free WiFi
+- Many tourist attractions: Free WiFi zones
+- 공공 WiFi: Government-provided free WiFi in public areas
+
+Password tip: Korean cafe WiFi passwords are often on the receipt or you can ask "와이파이 비밀번호가 뭐예요?" (What's the WiFi password?)
+
+== USEFUL APPS TO DOWNLOAD ==
+
+Navigation:
+- Naver Maps (네이버 지도): Best for Korea. Real-time transit, walking, driving. English available.
+- Kakao Maps (카카오맵): Also excellent. Good for restaurant search.
+- KakaoTaxi / Kakao T: Taxi hailing, like Uber
+
+Translation:
+- Papago (파파고): Naver's translator. Better than Google Translate for Korean. Has camera scan feature for menus.
+- Google Translate: Camera mode works well for signs
+
+Food & Delivery:
+- Baemin (배달의민족): Food delivery #1 app
+- Coupang Eats: Food delivery #2
+- Siksin (식신): Restaurant recommendations with reviews
+
+Transit:
+- Subway Korea: Seoul metro app with offline maps
+- Korail: KTX/train booking
+- Naver Maps: Best transit planner overall
+
+Shopping:
+- Coupang: Korea's Amazon, fast delivery
+- Gmarket, 11th Street: Online shopping
+
+Activities:
+- Klook: Tours, attraction tickets, SIM cards
+- Interpark: Concerts, musicals, sports tickets
+
+Weather:
+- Weather app: Search "날씨" on Naver, more accurate for Korea than international apps
+
+== PHONE CHARGING ==
+
+Korea uses Type C plugs (same as EU, most of world). Voltage: 220V.
+American/Canadian visitors (110V): Your modern devices handle dual voltage. Check charger label — most say "100-240V."
+UK visitors: Need adapter (Type C/F adapter, not converter)
+Plug adapters sold at: Daiso (1,000-2,000 KRW), convenience stores, electronics stores
+
+Power banks: Can bring your own. If buying in Korea, Daiso has basic ones, or Coupang/stores for better ones.
+
+Charging cafes: Some Korean cafes have USB ports at seats. Also charging stations in subway stations.
+
+== COMMUNICATION WITH LOCALS ==
+
+English level varies widely:
+- Younger Koreans (20s-30s): Often comfortable with basic English
+- Tourist areas (Myeong-dong, Itaewon, Hongdae): Good English signage and staff
+- Rural areas / traditional markets: Little English
+
+Google Translate camera mode: Point at Korean text, it translates in real time. Works on menus, signs, subway maps.
+
+Papago app: Tap microphone, speak in English, it plays Korean audio. Use to communicate with taxi drivers.
+
+Key survival phrases:
+- "영어 할 줄 아세요?" (yeong-eo hal jul a-se-yo?): "Do you speak English?"
+- "이거 주세요" (ee-geo ju-se-yo): "This one please" + pointing
+- "얼마예요?" (eol-ma-ye-yo?): "How much is this?"
+- "감사합니다" (gam-sa-ham-ni-da): "Thank you" (formal)
+- "괜찮아요" (gwaen-chan-a-yo): "It's okay / No problem"
+- "모르겠어요" (mo-reu-ge-sseo-yo): "I don't know"
+- "천천히 말해주세요" (cheon-cheon-hi mal-hae-ju-se-yo): "Please speak slowly"
+
+Showing your phone: Easiest communication. Type your destination in Korean on Google/Naver Maps and show the screen. Most Koreans will help you get there.
+
+== KAKAO TALK (카카오톡) ==
+
+Korea's #1 messaging app. Almost everyone in Korea uses it.
+- Download KakaoTalk before arriving
+- Share your KakaoTalk ID with Korean contacts
+- Businesses, hotels, and tour guides often communicate via KakaoTalk
+
+KakaoTalk for foreigners without Korean number:
+- Can use with international phone number
+- Or use email sign-up
+
+== EMERGENCY COMMUNICATION ==
+
+112: Police (경찰)
+119: Fire / Ambulance (소방서/구급대)
+1330: Korea Tourism Hotline — English, Chinese, Japanese available 24/7. Call for any tourism-related help.
+
+Safe Navigation Hotline: 02-731-9119 (Seoul city tourist helpline)
+
+Deaf/mute emergency: Text 119

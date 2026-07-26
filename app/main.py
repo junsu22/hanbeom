@@ -1,5 +1,6 @@
 import logging
 import os
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -19,11 +20,7 @@ if settings.LANGCHAIN_TRACING_V2.lower() == "true" and settings.LANGCHAIN_API_KE
     os.environ["LANGCHAIN_API_KEY"] = settings.LANGCHAIN_API_KEY
     os.environ["LANGCHAIN_PROJECT"] = settings.LANGCHAIN_PROJECT
 
-# 시작 시 자동 인덱싱할 데모 문서 — 필요에 따라 추가/수정
-_DEMO_TEXTS = [
-    "물놀이 준비물: 수영복, 수건, 선크림(SPF50 이상), 물안경, 튜브, 물놀이 장난감, 갈아입을 옷, 음료수, 간식.",
-]
-_DEMO_SOURCE_NAMES = ["물놀이_안내.txt"]
+_CONTENT_DIR = Path("data/content")
 
 
 @asynccontextmanager
@@ -34,20 +31,21 @@ async def lifespan(app: FastAPI):
     async with async_session() as db:
         await seed_demo_data(db)
 
-    # ChromaDB 초기화 + 데모 문서 자동 인덱싱 (중복은 content_hash로 자동 스킵)
+    # ChromaDB 초기화 + content 파일 자동 인덱싱 (중복은 content_hash로 자동 스킵)
     try:
         from app.ai.core.vectorstore import get_vectorstore
         from app.services.ingestion import ingest_documents
         get_vectorstore()  # 컬렉션 초기화
-        result = await ingest_documents(
-            texts=_DEMO_TEXTS,
-            company_code="demo",
-            source_names=_DEMO_SOURCE_NAMES,
-        )
-        if result.get("indexed", 0) > 0:
-            logger.info("데모 문서 자동 인덱싱 완료: %s", result)
+
+        if _CONTENT_DIR.exists():
+            content_files = sorted(_CONTENT_DIR.glob("*.txt"))
+            texts = [f.read_text(encoding="utf-8") for f in content_files]
+            names = [f.name for f in content_files]
+            if texts:
+                result = await ingest_documents(texts=texts, company_code="", source_names=names)
+                logger.info("콘텐츠 자동 인덱싱: %s", result)
     except Exception as e:
-        logger.warning("데모 자동 인덱싱 실패 (수동 인제스트 필요): %s", e)
+        logger.warning("콘텐츠 자동 인덱싱 실패: %s", e)
 
     yield
     await engine.dispose()
