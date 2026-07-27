@@ -71,7 +71,8 @@ async def run_rag(
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
-            header = f"📍 **{kakao_query}** 검색 결과예요! 🗺️\n\n"
+            header_kw = _extract_header_keyword(question)
+            header = f"📍 **{header_kw}** 검색 결과예요! 🗺️\n\n"
             return {
                 "answer": header + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
@@ -193,7 +194,8 @@ async def run_rag_stream(
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
-            yield f"📍 **{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            header_kw = _extract_header_keyword(question)
+            yield f"📍 **{header_kw}** 검색 결과예요! 🗺️\n\n" + kakao_results
             return
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
@@ -309,6 +311,18 @@ def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> st
 
 def _is_location_query(question: str) -> bool:
     return any(kw in question for kw in _LOCATION_KEYWORDS)
+
+
+def _extract_header_keyword(question: str) -> str:
+    """헤더 표시용 카테고리 키워드 추출 (e.g. '맛집 추천해줘요' → '맛집')."""
+    lower = question.lower()
+    for kw in _KAKAO_CATEGORY_MAP:
+        if kw in lower:
+            return kw
+    for kw in _LOCATION_KEYWORDS:
+        if kw in lower:
+            return kw
+    return _clean_kakao_query(question, strip_location_modifiers=True)
 
 
 _KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
