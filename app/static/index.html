@@ -760,8 +760,10 @@ async function startCheckout() {
     Paddle.Checkout.open({
       items: [{ priceId: cfg.price_id, quantity: 1 }],
       eventCallback: async function(data) {
+        console.log('[Paddle event]', data.name, JSON.stringify(data.data));
         if (data.name === 'checkout.completed') {
-          const txnId = data.data?.transaction_id;
+          const txnId = data.data?.transaction_id || data.data?.id;
+          console.log('[Paddle] txnId:', txnId);
           if (txnId) {
             closeUpgradeModal();
             await activateSubscription(txnId);
@@ -779,8 +781,14 @@ async function startCheckout() {
 
 async function activateSubscription(sessionId) {
   try {
+    console.log('[activate] calling with txn_id:', sessionId);
     const res = await fetch(`/billing/activate?txn_id=${sessionId}`);
-    if (!res.ok) return;
+    console.log('[activate] status:', res.status);
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      console.error('[activate] failed:', err);
+      return;
+    }
     const { access_token } = await res.json();
     accessToken = access_token;
     localStorage.setItem('hb_token', access_token);
