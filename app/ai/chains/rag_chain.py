@@ -23,6 +23,28 @@ from app.ai.chains.messages import (
 from app.ai.chains.verifier import self_verify, llm_judge
 
 
+_CIRCLED_NUMS = "①②③④⑤⑥⑦⑧⑨"
+_NUM_ONLY_RE = re.compile(r"^[1-9]$")
+
+def _resolve_number_answer(question: str, history: list[dict] | None) -> str:
+    """'2' → 직전 AI 선택지에서 '② 중식' 텍스트로 치환."""
+    if not _NUM_ONLY_RE.match(question.strip()) or not history:
+        return question
+    idx = int(question.strip()) - 1
+    if idx >= len(_CIRCLED_NUMS):
+        return question
+    marker = _CIRCLED_NUMS[idx]
+    for turn in reversed(history):
+        if turn.get("role") == "assistant":
+            content = turn.get("content", "")
+            if marker in content:
+                m = re.search(re.escape(marker) + r"\s*(.+?)(?=[①②③④⑤⑥⑦⑧⑨]|\n|$)", content)
+                if m:
+                    return m.group(1).strip()
+            break
+    return question
+
+
 async def run_rag(
     question: str,
     company_code: str,
@@ -32,6 +54,7 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
+    question = _resolve_number_answer(question, conversation_history)
     # 택시 요금 쿼리 → OSRM 경로 + 서울 표준 요금 계산
     if _is_taxi_query(question):
         lang = _detect_lang(question)
@@ -180,6 +203,7 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    question = _resolve_number_answer(question, conversation_history)
     # 택시 요금 쿼리 → OSRM 경로 + 서울 표준 요금 계산
     if _is_taxi_query(question):
         lang = _detect_lang(question)
