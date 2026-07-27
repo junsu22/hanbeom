@@ -237,6 +237,7 @@ body {
     </div>
     <div class="hdr-btns">
       <span class="usage-badge" id="usageBadge" title="Daily usage"></span>
+      <button class="hdr-btn" id="gpsBtn" onclick="toggleGPS()" title="Share location">📍</button>
       <button class="hdr-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">☀</button>
     </div>
@@ -282,6 +283,25 @@ const Q = id => document.getElementById(id);
 let lang = 'en';
 let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
+let gpsLocation = null;
+
+function toggleGPS() {
+  const btn = Q('gpsBtn');
+  if (gpsLocation) {
+    gpsLocation = null;
+    btn.style.opacity = '0.5';
+    return;
+  }
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      btn.style.opacity = '1';
+      btn.title = 'Location active';
+    },
+    () => { btn.style.opacity = '0.5'; }
+  );
+}
 
 const DATA = {
   food: {
@@ -530,6 +550,7 @@ async function askAI(question) {
         question,
         company_code: COMPANY,
         conversation_history: history,
+        ...(gpsLocation ? { lat: gpsLocation.lat, lng: gpsLocation.lng } : {}),
       }),
     });
     if (res.status === 429) { rmTyping(); showUpgradeModal(); return null; }

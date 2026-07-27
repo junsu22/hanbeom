@@ -23,6 +23,8 @@ class ChatRequest(BaseModel):
         return v
     user_id: int | None = None
     conversation_history: list[ConversationTurn] = []
+    lat: float | None = None
+    lng: float | None = None
 
 
 class ChatResponse(BaseModel):

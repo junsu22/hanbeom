@@ -1,5 +1,8 @@
 import logging
+import os
+from datetime import datetime
 
+import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sse_starlette.sse import EventSourceResponse
 from sqlalchemy import select
@@ -14,6 +17,32 @@ from app.routers.billing import check_chat_access
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.no_result import detect_no_result, save_no_result
 from app.services.slack_notifier import notify_no_result
+
+_KAKAO_KEY = os.getenv("KAKAO_REST_API_KEY", "")
+_KAKAO_RGEO = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
+
+
+async def _get_location_context(lat: float, lng: float) -> str:
+    if not _KAKAO_KEY:
+        return ""
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(
+                _KAKAO_RGEO,
+                params={"x": lng, "y": lat},
+                headers={"Authorization": f"KakaoAK {_KAKAO_KEY}"},
+                timeout=3.0,
+            )
+        if resp.status_code == 200:
+            docs = resp.json().get("documents", [])
+            if docs:
+                d = docs[0]
+                area = f"{d.get('region_2depth_name', '')} {d.get('region_3depth_name', '')}".strip()
+                now = datetime.now().strftime("%H:%M")
+                return f"near {area}, Seoul, Korea (local time {now} KST)"
+    except Exception:
+        pass
+    return ""
 
 logger = logging.getLogger(__name__)
 
@@ -33,10 +62,14 @@ async def chat(
 ):
     """동기 답변 엔드포인트."""
     history = [t.model_dump() for t in request.conversation_history]
+    location_context = ""
+    if request.lat is not None and request.lng is not None:
+        location_context = await _get_location_context(request.lat, request.lng)
     result = await run_rag(
         question=request.question,
         company_code=request.company_code,
         conversation_history=history,
+        location_context=location_context,
     )
 
     is_no_result = detect_no_result(result["answer"])
@@ -76,6 +109,9 @@ async def chat_stream(
 
     history = [t.model_dump() for t in request.conversation_history]
     user_id = user.id if user else None
+    location_context = ""
+    if request.lat is not None and request.lng is not None:
+        location_context = await _get_location_context(request.lat, request.lng)
 
     async def generate():
         answer_only = ""
@@ -83,6 +119,7 @@ async def chat_stream(
             question=request.question,
             company_code=request.company_code,
             conversation_history=history,
+            location_context=location_context,
         ):
             # 사후 경고 메시지는 답변 축적에서 제외 (no_result 오탐 방지)
             if not chunk.startswith(_JUDGE_WARNING_PREFIX):

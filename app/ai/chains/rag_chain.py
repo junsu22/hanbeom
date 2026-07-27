@@ -23,6 +23,7 @@ async def run_rag(
     question: str,
     company_code: str,
     conversation_history: list[dict] | None = None,
+    location_context: str = "",
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
     intent, clarifying_question = await classify_intent(question)
@@ -65,8 +66,9 @@ async def run_rag(
     if not is_relevant:
         return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
 
+    contextual_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     answer = await generate_answer(
-        question, documents, company_code, conversation_history
+        contextual_q, documents, company_code, conversation_history
     )
 
     # LLM Judge: 고위험 답변만 검증
@@ -87,6 +89,7 @@ async def run_rag_stream(
     question: str,
     company_code: str,
     conversation_history: list[dict] | None = None,
+    location_context: str = "",
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
     intent, clarifying_question = await classify_intent(question)
@@ -135,10 +138,12 @@ async def run_rag_stream(
                 metadata={"source": "kakao_local_api"}
             )] + documents
 
+    contextual_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
+
     # 고위험 질문 → 스트리밍 억제 후 LLM Judge 사전 검증
     if await _is_high_risk(question):
         answer = await generate_answer(
-            question, documents, company_code, conversation_history
+            contextual_q, documents, company_code, conversation_history
         )
         is_safe = await llm_judge(question, answer, documents)
         if not is_safe:
@@ -150,7 +155,7 @@ async def run_rag_stream(
     # 일반 질문 → SSE 스트리밍 + 사후 LLM Judge 검증
     full_answer = ""
     async for chunk in generate_answer_stream(
-        question, documents, company_code, conversation_history
+        contextual_q, documents, company_code, conversation_history
     ):
         full_answer += chunk
         yield chunk
