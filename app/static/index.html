@@ -746,7 +746,20 @@ async function _initPaddle() {
   if (_paddleReady) return _paddleReady;
   const cfg = await fetch('/billing/config').then(r => r.json());
   if (cfg.sandbox) Paddle.Environment.set('sandbox');
-  Paddle.Setup({ token: cfg.client_token });
+  Paddle.Setup({
+    token: cfg.client_token,
+    eventCallback: async function(data) {
+      console.log('[Paddle event]', data.name, JSON.stringify(data.data));
+      if (data.name === 'checkout.completed') {
+        const txnId = data.data?.transaction_id || data.data?.id;
+        console.log('[Paddle] txnId:', txnId);
+        if (txnId) {
+          closeUpgradeModal();
+          await activateSubscription(txnId);
+        }
+      }
+    },
+  });
   _paddleReady = cfg;
   return cfg;
 }
@@ -759,17 +772,6 @@ async function startCheckout() {
     const cfg = await _initPaddle();
     Paddle.Checkout.open({
       items: [{ priceId: cfg.price_id, quantity: 1 }],
-      eventCallback: async function(data) {
-        console.log('[Paddle event]', data.name, JSON.stringify(data.data));
-        if (data.name === 'checkout.completed') {
-          const txnId = data.data?.transaction_id || data.data?.id;
-          console.log('[Paddle] txnId:', txnId);
-          if (txnId) {
-            closeUpgradeModal();
-            await activateSubscription(txnId);
-          }
-        }
-      },
     });
     btn.textContent = '✨ Get Unlimited Access';
     btn.disabled = false;
