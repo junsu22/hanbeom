@@ -4,7 +4,9 @@
 동적 블록(회사코드·날짜)은 캐시 제외.
 """
 
-from datetime import date
+from datetime import datetime, timezone, timedelta
+
+_KST = timezone(timedelta(hours=9))
 
 from app.services.contacts import format_contact_for_prompt
 
@@ -187,6 +189,15 @@ Answers should be:
 
 
 
+# Data Currency
+
+- 항상 최신 연도(현재 날짜 기준) 데이터를 사용한다.
+- 2024년 이전 데이터를 언급하지 않는다. 요금·제도·규정은 현재 기준으로만 안내한다.
+- 연도를 명시할 때는 현재 연도를 사용한다. 오래된 연도를 예시로 들지 않는다.
+- 확실하지 않은 경우 "최신 정보는 공식 사이트에서 확인하세요"라고 안내한다.
+
+
+
 # Safety
 
 거짓 정보를 만들지 않는다.
@@ -215,7 +226,7 @@ Answers should be:
 
 async def _build_dynamic_text(company_code: str) -> str:
     """동적 블록(회사코드·날짜·담당자)을 생성한다."""
-    today = date.today().isoformat()
+    today = datetime.now(_KST).date().isoformat()
     parts = [f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today}"]
 
     contacts_text = await format_contact_for_prompt(company_code)
