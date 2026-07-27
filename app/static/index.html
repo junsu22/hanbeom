@@ -239,7 +239,6 @@ body {
     </div>
     <div class="hdr-btns">
       <span class="usage-badge" id="usageBadge" title="Daily usage"></span>
-      <button class="hdr-btn" id="gpsBtn" onclick="toggleGPS()" title="Share location">📍</button>
       <button class="hdr-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">☀</button>
     </div>
@@ -295,33 +294,19 @@ let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let gpsLocation = null;
 
-function toggleGPS() {
-  const btn = Q('gpsBtn');
-  if (gpsLocation) {
-    gpsLocation = null;
-    btn.textContent = '📍';
-    btn.style.opacity = '0.5';
-    btn.title = 'Share location';
-    return;
-  }
+function initGPS() {
   if (!navigator.geolocation) return;
-  btn.textContent = '⏳';
-  btn.style.opacity = '0.7';
-  navigator.geolocation.getCurrentPosition(
+  navigator.geolocation.watchPosition(
     pos => {
       gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      btn.textContent = '📍';
-      btn.style.opacity = '1';
-      btn.style.filter = 'hue-rotate(120deg)';
-      btn.title = 'Location active — tap to disable';
-      console.log('[GPS] captured:', gpsLocation);
-      showToast('📍 Location ready! Ask about nearby places.');
     },
     err => {
-      btn.textContent = '📍';
-      btn.style.opacity = '0.5';
       console.warn('[GPS] error:', err.code, err.message);
-    }
+      if (err.code === 1) {
+        showToast('📍 Enable location in browser settings for nearby search.');
+      }
+    },
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
   );
 }
 
@@ -920,6 +905,8 @@ setTimeout(() => reply(STRINGS[lang].greet, 600), 300);
   }
   fetchBillingStatus();
 })();
+
+initGPS();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/static/sw.js').catch(() => {});
