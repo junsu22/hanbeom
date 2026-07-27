@@ -562,7 +562,7 @@ _TAXI_I18N: dict[str, dict] = {
         "title": "🚕 Taxi Fare Estimate",
         "to": "Destination", "distance": "Distance", "duration": "Est. time", "min": " min",
         "fare": "Estimated fare",
-        "note": "Based on Seoul standard rates (2024). Actual fare may vary by city/region.",
+        "note": "Based on Seoul standard rates (2026). Actual fare may vary by city/region.",
         "night": "🌙 Night surcharge (23:00–04:00) included",
         "tip": "💡 Use **Kakao T** or **UT** app to call a taxi!",
         "no_dest": "📍 Where are you going? (e.g. 'taxi to Gangnam')",
@@ -572,7 +572,7 @@ _TAXI_I18N: dict[str, dict] = {
         "title": "🚕 택시 요금 안내",
         "to": "목적지", "distance": "거리", "duration": "예상 시간", "min": "분",
         "fare": "예상 요금",
-        "note": "서울 표준 요금 기준 (2024). 지역마다 다를 수 있어요.",
+        "note": "서울 표준 요금 기준 (2026). 지역마다 다를 수 있어요.",
         "night": "🌙 야간 할증(23:00~04:00) 포함",
         "tip": "💡 **카카오T** 또는 **UT** 앱으로 택시를 부르세요!",
         "no_dest": "📍 어디로 가시나요? (예: '강남까지 택시비')",
@@ -582,7 +582,7 @@ _TAXI_I18N: dict[str, dict] = {
         "title": "🚕 タクシー料金の目安",
         "to": "目的地", "distance": "距離", "duration": "所要時間", "min": "分",
         "fare": "料金目安",
-        "note": "ソウル標準料金基準 (2024)。地域により異なる場合があります。",
+        "note": "ソウル標準料金基準 (2026)。地域により異なる場合があります。",
         "night": "🌙 深夜割増(23:00〜04:00)込み",
         "tip": "💡 **Kakao T** または **UT** アプリでタクシーを呼べます！",
         "no_dest": "📍 どこへ行きますか？(例：「江南までタクシー代」)",
@@ -592,7 +592,7 @@ _TAXI_I18N: dict[str, dict] = {
         "title": "🚕 打车费用估算",
         "to": "目的地", "distance": "距离", "duration": "预计时间", "min": "分钟",
         "fare": "预计费用",
-        "note": "基于首尔标准费率 (2024)，实际费用因地区而异。",
+        "note": "基于首尔标准费率 (2026)，实际费用因地区而异。",
         "night": "🌙 深夜加价(23:00~04:00)已计入",
         "tip": "💡 使用 **Kakao T** 或 **UT** 应用叫出租车！",
         "no_dest": "📍 您要去哪里？(例如：「打车去江南」)",
@@ -602,7 +602,7 @@ _TAXI_I18N: dict[str, dict] = {
         "title": "🚕 ค่าแท็กซี่โดยประมาณ",
         "to": "ปลายทาง", "distance": "ระยะทาง", "duration": "เวลาโดยประมาณ", "min": "นาที",
         "fare": "ค่าโดยสารโดยประมาณ",
-        "note": "อ้างอิงอัตราค่าโดยสารมาตรฐานโซล (2024) อาจแตกต่างตามพื้นที่",
+        "note": "อ้างอิงอัตราค่าโดยสารมาตรฐานโซล (2026) อาจแตกต่างตามพื้นที่",
         "night": "🌙 ค่าบริการกลางคืน (23:00–04:00) รวมแล้ว",
         "tip": "💡 ใช้แอป **Kakao T** หรือ **UT** เรียกแท็กซี่ได้เลย!",
         "no_dest": "📍 คุณต้องการไปที่ไหน? (เช่น 'แท็กซี่ไปกังนัม')",
@@ -686,7 +686,8 @@ async def _get_route(lat1: float, lng1: float, lat2: float, lng2: float) -> tupl
         if resp.status_code == 200:
             routes = resp.json().get("routes", [])
             if routes:
-                return int(routes[0]["distance"]), int(routes[0]["duration"])
+                # OSRM은 교통 없는 이론 최속 기준 → 실제 시내 주행 보정
+                return int(routes[0]["distance"]), int(routes[0]["duration"] * 1.8)
     except Exception:
         pass
 
@@ -699,7 +700,7 @@ async def _get_route(lat1: float, lng1: float, lat2: float, lng2: float) -> tupl
 
 
 def _calc_taxi_fare(distance_m: int, duration_s: int) -> dict:
-    """서울 표준 택시 요금 계산 (2024년 기준)."""
+    """서울 표준 택시 요금 계산 (2026년 기준)."""
     fare = 4800
     if distance_m > 1600:
         fare += ((distance_m - 1600) // 131) * 100
