@@ -113,7 +113,8 @@ async def run_rag(
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
-        naver_url = _naver_search_url(kakao_query)
+        header_kw = _extract_header_keyword(question)
+        naver_url = _naver_search_url(header_kw)
         return {
             "answer": f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})",
             "sources": [],
@@ -275,7 +276,8 @@ async def run_rag_stream(
                 note = ""
             yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
         else:
-            naver_url = _naver_search_url(kakao_query)
+            header_kw = _extract_header_keyword(question)
+            naver_url = _naver_search_url(header_kw)
             yield f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})"
         return
 
