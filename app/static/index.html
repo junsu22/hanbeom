@@ -757,7 +757,7 @@ async function startCheckout() {
 
 async function activateSubscription(sessionId) {
   try {
-    const res = await fetch(`/billing/activate?session_id=${sessionId}`);
+    const res = await fetch(`/billing/activate?txn_id=${sessionId}`);
     if (!res.ok) return;
     const { access_token } = await res.json();
     accessToken = access_token;
@@ -776,9 +776,9 @@ setTimeout(() => reply(STRINGS[lang].greet, 600), 300);
 (async function init() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('payment') === 'success') {
-    const sid = params.get('session_id');
+    const txnId = params.get('_ptxn');
     window.history.replaceState({}, '', '/');
-    if (sid) await activateSubscription(sid);
+    if (txnId) await activateSubscription(txnId);
   }
   fetchBillingStatus();
 })();

@@ -49,10 +49,11 @@ class Settings:
     # Kakao
     KAKAO_DEFAULT_COMPANY: str = os.getenv("KAKAO_DEFAULT_COMPANY", "default")
 
-    # Stripe
-    STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "")
-    STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
-    STRIPE_PRICE_ID: str = os.getenv("STRIPE_PRICE_ID", "")
+    # Paddle
+    PADDLE_API_KEY: str = os.getenv("PADDLE_API_KEY", "")
+    PADDLE_WEBHOOK_SECRET: str = os.getenv("PADDLE_WEBHOOK_SECRET", "")
+    PADDLE_PRICE_ID: str = os.getenv("PADDLE_PRICE_ID", "")
+    PADDLE_SANDBOX: bool = os.getenv("PADDLE_SANDBOX", "true").lower() == "true"
 
 
 settings = Settings()
