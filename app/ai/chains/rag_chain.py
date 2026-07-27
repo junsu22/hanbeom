@@ -361,6 +361,7 @@ _LOCATION_KEYWORDS = [
 ]
 
 _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
+_KAKAO_ADDRESS_API_URL = "https://dapi.kakao.com/v2/local/search/address.json"
 _KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 
 _REQUEST_VERBS = ["알려줘", "알려주세요", "추천해줘", "추천해주세요", "찾아줘", "찾아주세요", "어디야", "어디 있어", "있어?", "있나요", "알려줄래"]
@@ -829,19 +830,30 @@ def _extract_dest_text(question: str) -> str:
 
 
 async def _geocode_place(place: str) -> tuple[float, float] | None:
-    """Kakao 키워드 검색으로 장소명 → (lat, lng) 변환."""
+    """Kakao 주소→키워드 순으로 장소명 → (lat, lng) 변환. 지역명은 주소 API가 더 정확."""
     if not _KAKAO_REST_API_KEY or not place.strip():
         return None
+    headers = {"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"}
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
+            # 주소 검색 먼저 (일산→고양시, 송도→인천 등 지역명 정확)
+            resp = await client.get(
+                _KAKAO_ADDRESS_API_URL,
+                params={"query": place, "size": 1},
+                headers=headers,
+            )
+            docs = resp.json().get("documents", [])
+            if docs:
+                return float(docs[0]["y"]), float(docs[0]["x"])
+            # 주소 검색 실패 시 키워드 검색 (경복궁, 홍대 등 랜드마크)
             resp = await client.get(
                 _KAKAO_API_URL,
                 params={"query": place, "size": 1},
-                headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+                headers=headers,
             )
-        docs = resp.json().get("documents", [])
-        if docs:
-            return float(docs[0]["y"]), float(docs[0]["x"])
+            docs = resp.json().get("documents", [])
+            if docs:
+                return float(docs[0]["y"]), float(docs[0]["x"])
     except Exception:
         pass
     return None
