@@ -77,9 +77,14 @@ async def run_rag(
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
-            display = f"{nearby_place} 근처 {header_kw}" if nearby_place else header_kw
+            if nearby_place:
+                display = f"{nearby_place} 근처 {header_kw}"
+                note = f"_(거리는 {nearby_place} 기준이에요)_\n\n"
+            else:
+                display = header_kw
+                note = ""
             return {
-                "answer": f"📍 **{display}** 검색 결과예요! 🗺️\n\n" + kakao_results,
+                "answer": f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
@@ -210,8 +215,13 @@ async def run_rag_stream(
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
-            display = f"{nearby_place} 근처 {header_kw}" if nearby_place else header_kw
-            yield f"📍 **{display}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            if nearby_place:
+                display = f"{nearby_place} 근처 {header_kw}"
+                note = f"_(거리는 {nearby_place} 기준이에요)_\n\n"
+            else:
+                display = header_kw
+                note = ""
+            yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
         else:
             yield "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!"
         return
