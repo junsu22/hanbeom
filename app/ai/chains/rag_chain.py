@@ -442,13 +442,7 @@ async def _search_kakao_places(
             cat = d.get("category_group_name", "")
             phone = d.get("phone", "")
             url = d.get("place_url", "").replace("http://", "https://")
-            if "_user_dist" in d:
-                m = d["_user_dist"]
-                dist_str = f" — {m/1000:.1f}km" if m >= 1000 else f" — {m}m"
-            else:
-                dist = d.get("distance", "")
-                dist_str = f" — {dist}m" if dist else ""
-            line = f"- {name}{dist_str} ({cat})\n  주소: {addr}\n  전화: {phone}"
+            line = f"- {name} ({cat})\n  주소: {addr}\n  전화: {phone}"
             if url:
                 line += f"\n  카카오맵: {url}"
             lines.append(line)
