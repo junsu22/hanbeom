@@ -78,6 +78,11 @@ async def run_rag(
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
+        return {
+            "answer": "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!",
+            "sources": [],
+            "intent": "rag",
+        }
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
@@ -196,7 +201,9 @@ async def run_rag_stream(
         if kakao_results:
             header_kw = _extract_header_keyword(question)
             yield f"📍 **{header_kw}** 검색 결과예요! 🗺️\n\n" + kakao_results
-            return
+        else:
+            yield "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!"
+        return
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
