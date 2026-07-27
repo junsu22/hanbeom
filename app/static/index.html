@@ -294,6 +294,8 @@ function showToast(msg, duration = 3000) {
 let lang = 'en';
 let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
+let deviceId = localStorage.getItem('hb_device');
+if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('hb_device', deviceId); }
 let gpsLocation = null;
 
 function initGPS() {
@@ -601,6 +603,7 @@ async function askAI(question) {
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (accessToken) headers['X-Hb-Token'] = accessToken;
+    if (deviceId) headers['X-Hb-Device'] = deviceId;
     const res = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
       headers,
@@ -797,6 +800,7 @@ async function fetchBillingStatus() {
   try {
     const headers = {};
     if (accessToken) headers['X-Hb-Token'] = accessToken;
+    if (deviceId) headers['X-Hb-Device'] = deviceId;
     const res = await fetch('/billing/status', { headers });
     if (!res.ok) return;
     const { count, limit, remaining, paid } = await res.json();

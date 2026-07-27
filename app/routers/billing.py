@@ -15,7 +15,7 @@ from app.models.billing import Subscription, UsageLog
 
 router = APIRouter(prefix="/billing", tags=["Billing"])
 
-FREE_DAILY_LIMIT = 10
+FREE_DAILY_LIMIT = 20
 
 
 def _paddle_base() -> str:
@@ -42,21 +42,23 @@ async def check_chat_access(
     request: Request,
     db: AsyncSession = Depends(get_db),
     x_hb_token: str | None = Header(default=None),
+    x_hb_device: str | None = Header(default=None),
 ):
-    """Dependency: allow if paid token valid OR IP under daily free limit."""
+    """Dependency: allow if paid token valid OR device under daily free limit."""
     if x_hb_token and await _verify_token(x_hb_token, db):
         return
 
-    ip = _get_ip(request)
+    # Prefer client-generated device UUID over IP (avoids shared WiFi collisions)
+    identity = (x_hb_device[:64] if x_hb_device else None) or _get_ip(request)
     today = date.today()
     result = await db.execute(
         select(UsageLog).where(
-            and_(UsageLog.ip_address == ip, UsageLog.usage_date == today)
+            and_(UsageLog.ip_address == identity, UsageLog.usage_date == today)
         )
     )
     log = result.scalar_one_or_none()
     if log is None:
-        log = UsageLog(ip_address=ip, usage_date=today, count=0)
+        log = UsageLog(ip_address=identity, usage_date=today, count=0)
         db.add(log)
 
     if log.count >= FREE_DAILY_LIMIT:
