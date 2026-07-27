@@ -224,10 +224,30 @@ Answers should be:
 한국 AI 친구이다."""
 
 
+_KOREA_2026_FACTS = """## 2026 공식 수치 (이 수치만 사용할 것 — 다른 연도 수치 절대 금지)
+
+### 교통 요금
+- 서울 지하철 기본요금: 1,500원 (T-money, 10km 이내) / 현금 1,600원
+- 청소년(13~18세): 720원 / 어린이(6~12세): 450원
+- 서울 버스 기본요금: 1,500원 (T-money)
+- 서울 택시 기본요금: 4,800원 (1.6km), 이후 131m당 100원, 자정~04시 20% 할증
+- AREX 직통 (인천공항↔서울역): 9,500원, 43분
+- T-money 카드: 편의점 구입 2,500원 (카드값), 충전 별도
+
+### 주의사항
+- 위 목록에 없는 수치(최저시급, 세금, 비자 수수료, 보험료 등)는 직접 언급하지 말 것
+- 대신 "정확한 금액은 공식 사이트에서 확인해주세요"라고 안내할 것
+- 절대로 학습 데이터의 과거 수치를 현재 수치인 것처럼 말하지 말 것"""
+
+
 async def _build_dynamic_text(company_code: str) -> str:
     """동적 블록(회사코드·날짜·담당자)을 생성한다."""
     today = datetime.now(_KST).date().isoformat()
-    parts = [f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today}"]
+    year = datetime.now(_KST).year
+    parts = [
+        f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today} (KST)\n- 현재 연도: {year}년",
+        _KOREA_2026_FACTS,
+    ]
 
     contacts_text = await format_contact_for_prompt(company_code)
     if contacts_text:
