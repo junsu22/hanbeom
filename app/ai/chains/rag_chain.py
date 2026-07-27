@@ -33,7 +33,7 @@ async def run_rag(
         search_q = question
         if conversation_history:
             search_q = await rewrite_with_context(question, conversation_history)
-        kakao_query = _clean_kakao_query(search_q)
+        kakao_query = _clean_kakao_query(search_q, strip_location_modifiers=True)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
             header = f"**{kakao_query}** 검색 결과예요! 🗺️\n\n"
@@ -116,7 +116,7 @@ async def run_rag_stream(
         search_q = question
         if conversation_history:
             search_q = await rewrite_with_context(question, conversation_history)
-        kakao_query = _clean_kakao_query(search_q)
+        kakao_query = _clean_kakao_query(search_q, strip_location_modifiers=True)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
             yield f"**{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
@@ -205,11 +205,31 @@ _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 _KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 
 _REQUEST_VERBS = ["알려줘", "알려주세요", "추천해줘", "추천해주세요", "찾아줘", "찾아주세요", "어디야", "어디 있어", "있어?", "있나요", "알려줄래"]
+_LOCATION_MODIFIERS = ["근처", "주변", "인근", "가까운", "nearby", "near me"]
+
+# Kakao Local API category codes
+_KAKAO_CATEGORY_MAP = {
+    "맛집": "FD6", "식당": "FD6", "음식점": "FD6", "레스토랑": "FD6",
+    "술집": "FD6", "포장마차": "FD6", "치킨": "FD6", "피자": "FD6",
+    "카페": "CE7", "커피": "CE7", "coffee": "CE7", "cafe": "CE7",
+    "restaurant": "FD6", "food": "FD6",
+}
 
 
-def _clean_kakao_query(query: str) -> str:
+def _get_category_code(query: str) -> str | None:
+    lower = query.lower()
+    for kw, code in _KAKAO_CATEGORY_MAP.items():
+        if kw in lower:
+            return code
+    return None
+
+
+def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> str:
     for verb in _REQUEST_VERBS:
         query = query.replace(verb, "")
+    if strip_location_modifiers:
+        for mod in _LOCATION_MODIFIERS:
+            query = query.replace(mod, "")
     return query.strip()
 
 
@@ -221,12 +241,15 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
     if not _KAKAO_REST_API_KEY:
         return ""
     try:
+        cat_code = _get_category_code(query)
         params: dict = {"query": query, "size": 5}
         if lat is not None and lng is not None:
             params["x"] = lng
             params["y"] = lat
             params["radius"] = 2000
             params["sort"] = "distance"
+            if cat_code:
+                params["category_group_code"] = cat_code
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(
                 _KAKAO_API_URL,
