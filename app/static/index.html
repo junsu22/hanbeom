@@ -797,10 +797,13 @@ setTimeout(() => reply(STRINGS[lang].greet, 600), 300);
 
 (async function init() {
   const params = new URLSearchParams(window.location.search);
+  console.log('[init] search:', window.location.search);
   if (params.get('payment') === 'success') {
     const txnId = params.get('_ptxn');
+    console.log('[init] payment=success, txnId:', txnId);
     window.history.replaceState({}, '', '/');
     if (txnId) await activateSubscription(txnId);
+    else console.warn('[init] _ptxn 없음 — Paddle이 txn_id를 URL에 안 붙임');
   }
   fetchBillingStatus();
 })();
