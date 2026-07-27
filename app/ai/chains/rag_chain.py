@@ -1,7 +1,9 @@
 """메인 RAG 체인: Intent 분류 → 검색 → 생성 → 품질 검증 통합. v2"""
 
 from collections.abc import AsyncGenerator
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+_KST = timezone(timedelta(hours=9))
 import math
 import os
 import re
@@ -795,7 +797,7 @@ def _calc_taxi_fare(distance_m: int, duration_s: int) -> dict:
     fare = 4800
     if distance_m > 1600:
         fare += ((distance_m - 1600) // 131) * 100
-    hour = datetime.now().hour
+    hour = datetime.now(_KST).hour
     is_night = hour >= 23 or hour < 4
     if is_night:
         fare = int(fare * 1.2)

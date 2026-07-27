@@ -1,6 +1,8 @@
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+_KST = timezone(timedelta(hours=9))
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
@@ -39,7 +41,7 @@ async def _get_location_context(lat: float, lng: float) -> str:
             if docs:
                 d = docs[0]
                 area = f"{d.get('region_2depth_name', '')} {d.get('region_3depth_name', '')}".strip()
-                now = datetime.now().strftime("%H:%M")
+                now = datetime.now(_KST).strftime("%H:%M")
                 return f"near {area}, Seoul, Korea (local time {now} KST)"
     except Exception:
         pass
