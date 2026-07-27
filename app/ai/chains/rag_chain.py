@@ -237,26 +237,48 @@ def _is_location_query(question: str) -> bool:
     return any(kw in question for kw in _LOCATION_KEYWORDS)
 
 
+_KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
+
+
 async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None) -> str:
     if not _KAKAO_REST_API_KEY:
         return ""
     try:
         cat_code = _get_category_code(query)
-        params: dict = {"query": query, "size": 5}
-        if lat is not None and lng is not None:
-            params["x"] = lng
-            params["y"] = lat
-            params["radius"] = 2000
-            params["sort"] = "distance"
-            if cat_code:
-                params["category_group_code"] = cat_code
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(
-                _KAKAO_API_URL,
-                params=params,
-                headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
-            )
+        docs: list = []
+
+        # GPS + 카테고리 → Category Search API (반경 내 전체 결과, 거리순)
+        if lat is not None and lng is not None and cat_code:
+            for radius in (1000, 2000):
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.get(
+                        _KAKAO_CATEGORY_API_URL,
+                        params={
+                            "category_group_code": cat_code,
+                            "x": lng, "y": lat,
+                            "radius": radius, "size": 5, "sort": "distance",
+                        },
+                        headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+                    )
+                docs = resp.json().get("documents", [])
+                if docs:
+                    break
+        else:
+            # GPS 없거나 카테고리 매핑 없음 → 키워드 검색
+            params: dict = {"query": query, "size": 5}
+            if lat is not None and lng is not None:
+                params["x"] = lng
+                params["y"] = lat
+                params["radius"] = 2000
+                params["sort"] = "distance"
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    _KAKAO_API_URL,
+                    params=params,
+                    headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+                )
             docs = resp.json().get("documents", [])
+
         if not docs:
             return ""
         lines = []
@@ -266,7 +288,9 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             cat = d.get("category_group_name", "")
             phone = d.get("phone", "")
             url = d.get("place_url", "").replace("http://", "https://")
-            line = f"- {name} ({cat})\n  주소: {addr}\n  전화: {phone}"
+            dist = d.get("distance", "")
+            dist_str = f" — {dist}m" if dist else ""
+            line = f"- {name}{dist_str} ({cat})\n  주소: {addr}\n  전화: {phone}"
             if url:
                 line += f"\n  카카오맵: {url}"
             lines.append(line)
