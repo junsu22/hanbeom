@@ -113,8 +113,9 @@ async def run_rag(
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
+        naver_url = _naver_search_url(kakao_query)
         return {
-            "answer": "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!",
+            "answer": f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})",
             "sources": [],
             "intent": "rag",
         }
@@ -274,7 +275,8 @@ async def run_rag_stream(
                 note = ""
             yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
         else:
-            yield "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!"
+            naver_url = _naver_search_url(kakao_query)
+            yield f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})"
         return
 
     # GPS 없이 장소명만 있는 경우 → 지오코딩 후 카카오 검색
@@ -476,6 +478,11 @@ def _extract_nearby_place(question: str) -> str | None:
 
 
 _KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
+
+
+def _naver_search_url(query: str) -> str:
+    from urllib.parse import quote
+    return f"https://map.naver.com/v5/search/{quote(query)}"
 
 
 def _haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
