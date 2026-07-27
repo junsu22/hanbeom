@@ -96,6 +96,22 @@ async def run_rag(
             "intent": "rag",
         }
 
+    # GPS 없이 장소명만 있는 경우 → 지오코딩 후 카카오 검색
+    if _is_location_query(question):
+        place = _extract_nearby_place(question)
+        if place:
+            coords = await _geocode_place(place)
+            if coords:
+                kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+                kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1])
+                if kakao_results:
+                    header_kw = _extract_header_keyword(question)
+                    return {
+                        "answer": f"📍 **{place} 근처 {header_kw}** 검색 결과예요! 🗺️\n_(거리는 {place} 기준이에요)_\n\n" + kakao_results,
+                        "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
+                        "intent": "rag",
+                    }
+
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
 
@@ -227,6 +243,19 @@ async def run_rag_stream(
         else:
             yield "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!"
         return
+
+    # GPS 없이 장소명만 있는 경우 → 지오코딩 후 카카오 검색
+    if _is_location_query(question):
+        place = _extract_nearby_place(question)
+        if place:
+            coords = await _geocode_place(place)
+            if coords:
+                kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+                kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1])
+                if kakao_results:
+                    header_kw = _extract_header_keyword(question)
+                    yield f"📍 **{place} 근처 {header_kw}** 검색 결과예요! 🗺️\n_(거리는 {place} 기준이에요)_\n\n" + kakao_results
+                    return
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
