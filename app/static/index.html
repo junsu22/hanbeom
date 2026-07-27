@@ -180,6 +180,43 @@ body {
   .phone{width:100%;height:100vh;border-radius:0;box-shadow:none;}
   .desktop-label{display:none;}
 }
+
+.usage-badge {
+  font-size:11px;font-weight:600;padding:3px 8px;border-radius:12px;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);cursor:default;
+  transition:all .2s;
+}
+.usage-badge.warn { color:#FCA5A5;background:rgba(239,68,68,.25); }
+.usage-badge.paid { color:#4ADE80;background:rgba(74,222,128,.18); }
+
+.upgrade-overlay {
+  position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  animation:fadein .2s;
+}
+.upgrade-overlay.hidden { display:none; }
+@keyframes fadein { from{opacity:0} to{opacity:1} }
+.upgrade-card {
+  background:var(--sfc);border-radius:24px;padding:32px 28px;
+  max-width:340px;width:100%;text-align:center;
+  box-shadow:0 24px 64px rgba(0,0,0,.45);
+  animation:slidein .25s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slidein { from{transform:translateY(20px) scale(.95)} to{transform:none} }
+.uc-icon { font-size:52px;margin-bottom:12px; }
+.upgrade-card h2 { font-size:20px;font-weight:700;color:var(--txt);margin-bottom:8px; }
+.upgrade-card p { font-size:13.5px;color:var(--txt-2);line-height:1.65;margin-bottom:24px; }
+.btn-upgrade {
+  width:100%;padding:14px;background:var(--or);color:#fff;font-size:15px;
+  font-weight:700;border:none;border-radius:14px;cursor:pointer;
+  transition:transform .15s,box-shadow .15s;margin-bottom:10px;font-family:inherit;
+}
+.btn-upgrade:hover { transform:translateY(-1px);box-shadow:0 6px 20px rgba(224,123,42,.4); }
+.btn-later {
+  width:100%;padding:10px;background:none;color:var(--txt-2);
+  font-size:13px;border:none;cursor:pointer;font-family:inherit;
+}
+.btn-later:hover { color:var(--txt); }
 </style>
 
 <div class="phone" id="phone">
@@ -199,6 +236,7 @@ body {
       <div class="hdr-sub"><span class="online"></span>Korea AI Friend · 온라인</div>
     </div>
     <div class="hdr-btns">
+      <span class="usage-badge" id="usageBadge" title="Daily usage"></span>
       <button class="hdr-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">☀</button>
     </div>
@@ -227,11 +265,22 @@ body {
 
 <div class="desktop-label">한범이 · Korea AI Friend</div>
 
+<div id="upgradeModal" class="upgrade-overlay hidden">
+  <div class="upgrade-card">
+    <div class="uc-icon">🐯</div>
+    <h2 id="ucTitle">Daily limit reached</h2>
+    <p id="ucBody">You've used your 10 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!</p>
+    <button class="btn-upgrade" onclick="startCheckout()" id="ucBtn">✨ Get Unlimited Access</button>
+    <button class="btn-later" onclick="closeUpgradeModal()">Maybe tomorrow</button>
+  </div>
+</div>
+
 <script>
 const Q = id => document.getElementById(id);
 
 let lang = 'en';
 let greetBubbleEl = null;
+let accessToken = localStorage.getItem('hb_token') || null;
 
 const DATA = {
   food: {
@@ -471,21 +520,25 @@ let history = [];
 
 async function askAI(question) {
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessToken) headers['X-Hb-Token'] = accessToken;
     const res = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         question,
         company_code: COMPANY,
         conversation_history: history,
       }),
     });
+    if (res.status === 429) { rmTyping(); showUpgradeModal(); return null; }
     if (!res.ok) return null;
     const data = await res.json();
     if (data.answer) {
       history.push({ role: 'user', content: question });
       history.push({ role: 'assistant', content: data.answer });
       if (history.length > 20) history = history.slice(-20);
+      fetchBillingStatus();
     }
     return data.answer || null;
   } catch {
@@ -652,8 +705,83 @@ function clearTyping(id) {
   if (el) el.remove();
 }
 
+// ── Billing ───────────────────────────────────────────────────────────────────
+
+async function fetchBillingStatus() {
+  try {
+    const headers = {};
+    if (accessToken) headers['X-Hb-Token'] = accessToken;
+    const res = await fetch('/billing/status', { headers });
+    if (!res.ok) return;
+    const { count, limit, remaining, paid } = await res.json();
+    updateUsageBadge(count, limit, remaining, paid);
+  } catch {}
+}
+
+function updateUsageBadge(count, limit, remaining, paid) {
+  const el = Q('usageBadge');
+  if (!el) return;
+  if (paid) {
+    el.textContent = '∞';
+    el.className = 'usage-badge paid';
+    el.title = 'Unlimited access';
+    return;
+  }
+  el.textContent = `${count}/${limit}`;
+  el.title = `${remaining} free chats left today`;
+  el.className = 'usage-badge' + (remaining <= 2 ? ' warn' : '');
+}
+
+function showUpgradeModal() {
+  Q('upgradeModal').classList.remove('hidden');
+}
+
+function closeUpgradeModal() {
+  Q('upgradeModal').classList.add('hidden');
+}
+
+async function startCheckout() {
+  const btn = Q('ucBtn');
+  btn.textContent = 'Loading...';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/billing/checkout', { method: 'POST' });
+    if (!res.ok) throw new Error();
+    const { checkout_url } = await res.json();
+    window.location.href = checkout_url;
+  } catch {
+    btn.textContent = '✨ Get Unlimited Access';
+    btn.disabled = false;
+  }
+}
+
+async function activateSubscription(sessionId) {
+  try {
+    const res = await fetch(`/billing/activate?session_id=${sessionId}`);
+    if (!res.ok) return;
+    const { access_token } = await res.json();
+    accessToken = access_token;
+    localStorage.setItem('hb_token', access_token);
+    fetchBillingStatus();
+    setTimeout(() => {
+      addMsg('🎉 Unlimited access activated! Thanks for supporting 한범이 🐯', false);
+    }, 800);
+  } catch {}
+}
+
+// Init
 renderChips();
 setTimeout(() => reply(STRINGS[lang].greet, 600), 300);
+
+(async function init() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('payment') === 'success') {
+    const sid = params.get('session_id');
+    window.history.replaceState({}, '', '/');
+    if (sid) await activateSubscription(sid);
+  }
+  fetchBillingStatus();
+})();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/static/sw.js').catch(() => {});

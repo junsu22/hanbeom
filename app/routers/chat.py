@@ -10,6 +10,7 @@ from app.auth import get_current_user, get_optional_user, verify_api_key
 from app.database import async_session, get_db
 from app.models.chat_log import ChatLog
 from app.models.user import User
+from app.routers.billing import check_chat_access
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.no_result import detect_no_result, save_no_result
 from app.services.slack_notifier import notify_no_result
@@ -28,6 +29,7 @@ async def chat(
     bg: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     user: User | None = Depends(get_optional_user),
+    _access: None = Depends(check_chat_access),
 ):
     """동기 답변 엔드포인트."""
     history = [t.model_dump() for t in request.conversation_history]
@@ -68,6 +70,7 @@ async def chat(
 async def chat_stream(
     request: ChatRequest,
     user: User | None = Depends(get_optional_user),
+    _access: None = Depends(check_chat_access),
 ):
     """SSE 스트리밍 답변 엔드포인트."""
 

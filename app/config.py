@@ -49,5 +49,10 @@ class Settings:
     # Kakao
     KAKAO_DEFAULT_COMPANY: str = os.getenv("KAKAO_DEFAULT_COMPANY", "default")
 
+    # Stripe
+    STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "")
+    STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+    STRIPE_PRICE_ID: str = os.getenv("STRIPE_PRICE_ID", "")
+
 
 settings = Settings()

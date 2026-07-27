@@ -40,3 +40,6 @@ pydantic[email]>=2.11.0
 
 # Monitoring & Notification
 slack-sdk>=3.35.0
+
+# Payments
+stripe>=11.0.0
