@@ -74,17 +74,14 @@ async def run_rag(
         else:
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
-        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
+        kakao_results = await _search_kakao_places(
+            kakao_query, lat=search_lat, lng=search_lng, user_lat=lat, user_lng=lng
+        )
         if kakao_results:
             header_kw = _extract_header_keyword(question)
-            if nearby_place:
-                display = f"{nearby_place} 근처 {header_kw}"
-                note = f"_(거리는 {nearby_place} 기준이에요)_\n\n"
-            else:
-                display = header_kw
-                note = ""
+            display = f"{nearby_place} 근처 {header_kw}" if nearby_place else header_kw
             return {
-                "answer": f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results,
+                "answer": f"📍 **{display}** 검색 결과예요! 🗺️\n\n" + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
@@ -212,16 +209,13 @@ async def run_rag_stream(
         else:
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
-        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
+        kakao_results = await _search_kakao_places(
+            kakao_query, lat=search_lat, lng=search_lng, user_lat=lat, user_lng=lng
+        )
         if kakao_results:
             header_kw = _extract_header_keyword(question)
-            if nearby_place:
-                display = f"{nearby_place} 근처 {header_kw}"
-                note = f"_(거리는 {nearby_place} 기준이에요)_\n\n"
-            else:
-                display = header_kw
-                note = ""
-            yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
+            display = f"{nearby_place} 근처 {header_kw}" if nearby_place else header_kw
+            yield f"📍 **{display}** 검색 결과예요! 🗺️\n\n" + kakao_results
         else:
             yield "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!"
         return
@@ -378,7 +372,21 @@ def _extract_nearby_place(question: str) -> str | None:
 _KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
 
 
-async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None) -> str:
+def _haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
+    R = 6371000
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = math.radians(lat2 - lat1), math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return round(2 * R * math.asin(math.sqrt(a)))
+
+
+async def _search_kakao_places(
+    query: str,
+    lat: float | None = None,
+    lng: float | None = None,
+    user_lat: float | None = None,
+    user_lng: float | None = None,
+) -> str:
     if not _KAKAO_REST_API_KEY:
         return ""
     try:
@@ -419,6 +427,14 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
 
         if not docs:
             return ""
+        # 사용자 GPS 기준 거리 재계산 후 정렬
+        if user_lat is not None and user_lng is not None:
+            for d in docs:
+                try:
+                    d["_user_dist"] = _haversine_m(user_lat, user_lng, float(d["y"]), float(d["x"]))
+                except Exception:
+                    d["_user_dist"] = 999999
+            docs.sort(key=lambda d: d.get("_user_dist", 999999))
         lines = []
         for d in docs:
             name = d.get("place_name", "")
@@ -426,8 +442,12 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             cat = d.get("category_group_name", "")
             phone = d.get("phone", "")
             url = d.get("place_url", "").replace("http://", "https://")
-            dist = d.get("distance", "")
-            dist_str = f" — {dist}m" if dist else ""
+            if "_user_dist" in d:
+                m = d["_user_dist"]
+                dist_str = f" — {m/1000:.1f}km" if m >= 1000 else f" — {m}m"
+            else:
+                dist = d.get("distance", "")
+                dist_str = f" — {dist}m" if dist else ""
             line = f"- {name}{dist_str} ({cat})\n  주소: {addr}\n  전화: {phone}"
             if url:
                 line += f"\n  카카오맵: {url}"
