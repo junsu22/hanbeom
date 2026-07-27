@@ -44,6 +44,17 @@ async def run_rag(
             return {"answer": _format_taxi_result(dest_text, result, lang), "sources": [], "intent": "rag"}
         return {"answer": i18n_t["no_dest"], "sources": [], "intent": "rag"}
 
+    # 대중교통 요금 쿼리 → 하드코딩 요금표 반환
+    if _is_transit_fare_query(question):
+        lang = _detect_lang(question)
+        return {"answer": _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"]), "sources": [], "intent": "rag"}
+
+    # 길찾기 쿼리 → Google Maps / Naver Maps 딥링크 생성
+    if _is_navigation_query(question):
+        lang = _detect_lang(question)
+        answer = await _build_nav_response(question, lat, lng, lang)
+        return {"answer": answer, "sources": [], "intent": "rag"}
+
     # 날씨 쿼리 → GPS 필수 (지역마다 다름)
     if _is_weather_query(question):
         lang = _detect_lang(question)
@@ -152,6 +163,18 @@ async def run_rag_stream(
             yield _format_taxi_result(dest_text, result, lang)
         else:
             yield i18n_t["no_dest"]
+        return
+
+    # 대중교통 요금 쿼리 → 하드코딩 요금표 반환
+    if _is_transit_fare_query(question):
+        lang = _detect_lang(question)
+        yield _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"])
+        return
+
+    # 길찾기 쿼리 → Google Maps / Naver Maps 딥링크 생성
+    if _is_navigation_query(question):
+        lang = _detect_lang(question)
+        yield await _build_nav_response(question, lat, lng, lang)
         return
 
     # 날씨 쿼리 → GPS 필수
@@ -714,6 +737,223 @@ def _calc_taxi_fare(distance_m: int, duration_s: int) -> dict:
         "min": max(1, round(duration_s / 60)),
         "night": is_night,
     }
+
+
+# ─── 대중교통 요금표 ──────────────────────────────────────────────────────────
+
+_TRANSIT_FARE_KEYWORDS = [
+    # 한국어
+    "지하철 요금", "버스 요금", "교통비", "교통 요금", "지하철 얼마", "버스 얼마", "티머니",
+    # English
+    "subway fare", "metro fare", "bus fare", "transit fare", "t-money", "tmoney",
+    # 日本語
+    "地下鉄料金", "バス料金", "電車料金", "地下鉄いくら",
+    # 中文
+    "地铁多少", "公交多少", "交通费", "地铁费",
+    # ภาษาไทย
+    "ค่ารถไฟ", "ค่ารถเมล์", "ค่าตั๋ว",
+]
+
+_TRANSIT_FARE_TABLE: dict[str, str] = {
+    "en": (
+        "## 🚇 Seoul Transit Fares (2026)\n\n"
+        "**Subway & Bus — T-money card**\n"
+        "| Passenger | Fare |\n|---|---|\n"
+        "| Adult | ₩1,500 (≤10 km) |\n"
+        "| Teen 13–18 | ₩800 |\n"
+        "| Child 6–12 | ₩500 |\n"
+        "| Cash (adult) | +₩200 extra |\n\n"
+        "**Airport Railroad (AREX)**\n"
+        "- Incheon Airport ↔ Seoul Station: **₩9,500** (43 min)\n"
+        "- Direct non-stop: **₩11,000**\n\n"
+        "**Airport Bus**: ₩15,000–18,000\n\n"
+        "💳 T-money card: GS25, CU, 7-Eleven (₩2,500 deposit)\n"
+        "🔄 Transfer discount: free within 30 min (subway ↔ bus)\n"
+        "_* Check the Seoul Metro app for the latest fares_"
+    ),
+    "ko": (
+        "## 🚇 서울 대중교통 요금 (2026)\n\n"
+        "**지하철·버스 (교통카드 기준)**\n"
+        "| | 요금 |\n|---|---|\n"
+        "| 성인 | ₩1,500 (10km 이내) |\n"
+        "| 청소년 (13~18세) | ₩800 |\n"
+        "| 어린이 (6~12세) | ₩500 |\n"
+        "| 현금 (성인) | +₩200 추가 |\n\n"
+        "**공항철도 (AREX)**\n"
+        "- 인천공항 ↔ 서울역: **₩9,500** (43분)\n"
+        "- 직통 (무정차): **₩11,000**\n\n"
+        "**공항버스**: ₩15,000~18,000\n\n"
+        "💳 T-머니: GS25, CU, 세븐일레븐 구매 (카드 보증금 ₩2,500)\n"
+        "🔄 환승 할인: 30분 내 지하철↔버스 환승 시 추가 요금 없음\n"
+        "_* 최신 요금은 서울 지하철 앱에서 확인하세요_"
+    ),
+    "ja": (
+        "## 🚇 ソウル交通料金 (2026)\n\n"
+        "**地下鉄・バス (T-moneyカード)**\n"
+        "| | 料金 |\n|---|---|\n"
+        "| 大人 | ₩1,500 (10km以内) |\n"
+        "| 青少年 13–18歳 | ₩800 |\n"
+        "| 子供 6–12歳 | ₩500 |\n"
+        "| 現金 (大人) | +₩200 |\n\n"
+        "**空港鉄道 (AREX)**\n"
+        "- 仁川空港 ↔ ソウル駅: **₩9,500** (43分)\n"
+        "- 直通(ノンストップ): **₩11,000**\n\n"
+        "**空港バス**: ₩15,000–18,000\n\n"
+        "💳 T-moneyカード: GS25, CU, セブンイレブン (デポジット₩2,500)\n"
+        "🔄 乗り継ぎ割引: 30分以内の乗り継ぎで割引\n"
+        "_* 最新料金はSeoul Metroアプリで確認_"
+    ),
+    "zh": (
+        "## 🚇 首尔交通费用 (2026)\n\n"
+        "**地铁·公交 (交通卡)**\n"
+        "| | 费用 |\n|---|---|\n"
+        "| 成人 | ₩1,500 (10公里内) |\n"
+        "| 青少年 13–18岁 | ₩800 |\n"
+        "| 儿童 6–12岁 | ₩500 |\n"
+        "| 现金 (成人) | +₩200 |\n\n"
+        "**机场铁路 (AREX)**\n"
+        "- 仁川机场 ↔ 首尔站: **₩9,500** (43分钟)\n"
+        "- 直达 (无停靠): **₩11,000**\n\n"
+        "**机场巴士**: ₩15,000–18,000\n\n"
+        "💳 T-money卡: GS25, CU, 7-Eleven (押金₩2,500)\n"
+        "🔄 换乘优惠: 30分钟内换乘地铁↔公交享折扣\n"
+        "_* 最新费用请在Seoul Metro应用中查看_"
+    ),
+    "th": (
+        "## 🚇 ค่าโดยสารโซล (2026)\n\n"
+        "**รถไฟฟ้า·รถบัส (บัตร T-money)**\n"
+        "| | ค่าโดยสาร |\n|---|---|\n"
+        "| ผู้ใหญ่ | ₩1,500 (ไม่เกิน 10 กม.) |\n"
+        "| วัยรุ่น 13–18 ปี | ₩800 |\n"
+        "| เด็ก 6–12 ปี | ₩500 |\n"
+        "| เงินสด (ผู้ใหญ่) | +₩200 |\n\n"
+        "**รถไฟสนามบิน (AREX)**\n"
+        "- สนามบินอินชอน ↔ สถานีโซล: **₩9,500** (43 นาที)\n"
+        "- ตรงถึง (ไม่จอดระหว่างทาง): **₩11,000**\n\n"
+        "**รถบัสสนามบิน**: ₩15,000–18,000\n\n"
+        "💳 บัตร T-money: GS25, CU, 7-Eleven (มัดจำ₩2,500)\n"
+        "🔄 ส่วนลดต่อรถ: ต่อรถภายใน 30 นาที ไม่เสียค่าเพิ่ม\n"
+        "_* ตรวจสอบค่าโดยสารล่าสุดในแอป Seoul Metro_"
+    ),
+}
+
+
+def _is_transit_fare_query(question: str) -> bool:
+    q = question.lower()
+    return any(kw in q for kw in _TRANSIT_FARE_KEYWORDS)
+
+
+# ─── 대중교통 길찾기 ──────────────────────────────────────────────────────────
+
+_NAV_KEYWORDS = [
+    # 한국어
+    "어떻게 가요", "어떻게 가", "어떻게 갈", "가는 법", "가는 방법", "가려면",
+    "대중교통으로", "지하철로 가", "길찾기",
+    # English
+    "how to get to", "how do i get", "directions to", "transit to",
+    "take the subway to", "take the bus to",
+    # 日本語
+    "行き方", "どうやって行", "電車で行",
+    # 中文
+    "怎么去", "如何去", "坐地铁",
+    # ภาษาไทย
+    "ไปยังไง", "เดินทางไป", "วิธีไป",
+]
+
+_NAV_I18N: dict[str, dict] = {
+    "en": {
+        "title": "🗺️ Transit directions to",
+        "google": "Open in Google Maps (transit)",
+        "naver": "Open in Naver Maps",
+        "tip": "💡 **Naver Maps** is more accurate for Korean transit routes!",
+        "no_dest": "📍 Where do you want to go? (e.g. 'how to get to Gyeongbokgung')",
+    },
+    "ko": {
+        "title": "🗺️ 대중교통으로",
+        "google": "구글 지도 대중교통 길찾기",
+        "naver": "네이버 지도에서 열기",
+        "tip": "💡 한국에서는 **네이버 지도**가 더 정확해요!",
+        "no_dest": "📍 어디로 가시나요? (예: '경복궁 어떻게 가요')",
+    },
+    "ja": {
+        "title": "🗺️ 交通案内",
+        "google": "Google マップで開く",
+        "naver": "Naver マップで開く",
+        "tip": "💡 韓国では **Naver マップ** がより正確です！",
+        "no_dest": "📍 どこへ行きますか？(例：「景福宮の行き方」)",
+    },
+    "zh": {
+        "title": "🗺️ 乘车路线",
+        "google": "在谷歌地图中打开",
+        "naver": "在Naver地图中打开",
+        "tip": "💡 在韩国，**Naver地图** 更准确！",
+        "no_dest": "📍 您要去哪里？(例如：「怎么去景福宫」)",
+    },
+    "th": {
+        "title": "🗺️ เส้นทางขนส่งสาธารณะ",
+        "google": "เปิดใน Google Maps",
+        "naver": "เปิดใน Naver Maps",
+        "tip": "💡 ในเกาหลี **Naver Maps** แม่นยำกว่า!",
+        "no_dest": "📍 คุณต้องการไปที่ไหน? (เช่น 'วิธีไปคยองบกกุง')",
+    },
+}
+
+
+def _is_navigation_query(question: str) -> bool:
+    q = question.lower()
+    return any(kw in q for kw in _NAV_KEYWORDS)
+
+
+def _extract_nav_dest(question: str) -> str:
+    """길찾기 질문에서 목적지 추출."""
+    remove_nav = sorted([
+        "어떻게 가요", "어떻게 가", "어떻게 갈", "가는 법", "가는 방법", "가려면",
+        "대중교통으로", "지하철로 가", "버스로 가", "길찾기",
+        "how to get to", "how do i get to", "how to go to", "directions to",
+        "transit to", "take the subway to", "take the bus to",
+        "行き方", "どうやって行く", "電車で行く",
+        "怎么去", "如何去", "坐地铁去",
+        "ไปยังไง", "เดินทางไป", "วิธีไป",
+    ], key=len, reverse=True)
+    q = question
+    for w in remove_nav:
+        q = q.replace(w, " ")
+    return re.sub(r'[\s]+', ' ', q).strip("? ？。.까지에서").strip()
+
+
+async def _build_nav_response(question: str, lat: float | None, lng: float | None, lang: str) -> str:
+    from urllib.parse import quote
+    dest_text = _extract_nav_dest(question)
+    if not dest_text:
+        return _NAV_I18N.get(lang, _NAV_I18N["en"])["no_dest"]
+
+    dest_coords = await _geocode_place(dest_text)
+    i18n = _NAV_I18N.get(lang, _NAV_I18N["en"])
+
+    if lat is not None and lng is not None and dest_coords:
+        gmaps = (
+            f"https://www.google.com/maps/dir/?api=1"
+            f"&origin={lat},{lng}"
+            f"&destination={dest_coords[0]},{dest_coords[1]}"
+            f"&travelmode=transit"
+        )
+    elif dest_coords:
+        gmaps = (
+            f"https://www.google.com/maps/dir/?api=1"
+            f"&destination={dest_coords[0]},{dest_coords[1]}"
+            f"&travelmode=transit"
+        )
+    else:
+        gmaps = f"https://www.google.com/maps/dir/?api=1&destination={quote(dest_text)}&travelmode=transit"
+
+    naver = f"https://map.naver.com/v5/search/{quote(dest_text)}"
+
+    return (
+        f"## {i18n['title']} **{dest_text}**\n\n"
+        f"🔵 [{i18n['google']}]({gmaps})\n"
+        f"🟢 [{i18n['naver']}]({naver})\n\n"
+        f"{i18n['tip']}"
+    )
 
 
 def _format_taxi_result(dest_name: str, r: dict, lang: str) -> str:
