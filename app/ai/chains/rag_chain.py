@@ -28,11 +28,15 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
-    # GPS + 날씨 쿼리 → Open-Meteo 직접 호출
-    if lat is not None and lng is not None and _is_weather_query(question):
-        weather = await _get_weather(lat, lng)
+    # 날씨 쿼리 → GPS 있으면 현재 위치, 없으면 서울 기준
+    if _is_weather_query(question):
+        w_lat = lat if lat is not None else 37.5665
+        w_lng = lng if lng is not None else 126.9784
+        title = "**Weather at your location** 🌍" if lat is not None else "**Seoul Weather** 🇰🇷"
+        note = "" if lat is not None else "\n\n_📍 Tap the GPS button for weather at your exact location_"
+        weather = await _get_weather(w_lat, w_lng)
         if weather:
-            return {"answer": f"**Weather at your location** 🌍\n\n{weather}", "sources": [], "intent": "rag"}
+            return {"answer": f"{title}\n\n{weather}{note}", "sources": [], "intent": "rag"}
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
     if lat is not None and lng is not None and _is_location_query(question):
@@ -117,11 +121,15 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
-    # GPS + 날씨 쿼리 → Open-Meteo 직접 호출
-    if lat is not None and lng is not None and _is_weather_query(question):
-        weather = await _get_weather(lat, lng)
+    # 날씨 쿼리 → GPS 있으면 현재 위치, 없으면 서울 기준
+    if _is_weather_query(question):
+        w_lat = lat if lat is not None else 37.5665
+        w_lng = lng if lng is not None else 126.9784
+        title = "**Weather at your location** 🌍" if lat is not None else "**Seoul Weather** 🇰🇷"
+        note = "" if lat is not None else "\n\n_📍 Tap the GPS button for weather at your exact location_"
+        weather = await _get_weather(w_lat, w_lng)
         if weather:
-            yield f"**Weather at your location** 🌍\n\n{weather}"
+            yield f"{title}\n\n{weather}{note}"
             return
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
