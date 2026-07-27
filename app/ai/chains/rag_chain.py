@@ -28,6 +28,21 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
+    # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
+    if lat is not None and lng is not None and _is_location_query(question):
+        search_q = question
+        if conversation_history:
+            search_q = await rewrite_with_context(question, conversation_history)
+        kakao_query = _clean_kakao_query(search_q)
+        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
+        if kakao_results:
+            header = f"**{kakao_query}** 검색 결과예요! 🗺️\n\n"
+            return {
+                "answer": header + kakao_results,
+                "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
+                "intent": "rag",
+            }
+
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
 
@@ -96,6 +111,17 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
+    if lat is not None and lng is not None and _is_location_query(question):
+        search_q = question
+        if conversation_history:
+            search_q = await rewrite_with_context(question, conversation_history)
+        kakao_query = _clean_kakao_query(search_q)
+        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
+        if kakao_results:
+            yield f"**{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            return
+
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
 
