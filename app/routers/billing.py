@@ -199,20 +199,28 @@ async def paddle_webhook(request: Request, db: AsyncSession = Depends(get_db)):
 async def activate_subscription(txn_id: str, db: AsyncSession = Depends(get_db)):
     """Exchange Paddle transaction ID for access token after successful payment.
     Paddle appends ?_ptxn=xxx to the success URL automatically."""
+    import asyncio
+
     if not settings.PADDLE_API_KEY:
         raise HTTPException(status_code=503, detail="Payment not configured")
 
-    async with httpx.AsyncClient() as client:
-        txn_resp = await client.get(
-            f"{_paddle_base()}/transactions/{txn_id}",
-            headers={"Authorization": f"Bearer {settings.PADDLE_API_KEY}"},
-            timeout=10.0,
-        )
+    # Paddle processes payments asynchronously — retry up to 5s
+    txn = None
+    for attempt in range(5):
+        async with httpx.AsyncClient() as client:
+            txn_resp = await client.get(
+                f"{_paddle_base()}/transactions/{txn_id}",
+                headers={"Authorization": f"Bearer {settings.PADDLE_API_KEY}"},
+                timeout=10.0,
+            )
+        if txn_resp.status_code != 200:
+            raise HTTPException(status_code=400, detail="Invalid transaction ID")
+        txn = txn_resp.json().get("data", {})
+        if txn.get("status") in ("completed", "billed", "paid"):
+            break
+        if attempt < 4:
+            await asyncio.sleep(1)
 
-    if txn_resp.status_code != 200:
-        raise HTTPException(status_code=400, detail="Invalid transaction ID")
-
-    txn = txn_resp.json().get("data", {})
     if txn.get("status") not in ("completed", "billed", "paid"):
         raise HTTPException(status_code=402, detail=f"Payment not completed yet (status: {txn.get('status')})")
 
