@@ -498,15 +498,58 @@ function now() {
 }
 
 function renderMarkdown(text) {
-  let h = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  // bold
-  h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  // horizontal rule
-  h = h.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
-  // URLs
-  h = h.replace(/(https?:\/\/[^\s<]+)/g,
+  // 1. extract [label](url) before HTML escaping so URLs stay intact
+  const links = [];
+  let t = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, lbl, url) => {
+    links.push({lbl, url});
+    return `\x01L${links.length-1}\x01`;
+  });
+
+  // 2. HTML escape
+  t = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // 3. table blocks — line-by-line
+  const lines = t.split('\n'), out = [];
+  let tBuf = [];
+  const flushTable = () => {
+    if (!tBuf.length) return;
+    const rows = tBuf
+      .filter(r => !/^\s*\|[-:\s|]+\|\s*$/.test(r))
+      .map(r => '<tr>' + r.split('|').slice(1,-1)
+        .map(c=>`<td style="padding:4px 10px;border:1px solid var(--bdr);font-size:0.88em;">${c.trim()}</td>`).join('') + '</tr>');
+    out.push(`<table style="border-collapse:collapse;margin:6px 0;width:100%;">${rows.join('')}</table>`);
+    tBuf = [];
+  };
+  for (const ln of lines) {
+    if (/^\s*\|.+\|\s*$/.test(ln)) { tBuf.push(ln); }
+    else { flushTable(); out.push(ln); }
+  }
+  flushTable();
+  t = out.join('\n');
+
+  // 4. inline markdown
+  t = t.replace(/^##\s+(.+)$/gm, '<strong style="display:block;margin-bottom:5px;">$1</strong>');
+  t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
+  t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
+
+  // 5. restore link placeholders — map URLs become colored pill buttons
+  t = t.replace(/\x01L(\d+)\x01/g, (_, i) => {
+    const {lbl, url} = links[+i];
+    if (url.includes('google.com/maps'))
+      return `<a href="${url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:4px 3px 4px 0;padding:8px 16px;background:#4285f4;color:#fff;border-radius:20px;text-decoration:none;font-size:0.84em;font-weight:600;">${lbl}</a>`;
+    if (url.includes('map.naver.com'))
+      return `<a href="${url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:4px 3px 4px 0;padding:8px 16px;background:#03c75a;color:#fff;border-radius:20px;text-decoration:none;font-size:0.84em;font-weight:600;">${lbl}</a>`;
+    return `<a href="${url}" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;">${lbl}</a>`;
+  });
+
+  // 6. raw URL auto-link (not already inside href)
+  t = t.replace(/(https?:\/\/[^\s<"]+)/g,
     '<a href="$1" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;word-break:break-all;">$1</a>');
-  return h;
+
+  // 7. newlines → <br>
+  t = t.replace(/\n/g, '<br>');
+  return t;
 }
 
 function addMsg(text, isUser) {

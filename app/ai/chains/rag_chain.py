@@ -862,38 +862,43 @@ _NAV_KEYWORDS = [
 
 _NAV_I18N: dict[str, dict] = {
     "en": {
-        "title": "🗺️ Transit directions to",
-        "google": "Open in Google Maps (transit)",
-        "naver": "Open in Naver Maps",
-        "tip": "💡 **Naver Maps** is more accurate for Korean transit routes!",
+        "title": "🗺️ Getting to",
+        "summary": "Tap a button to open transit directions",
+        "google": "Google Maps",
+        "naver": "Naver Maps",
+        "tip": "Naver Maps is more accurate for Korean transit 🇰🇷",
         "no_dest": "📍 Where do you want to go? (e.g. 'how to get to Gyeongbokgung')",
     },
     "ko": {
-        "title": "🗺️ 대중교통으로",
-        "google": "구글 지도 대중교통 길찾기",
-        "naver": "네이버 지도에서 열기",
-        "tip": "💡 한국에서는 **네이버 지도**가 더 정확해요!",
+        "title": "🗺️",
+        "summary": "버튼을 눌러 지도 앱으로 바로 열어보세요",
+        "google": "구글 지도",
+        "naver": "네이버 지도",
+        "tip": "한국에서는 네이버 지도가 더 정확해요 🇰🇷",
         "no_dest": "📍 어디로 가시나요? (예: '경복궁 어떻게 가요')",
     },
     "ja": {
-        "title": "🗺️ 交通案内",
-        "google": "Google マップで開く",
-        "naver": "Naver マップで開く",
-        "tip": "💡 韓国では **Naver マップ** がより正確です！",
+        "title": "🗺️",
+        "summary": "ボタンをタップしてマップを開いてください",
+        "google": "Google マップ",
+        "naver": "Naver マップ",
+        "tip": "韓国では Naver マップがより正確です 🇰🇷",
         "no_dest": "📍 どこへ行きますか？(例：「景福宮の行き方」)",
     },
     "zh": {
-        "title": "🗺️ 乘车路线",
-        "google": "在谷歌地图中打开",
-        "naver": "在Naver地图中打开",
-        "tip": "💡 在韩国，**Naver地图** 更准确！",
+        "title": "🗺️ 前往",
+        "summary": "点击按钮在地图中查看路线",
+        "google": "谷歌地图",
+        "naver": "Naver地图",
+        "tip": "在韩国，Naver地图更准确 🇰🇷",
         "no_dest": "📍 您要去哪里？(例如：「怎么去景福宫」)",
     },
     "th": {
-        "title": "🗺️ เส้นทางขนส่งสาธารณะ",
-        "google": "เปิดใน Google Maps",
-        "naver": "เปิดใน Naver Maps",
-        "tip": "💡 ในเกาหลี **Naver Maps** แม่นยำกว่า!",
+        "title": "🗺️ เดินทางไป",
+        "summary": "กดปุ่มเพื่อเปิดแผนที่และดูเส้นทาง",
+        "google": "Google Maps",
+        "naver": "Naver Maps",
+        "tip": "Naver Maps แม่นยำกว่าสำหรับระบบขนส่งเกาหลี 🇰🇷",
         "no_dest": "📍 คุณต้องการไปที่ไหน? (เช่น 'วิธีไปคยองบกกุง')",
     },
 }
@@ -949,10 +954,10 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     naver = f"https://map.naver.com/v5/search/{quote(dest_text)}"
 
     return (
-        f"## {i18n['title']} **{dest_text}**\n\n"
-        f"🔵 [{i18n['google']}]({gmaps})\n"
-        f"🟢 [{i18n['naver']}]({naver})\n\n"
-        f"{i18n['tip']}"
+        f"**{i18n['title']} {dest_text}**\n"
+        f"_{i18n['summary']}_\n\n"
+        f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n"
+        f"_{i18n['tip']}_"
     )
 
 
