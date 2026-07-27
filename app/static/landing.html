@@ -5,41 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HanBeom — Your AI Friend in Korea</title>
   <meta name="description" content="HanBeom is your AI friend for life in Korea. Find nearby restaurants, calculate taxi fares, navigate subways, ask about culture and visas — in any language.">
-  <meta property="og:title" content="HanBeom — Your AI Friend in Korea">
-  <meta property="og:description" content="GPS restaurant search, taxi fare calculator, Korean culture guide — all in one AI.">
   <meta name="theme-color" content="#0D1A26">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐯</text></svg>">
   <style>
     :root {
-      --ink:     #0D1A26;
-      --ink2:    #162233;
-      --orange:  #E8652B;
-      --amber:   #F0B429;
-      --warm:    #EDE5D8;
-      --muted:   #7A8FA6;
-      --border:  rgba(255,255,255,.08);
-      --card:    #162233;
-      --radius:  14px;
+      --ink:    #0D1A26;
+      --ink2:   #162233;
+      --orange: #E8652B;
+      --amber:  #F0B429;
+      --warm:   #EDE5D8;
+      --muted:  #7A8FA6;
+      --border: rgba(255,255,255,.08);
+      --card:   #162233;
+      --radius: 14px;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-      background: var(--ink);
-      color: var(--warm);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+      background: var(--ink); color: var(--warm);
+      line-height: 1.6; -webkit-font-smoothing: antialiased;
     }
 
-    /* ── NAV ── */
+    /* NAV */
     nav {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
       display: flex; align-items: center; justify-content: space-between;
       padding: 1rem 1.5rem;
-      background: rgba(13,26,38,.85);
-      backdrop-filter: blur(12px);
+      background: rgba(13,26,38,.85); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .nav-logo { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; color: var(--warm); text-decoration: none; }
@@ -48,161 +41,100 @@
       background: var(--orange); color: #fff;
       border: none; border-radius: 8px;
       padding: .48rem 1.1rem; font-size: .9rem; font-weight: 600;
-      text-decoration: none; cursor: pointer;
-      transition: background .15s;
+      text-decoration: none; cursor: pointer; transition: background .15s;
     }
     .nav-cta:hover { background: #d4561e; }
 
-    /* ── HERO ── */
+    /* HERO */
     .hero {
       min-height: 100svh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center;
-      padding: 8rem 1.5rem 5rem;
-      position: relative; overflow: hidden;
+      text-align: center; padding: 8rem 1.5rem 5rem; position: relative; overflow: hidden;
     }
     .hero::before {
-      content: '';
-      position: absolute; inset: 0;
+      content: ''; position: absolute; inset: 0; pointer-events: none;
       background:
         radial-gradient(ellipse 70% 55% at 50% 0%, rgba(232,101,43,.18) 0%, transparent 70%),
         radial-gradient(ellipse 50% 40% at 80% 80%, rgba(240,180,41,.10) 0%, transparent 60%);
-      pointer-events: none;
     }
     .hero-tiger {
-      font-size: clamp(4rem, 15vw, 7rem);
-      line-height: 1;
-      margin-bottom: 1.4rem;
+      font-size: clamp(4rem, 15vw, 7rem); line-height: 1; margin-bottom: 1.4rem;
       filter: drop-shadow(0 0 40px rgba(232,101,43,.35));
       animation: float 4s ease-in-out infinite;
     }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(-10px); }
-    }
-    .hero-eyebrow {
-      font-size: .8rem; font-weight: 600; letter-spacing: .12em;
-      text-transform: uppercase; color: var(--orange);
-      margin-bottom: .8rem;
-    }
+    @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    .hero-eyebrow { font-size: .8rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); margin-bottom: .8rem; }
     .hero-title {
-      font-size: clamp(2rem, 7vw, 3.6rem);
-      font-weight: 800; letter-spacing: -.03em;
-      line-height: 1.1;
-      color: var(--warm);
-      text-wrap: balance;
-      margin-bottom: 1.2rem;
+      font-size: clamp(2rem, 7vw, 3.6rem); font-weight: 800; letter-spacing: -.03em;
+      line-height: 1.1; color: var(--warm); text-wrap: balance; margin-bottom: 1.2rem;
     }
     .hero-title em { font-style: normal; color: var(--orange); }
-    .hero-sub {
-      font-size: clamp(.95rem, 2.5vw, 1.15rem);
-      color: var(--muted);
-      max-width: 480px;
-      margin: 0 auto 2.4rem;
-      text-wrap: balance;
-    }
+    .hero-sub { font-size: clamp(.95rem, 2.5vw, 1.15rem); color: var(--muted); max-width: 480px; margin: 0 auto 2.4rem; text-wrap: balance; }
     .hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
     .btn-primary {
-      display: inline-block;
-      background: var(--orange); color: #fff;
-      font-size: 1rem; font-weight: 700;
-      padding: .85rem 2rem; border-radius: 10px;
-      text-decoration: none;
-      transition: background .15s, transform .15s;
+      display: inline-block; background: var(--orange); color: #fff;
+      font-size: 1rem; font-weight: 700; padding: .85rem 2rem; border-radius: 10px;
+      text-decoration: none; transition: background .15s, transform .15s;
     }
     .btn-primary:hover { background: #d4561e; transform: translateY(-2px); }
     .btn-ghost {
-      display: inline-block;
-      border: 1.5px solid var(--border);
+      display: inline-block; border: 1.5px solid var(--border);
       color: var(--warm); font-size: 1rem; font-weight: 600;
-      padding: .85rem 2rem; border-radius: 10px;
-      text-decoration: none;
+      padding: .85rem 2rem; border-radius: 10px; text-decoration: none;
       transition: border-color .15s, transform .15s;
     }
     .btn-ghost:hover { border-color: rgba(255,255,255,.3); transform: translateY(-2px); }
-    .hero-langs {
-      margin-top: 2.8rem;
-      font-size: .8rem; color: var(--muted);
-      display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center;
-    }
-    .hero-langs span { background: rgba(255,255,255,.06); border-radius: 20px; padding: .25rem .65rem; }
 
-    /* ── SECTIONS ── */
+    /* LANG PILLS */
+    .hero-langs { margin-top: 2.8rem; display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+    .lang-pill {
+      background: rgba(255,255,255,.06); border: 1px solid transparent;
+      border-radius: 20px; padding: .25rem .7rem; font-size: .8rem; color: var(--muted);
+      cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+      user-select: none;
+    }
+    .lang-pill:hover { background: rgba(255,255,255,.12); color: var(--warm); }
+    .lang-pill.active { background: rgba(232,101,43,.18); border-color: rgba(232,101,43,.5); color: var(--orange); font-weight: 600; }
+
+    /* SECTIONS */
     section { padding: 5rem 1.5rem; }
     .section-inner { max-width: 960px; margin: 0 auto; }
-    .section-eyebrow {
-      font-size: .75rem; font-weight: 700; letter-spacing: .12em;
-      text-transform: uppercase; color: var(--orange);
-      margin-bottom: .7rem;
-    }
-    .section-title {
-      font-size: clamp(1.5rem, 4vw, 2.2rem);
-      font-weight: 800; letter-spacing: -.02em;
-      color: var(--warm); margin-bottom: .7rem;
-      text-wrap: balance;
-    }
+    .section-eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--orange); margin-bottom: .7rem; }
+    .section-title { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; color: var(--warm); margin-bottom: .7rem; text-wrap: balance; }
     .section-sub { color: var(--muted); max-width: 500px; margin-bottom: 3rem; }
 
-    /* ── FEATURES ── */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 1rem;
-    }
+    /* FEATURES */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
     .feat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      transition: border-color .2s, transform .2s;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.5rem; transition: border-color .2s, transform .2s;
     }
     .feat-card:hover { border-color: rgba(232,101,43,.4); transform: translateY(-3px); }
     .feat-icon { font-size: 1.8rem; margin-bottom: .8rem; }
     .feat-title { font-size: 1rem; font-weight: 700; color: var(--warm); margin-bottom: .35rem; }
     .feat-desc { font-size: .9rem; color: var(--muted); line-height: 1.55; }
 
-    /* ── HOW IT WORKS ── */
+    /* HOW IT WORKS */
     .steps { background: var(--ink2); border-radius: 20px; padding: 3rem 2rem; }
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 2rem;
-      margin-top: 2.5rem;
-    }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 2rem; margin-top: 2.5rem; }
     .step { text-align: center; }
     .step-num {
       display: inline-flex; align-items: center; justify-content: center;
       width: 42px; height: 42px; border-radius: 50%;
       background: rgba(232,101,43,.15); border: 1.5px solid rgba(232,101,43,.4);
-      color: var(--orange); font-weight: 800; font-size: 1rem;
-      margin-bottom: 1rem;
+      color: var(--orange); font-weight: 800; font-size: 1rem; margin-bottom: 1rem;
     }
     .step-title { font-weight: 700; color: var(--warm); margin-bottom: .35rem; }
     .step-desc { font-size: .88rem; color: var(--muted); }
 
-    /* ── PRICING ── */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 1.2rem;
-      max-width: 640px;
-    }
-    .price-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 2rem;
-    }
-    .price-card.featured {
-      border-color: var(--orange);
-      position: relative;
-    }
+    /* PRICING */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; max-width: 640px; }
+    .price-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; }
+    .price-card.featured { border-color: var(--orange); position: relative; }
     .price-badge {
       position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      background: var(--orange); color: #fff;
-      font-size: .7rem; font-weight: 700; letter-spacing: .06em;
-      text-transform: uppercase;
-      padding: .25rem .8rem; border-radius: 20px;
+      background: var(--orange); color: #fff; font-size: .7rem; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase; padding: .25rem .8rem; border-radius: 20px;
     }
     .price-tier { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
     .price-amount { font-size: 2.4rem; font-weight: 800; color: var(--warm); letter-spacing: -.03em; }
@@ -214,37 +146,24 @@
     .price-feats li::before { content: '✓'; color: var(--orange); font-weight: 700; flex-shrink: 0; }
     .price-feats li.off { color: var(--muted); }
     .price-feats li.off::before { content: '–'; color: var(--muted); }
-    .btn-full {
-      display: block; width: 100%; text-align: center;
-      padding: .8rem; border-radius: 9px; font-weight: 700; font-size: .95rem;
-      text-decoration: none; transition: background .15s;
-    }
+    .btn-full { display: block; width: 100%; text-align: center; padding: .8rem; border-radius: 9px; font-weight: 700; font-size: .95rem; text-decoration: none; transition: background .15s; }
     .btn-full.primary { background: var(--orange); color: #fff; }
     .btn-full.primary:hover { background: #d4561e; }
     .btn-full.outline { border: 1.5px solid var(--border); color: var(--warm); }
     .btn-full.outline:hover { border-color: rgba(255,255,255,.3); }
 
-    /* ── CTA FOOTER ── */
-    .cta-section {
-      text-align: center;
-      background: linear-gradient(135deg, rgba(232,101,43,.12) 0%, rgba(240,180,41,.08) 100%);
-      border-top: 1px solid var(--border);
-    }
+    /* CTA */
+    .cta-section { text-align: center; background: linear-gradient(135deg, rgba(232,101,43,.12) 0%, rgba(240,180,41,.08) 100%); border-top: 1px solid var(--border); }
     .cta-tiger { font-size: 3.5rem; margin-bottom: 1rem; }
     .cta-title { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; color: var(--warm); margin-bottom: .7rem; }
+    .cta-title em { font-style: normal; color: var(--orange); }
     .cta-sub { color: var(--muted); margin-bottom: 2rem; }
 
-    /* ── SITE FOOTER ── */
-    footer {
-      background: #080f17;
-      padding: 2rem 1.5rem;
-      text-align: center;
-      font-size: .82rem; color: var(--muted);
-      border-top: 1px solid var(--border);
-    }
+    /* FOOTER */
+    footer { background: #080f17; padding: 2rem 1.5rem; text-align: center; font-size: .82rem; color: var(--muted); border-top: 1px solid var(--border); }
     footer a { color: var(--muted); text-decoration: none; }
     footer a:hover { color: var(--warm); }
-    footer .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-bottom: .6rem; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-bottom: .6rem; flex-wrap: wrap; }
 
     @media (max-width: 480px) {
       .hero-actions { flex-direction: column; align-items: center; }
@@ -253,19 +172,8 @@
     }
 
     @media (prefers-color-scheme: light) {
-      :root {
-        --ink:  #FAF8F4;
-        --ink2: #F0EDE7;
-        --warm: #0D1A26;
-        --muted: #5a6a7a;
-        --border: rgba(0,0,0,.1);
-        --card: #fff;
-      }
-      .hero::before {
-        background:
-          radial-gradient(ellipse 70% 55% at 50% 0%, rgba(232,101,43,.10) 0%, transparent 70%),
-          radial-gradient(ellipse 50% 40% at 80% 80%, rgba(240,180,41,.07) 0%, transparent 60%);
-      }
+      :root { --ink:#FAF8F4; --ink2:#F0EDE7; --warm:#0D1A26; --muted:#5a6a7a; --border:rgba(0,0,0,.1); --card:#fff; }
+      .hero::before { background: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(232,101,43,.10) 0%, transparent 70%); }
       nav { background: rgba(250,248,244,.9); }
       footer { background: #ede8e0; }
       .cta-section { background: linear-gradient(135deg, rgba(232,101,43,.07) 0%, rgba(240,180,41,.05) 100%); }
@@ -274,158 +182,296 @@
 </head>
 <body>
 
-<!-- NAV -->
 <nav>
   <a class="nav-logo" href="/">🐯 Han<span>Beom</span></a>
-  <a class="nav-cta" href="/app">Start for free</a>
+  <a class="nav-cta" href="/app" data-i18n="navCta">Start for free</a>
 </nav>
 
-<!-- HERO -->
 <section class="hero">
   <div class="hero-tiger">🐯</div>
-  <p class="hero-eyebrow">Korea AI Friend</p>
-  <h1 class="hero-title">Korea can be confusing.<br><em>HanBeom</em> has your back.</h1>
-  <p class="hero-sub">Ask anything about life in Korea — restaurants nearby, taxi costs, subway routes, visa questions, culture tips — in your language, instantly.</p>
+  <p class="hero-eyebrow" data-i18n="heroEyebrow">Korea AI Friend</p>
+  <h1 class="hero-title" data-i18n="heroTitle">Korea can be confusing.<br><em>HanBeom</em> has your back.</h1>
+  <p class="hero-sub" data-i18n="heroSub">Ask anything about life in Korea — restaurants nearby, taxi costs, subway routes, visa questions, culture tips — in your language, instantly.</p>
   <div class="hero-actions">
-    <a class="btn-primary" href="/app">Start chatting free →</a>
-    <a class="btn-ghost" href="#features">See what it can do</a>
+    <a class="btn-primary" href="/app" data-i18n="btnPrimary">Start chatting free →</a>
+    <a class="btn-ghost" href="#features" data-i18n="btnGhost">See what it can do</a>
   </div>
   <div class="hero-langs">
-    <span>🇺🇸 English</span>
-    <span>🇰🇷 한국어</span>
-    <span>🇯🇵 日本語</span>
-    <span>🇨🇳 中文</span>
-    <span>🇹🇭 ภาษาไทย</span>
+    <button class="lang-pill active" onclick="setLang('en')">🇺🇸 English</button>
+    <button class="lang-pill" onclick="setLang('kr')">🇰🇷 한국어</button>
+    <button class="lang-pill" onclick="setLang('ja')">🇯🇵 日本語</button>
+    <button class="lang-pill" onclick="setLang('zh')">🇨🇳 中文</button>
+    <button class="lang-pill" onclick="setLang('th')">🇹🇭 ภาษาไทย</button>
   </div>
 </section>
 
-<!-- FEATURES -->
 <section id="features">
   <div class="section-inner">
-    <p class="section-eyebrow">What HanBeom can do</p>
-    <h2 class="section-title">Your local friend — without the awkward questions</h2>
-    <p class="section-sub">HanBeom knows Korea the way a local does, not the way a guidebook does.</p>
+    <p class="section-eyebrow" data-i18n="featEyebrow">What HanBeom can do</p>
+    <h2 class="section-title" data-i18n="featTitle">Your local friend — without the awkward questions</h2>
+    <p class="section-sub" data-i18n="featSub">HanBeom knows Korea the way a local does, not the way a guidebook does.</p>
     <div class="features-grid">
-      <div class="feat-card">
-        <div class="feat-icon">📍</div>
-        <div class="feat-title">Restaurants near you</div>
-        <div class="feat-desc">Enable GPS and ask "근처 맛집" — HanBeom searches Kakao Maps and shows you real results within walking distance, with distance and ratings.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🚕</div>
-        <div class="feat-title">Taxi fare calculator</div>
-        <div class="feat-desc">Tell HanBeom where you're going and it calculates the actual fare using real Seoul taxi rates — before you get in the car.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🚇</div>
-        <div class="feat-title">Subway & bus guide</div>
-        <div class="feat-desc">How to buy a T-money card, which line to take, how to transfer, what the last train time is — all of it, in plain language.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🙇</div>
-        <div class="feat-title">Korean culture & etiquette</div>
-        <div class="feat-desc">Why do Koreans ask your age? Is it rude to tip? What does "저기요" mean? HanBeom explains Korean social rules the way a local friend would.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🏛️</div>
-        <div class="feat-title">Visa & admin help</div>
-        <div class="feat-desc">Tourist visa questions, ARC registration, health insurance, bank accounts — practical guidance for people staying longer than a week.</div>
-      </div>
-      <div class="feat-card">
-        <div class="feat-icon">🌦️</div>
-        <div class="feat-title">Real-time weather</div>
-        <div class="feat-desc">Ask "오늘 날씨 어때요?" and get the actual current conditions at your GPS location — not a generic city-wide forecast.</div>
-      </div>
+      <div class="feat-card"><div class="feat-icon">📍</div><div class="feat-title" data-i18n="f1t">Restaurants near you</div><div class="feat-desc" data-i18n="f1d">Enable GPS and ask for nearby food — HanBeom searches Kakao Maps and shows you real results within walking distance.</div></div>
+      <div class="feat-card"><div class="feat-icon">🚕</div><div class="feat-title" data-i18n="f2t">Taxi fare calculator</div><div class="feat-desc" data-i18n="f2d">Tell HanBeom where you're going and it calculates the actual fare using real Seoul taxi rates — before you get in the car.</div></div>
+      <div class="feat-card"><div class="feat-icon">🚇</div><div class="feat-title" data-i18n="f3t">Subway & bus guide</div><div class="feat-desc" data-i18n="f3d">How to buy a T-money card, which line to take, how to transfer, what the last train time is — all in plain language.</div></div>
+      <div class="feat-card"><div class="feat-icon">🙇</div><div class="feat-title" data-i18n="f4t">Korean culture & etiquette</div><div class="feat-desc" data-i18n="f4d">Why do Koreans ask your age? Is it rude to tip? HanBeom explains Korean social rules the way a local friend would.</div></div>
+      <div class="feat-card"><div class="feat-icon">🏛️</div><div class="feat-title" data-i18n="f5t">Visa & admin help</div><div class="feat-desc" data-i18n="f5d">Tourist visa questions, ARC registration, health insurance — practical guidance for people staying longer than a week.</div></div>
+      <div class="feat-card"><div class="feat-icon">🌦️</div><div class="feat-title" data-i18n="f6t">Real-time weather</div><div class="feat-desc" data-i18n="f6d">Ask about today's weather and get the actual conditions at your GPS location — not a generic city-wide forecast.</div></div>
     </div>
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
 <section>
   <div class="section-inner">
     <div class="steps">
-      <p class="section-eyebrow">How it works</p>
-      <h2 class="section-title">Open, ask, done.</h2>
+      <p class="section-eyebrow" data-i18n="howEyebrow">How it works</p>
+      <h2 class="section-title" data-i18n="howTitle">Open, ask, done.</h2>
       <div class="steps-grid">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-title">Open HanBeom</div>
-          <div class="step-desc">No app download. Works in any browser on your phone. Allow location for GPS features.</div>
-        </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-title">Ask anything</div>
-          <div class="step-desc">Type in English, Korean, Japanese, Chinese, or Thai. HanBeom replies in the same language.</div>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-title">Get real answers</div>
-          <div class="step-desc">Local-level knowledge, not tourist-guide fluff. Specific, actionable, and honest about what it doesn't know.</div>
-        </div>
+        <div class="step"><div class="step-num">1</div><div class="step-title" data-i18n="s1t">Open HanBeom</div><div class="step-desc" data-i18n="s1d">No app download. Works in any browser on your phone. Allow location for GPS features.</div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-title" data-i18n="s2t">Ask anything</div><div class="step-desc" data-i18n="s2d">Type in English, Korean, Japanese, Chinese, or Thai. HanBeom replies in the same language.</div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-title" data-i18n="s3t">Get real answers</div><div class="step-desc" data-i18n="s3d">Local-level knowledge, not tourist-guide fluff. Specific, actionable, honest about what it doesn't know.</div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PRICING -->
 <section id="pricing">
   <div class="section-inner">
-    <p class="section-eyebrow">Pricing</p>
-    <h2 class="section-title">Start free. Upgrade when you need more.</h2>
-    <p class="section-sub">No credit card required to start.</p>
+    <p class="section-eyebrow" data-i18n="prEyebrow">Pricing</p>
+    <h2 class="section-title" data-i18n="prTitle">Start free. Upgrade when you need more.</h2>
+    <p class="section-sub" data-i18n="prSub">No credit card required to start.</p>
     <div class="pricing-grid">
       <div class="price-card">
-        <div class="price-tier">Free</div>
+        <div class="price-tier" data-i18n="prFreeLabel">Free</div>
         <div class="price-amount">₩0</div>
-        <div class="price-desc">Try HanBeom before you commit.</div>
+        <div class="price-desc" data-i18n="prFreeDesc">Try HanBeom before you commit.</div>
         <ul class="price-feats">
-          <li>20 messages per day</li>
-          <li>GPS restaurant search</li>
-          <li>Culture & etiquette Q&A</li>
-          <li class="off">Unlimited messages</li>
-          <li class="off">Taxi fare calculator</li>
-          <li class="off">Weather at your location</li>
+          <li data-i18n="pf1">20 messages per day</li>
+          <li data-i18n="pf2">GPS restaurant search</li>
+          <li data-i18n="pf3">Culture &amp; etiquette Q&amp;A</li>
+          <li class="off" data-i18n="pf4">Unlimited messages</li>
+          <li class="off" data-i18n="pf5">Taxi fare calculator</li>
+          <li class="off" data-i18n="pf6">Weather at your location</li>
         </ul>
-        <a class="btn-full outline" href="/app">Get started</a>
+        <a class="btn-full outline" href="/app" data-i18n="prFreeCta">Get started</a>
       </div>
       <div class="price-card featured">
-        <div class="price-badge">Most popular</div>
-        <div class="price-tier">Pro</div>
+        <div class="price-badge" data-i18n="prBadge">Most popular</div>
+        <div class="price-tier" data-i18n="prProLabel">Pro</div>
         <div class="price-amount"><sup>$</sup>4<sub>/mo</sub></div>
-        <div class="price-desc">Unlimited access. Everything, anytime.</div>
+        <div class="price-desc" data-i18n="prProDesc">Unlimited access. Everything, anytime.</div>
         <ul class="price-feats">
-          <li>Unlimited messages</li>
-          <li>GPS restaurant search</li>
-          <li>Culture & etiquette Q&A</li>
-          <li>Taxi fare calculator</li>
-          <li>Weather at your location</li>
-          <li>Priority responses</li>
+          <li data-i18n="pp1">Unlimited messages</li>
+          <li data-i18n="pp2">GPS restaurant search</li>
+          <li data-i18n="pp3">Culture &amp; etiquette Q&amp;A</li>
+          <li data-i18n="pp4">Taxi fare calculator</li>
+          <li data-i18n="pp5">Weather at your location</li>
+          <li data-i18n="pp6">Priority responses</li>
         </ul>
-        <a class="btn-full primary" href="/app">Start free trial</a>
+        <a class="btn-full primary" href="/app" data-i18n="prProCta">Start free trial</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- CTA -->
 <section class="cta-section">
-  <div class="section-inner" style="text-align:center">
+  <div class="section-inner">
     <div class="cta-tiger">🐯</div>
-    <h2 class="cta-title">Korea is waiting.<br>HanBeom is ready.</h2>
-    <p class="cta-sub">No download. No setup. Just open and ask.</p>
-    <a class="btn-primary" href="/app">Start chatting free →</a>
+    <h2 class="cta-title" data-i18n="ctaTitle">Korea is waiting.<br><em>HanBeom</em> is ready.</h2>
+    <p class="cta-sub" data-i18n="ctaSub">No download. No setup. Just open and ask.</p>
+    <a class="btn-primary" href="/app" data-i18n="ctaBtn">Start chatting free →</a>
   </div>
 </section>
 
-<!-- FOOTER -->
 <footer>
   <div class="footer-links">
-    <a href="/app">Open App</a>
-    <a href="/privacy">Privacy Policy</a>
-    <a href="/terms">Terms of Service</a>
+    <a href="/app" data-i18n="ftApp">Open App</a>
+    <a href="/privacy" data-i18n="ftPrivacy">Privacy Policy</a>
+    <a href="/terms" data-i18n="ftTerms">Terms of Service</a>
   </div>
   <p>© 2026 HanBeom. Made with 🐯 in Korea.</p>
 </footer>
 
+<script>
+const T = {
+  en: {
+    navCta:'Start for free', heroEyebrow:'Korea AI Friend',
+    heroTitle:'Korea can be confusing.<br><em>HanBeom</em> has your back.',
+    heroSub:'Ask anything about life in Korea — restaurants nearby, taxi costs, subway routes, visa questions, culture tips — in your language, instantly.',
+    btnPrimary:'Start chatting free →', btnGhost:'See what it can do',
+    featEyebrow:'What HanBeom can do',
+    featTitle:'Your local friend — without the awkward questions',
+    featSub:'HanBeom knows Korea the way a local does, not the way a guidebook does.',
+    f1t:'Restaurants near you', f1d:'Enable GPS and ask for nearby food — HanBeom searches Kakao Maps and shows you real results within walking distance.',
+    f2t:'Taxi fare calculator', f2d:"Tell HanBeom where you're going and it calculates the actual fare using real Seoul taxi rates — before you get in the car.",
+    f3t:'Subway & bus guide', f3d:'How to buy a T-money card, which line to take, how to transfer — all in plain language.',
+    f4t:'Korean culture & etiquette', f4d:'Why do Koreans ask your age? Is it rude to tip? HanBeom explains Korean social rules the way a local friend would.',
+    f5t:'Visa & admin help', f5d:'Tourist visa questions, ARC registration, health insurance — practical guidance for people staying longer than a week.',
+    f6t:'Real-time weather', f6d:"Ask about today's weather and get the actual conditions at your GPS location — not a generic city-wide forecast.",
+    howEyebrow:'How it works', howTitle:'Open, ask, done.',
+    s1t:'Open HanBeom', s1d:'No app download. Works in any browser on your phone. Allow location for GPS features.',
+    s2t:'Ask anything', s2d:'Type in English, Korean, Japanese, Chinese, or Thai. HanBeom replies in the same language.',
+    s3t:'Get real answers', s3d:"Local-level knowledge, not tourist-guide fluff. Specific, actionable, honest about what it doesn't know.",
+    prEyebrow:'Pricing', prTitle:'Start free. Upgrade when you need more.', prSub:'No credit card required to start.',
+    prFreeLabel:'Free', prFreeDesc:'Try HanBeom before you commit.',
+    pf1:'20 messages per day', pf2:'GPS restaurant search', pf3:'Culture & etiquette Q&A',
+    pf4:'Unlimited messages', pf5:'Taxi fare calculator', pf6:'Weather at your location',
+    prFreeCta:'Get started',
+    prBadge:'Most popular', prProLabel:'Pro', prProDesc:'Unlimited access. Everything, anytime.',
+    pp1:'Unlimited messages', pp2:'GPS restaurant search', pp3:'Culture & etiquette Q&A',
+    pp4:'Taxi fare calculator', pp5:'Weather at your location', pp6:'Priority responses',
+    prProCta:'Start free trial',
+    ctaTitle:'Korea is waiting.<br><em>HanBeom</em> is ready.',
+    ctaSub:'No download. No setup. Just open and ask.', ctaBtn:'Start chatting free →',
+    ftApp:'Open App', ftPrivacy:'Privacy Policy', ftTerms:'Terms of Service',
+  },
+  kr: {
+    navCta:'무료로 시작하기', heroEyebrow:'한국 AI 친구',
+    heroTitle:'한국이 낯설어도 괜찮아요.<br><em>한범이</em>가 있으니까.',
+    heroSub:'맛집 찾기, 택시 요금, 지하철 안내, 비자 질문, 문화 팁 — 한국어로 바로 물어보세요.',
+    btnPrimary:'무료로 시작하기 →', btnGhost:'기능 보기',
+    featEyebrow:'한범이가 할 수 있는 것',
+    featTitle:'어색한 질문 없이 — 현지 친구처럼',
+    featSub:'한범이는 가이드북이 아닌, 현지인처럼 한국을 알고 있어요.',
+    f1t:'근처 맛집 검색', f1d:'GPS를 켜고 맛집을 물어보세요 — 카카오맵 기반으로 걸어갈 수 있는 거리의 실제 결과를 바로 알려드려요.',
+    f2t:'택시 요금 계산기', f2d:'어디 가는지 말해주시면 서울 택시 기준으로 예상 요금을 미리 계산해드려요.',
+    f3t:'지하철·버스 안내', f3d:'T-money 카드 구매 방법, 노선 선택, 환승 방법, 막차 시간 — 한번에 알려드려요.',
+    f4t:'한국 문화·예절', f4d:'왜 나이를 물어볼까요? 팁을 줘야 할까요? 한범이가 현지 친구처럼 설명해드려요.',
+    f5t:'비자·행정 안내', f5d:'관광 비자, 외국인등록증, 건강보험 — 장기 체류자를 위한 실용적인 안내.',
+    f6t:'실시간 날씨', f6d:'오늘 날씨를 물어보면 현재 GPS 위치 기준 실제 날씨를 알려드려요.',
+    howEyebrow:'사용 방법', howTitle:'열고, 묻고, 끝.',
+    s1t:'한범이 열기', s1d:'앱 다운로드 불필요. 스마트폰 브라우저에서 바로 사용. GPS 허용 시 위치 기반 기능 사용 가능.',
+    s2t:'뭐든 물어보세요', s2d:'한국어, 영어, 일본어, 중국어, 태국어로 질문하면 같은 언어로 답변해드려요.',
+    s3t:'진짜 답변 받기', s3d:'관광 안내서가 아닌 현지인 수준의 구체적인 답변. 모르면 모른다고 솔직하게 말해요.',
+    prEyebrow:'요금제', prTitle:'무료로 시작하고, 필요할 때 업그레이드.', prSub:'신용카드 없이 시작 가능.',
+    prFreeLabel:'무료', prFreeDesc:'먼저 사용해보세요.',
+    pf1:'하루 20회 메시지', pf2:'GPS 맛집 검색', pf3:'문화·예절 질문',
+    pf4:'무제한 메시지', pf5:'택시 요금 계산', pf6:'현위치 날씨',
+    prFreeCta:'시작하기',
+    prBadge:'가장 인기', prProLabel:'프로', prProDesc:'무제한 이용. 언제 어디서나.',
+    pp1:'무제한 메시지', pp2:'GPS 맛집 검색', pp3:'문화·예절 질문',
+    pp4:'택시 요금 계산', pp5:'현위치 날씨', pp6:'빠른 응답',
+    prProCta:'무료 체험 시작',
+    ctaTitle:'한국이 기다리고 있어요.<br><em>한범이</em>도 준비됐습니다.',
+    ctaSub:'다운로드 불필요. 설정 불필요. 그냥 열고 물어보세요.', ctaBtn:'무료로 시작하기 →',
+    ftApp:'앱 열기', ftPrivacy:'개인정보처리방침', ftTerms:'이용약관',
+  },
+  ja: {
+    navCta:'無料で始める', heroEyebrow:'韓国AI友達',
+    heroTitle:'韓国って難しい。<br>でも、<em>ハンボム</em>がいる。',
+    heroSub:'近くのグルメ、タクシー料金、地下鉄の乗り方、ビザの疑問 — 何でも聞いてね。',
+    btnPrimary:'無料で始める →', btnGhost:'機能を見る',
+    featEyebrow:'ハンボムができること',
+    featTitle:'地元の友達のように、気まずくなく。',
+    featSub:'ハンボムはガイドブックではなく、地元民として韓国を知っています。',
+    f1t:'近くのグルメを検索', f1d:'GPSをオンにして「近くのグルメ」を聞くと、カカオマップで徒歩圏内の実際の結果を即座に表示。',
+    f2t:'タクシー料金計算機', f2d:'目的地を伝えると、ソウルの実際のタクシー料金を乗る前に計算してくれます。',
+    f3t:'地下鉄・バスガイド', f3d:'Tマネーカードの買い方、乗り換え方法、終電の時間 — すべてをわかりやすく案内。',
+    f4t:'韓国文化・マナー', f4d:'なぜ年齢を聞くの？チップは必要？地元の友達のように韓国のルールを説明します。',
+    f5t:'ビザ・行政サポート', f5d:'観光ビザ、外国人登録証、健康保険 — 長期滞在者のための実用的なガイド。',
+    f6t:'リアルタイム天気', f6d:'今日の天気を聞けば、現在地のGPSに基づいた実際の天気情報をお届け。',
+    howEyebrow:'使い方', howTitle:'開いて、聞いて、完了。',
+    s1t:'ハンボムを開く', s1d:'アプリ不要。スマホのブラウザでそのまま使える。GPS許可でより便利に。',
+    s2t:'何でも聞いてね', s2d:'日本語、韓国語、英語など — 書いた言語でそのまま答えてくれる。',
+    s3t:'本物の答えをもらう', s3d:'ガイドブックじゃない、地元民レベルの具体的なアドバイス。知らないことは正直に言います。',
+    prEyebrow:'料金プラン', prTitle:'無料で始めて、必要なときにアップグレード。', prSub:'クレジットカード不要で始められます。',
+    prFreeLabel:'無料', prFreeDesc:'まず試してみましょう。',
+    pf1:'1日20回メッセージ', pf2:'GPSグルメ検索', pf3:'文化・マナーQ&A',
+    pf4:'無制限メッセージ', pf5:'タクシー料金計算', pf6:'現在地の天気',
+    prFreeCta:'始める',
+    prBadge:'人気No.1', prProLabel:'プロ', prProDesc:'無制限アクセス。いつでもどこでも。',
+    pp1:'無制限メッセージ', pp2:'GPSグルメ検索', pp3:'文化・マナーQ&A',
+    pp4:'タクシー料金計算', pp5:'現在地の天気', pp6:'優先応答',
+    prProCta:'無料トライアル開始',
+    ctaTitle:'韓国があなたを待っている。<br><em>ハンボム</em>は準備完了。',
+    ctaSub:'ダウンロード不要。設定不要。開いて聞くだけ。', ctaBtn:'無料で始める →',
+    ftApp:'アプリを開く', ftPrivacy:'プライバシーポリシー', ftTerms:'利用規約',
+  },
+  zh: {
+    navCta:'免费开始', heroEyebrow:'韩国AI朋友',
+    heroTitle:'韩国有点复杂，<br>但有<em>汉范</em>在。',
+    heroSub:'找附近餐厅、打车费用、地铁路线、签证问题、文化小贴士 — 用你的语言，随时问。',
+    btnPrimary:'免费开始 →', btnGhost:'了解功能',
+    featEyebrow:'汉范能做什么',
+    featTitle:'像当地朋友一样，没有尴尬。',
+    featSub:'汉范了解韩国的方式像当地人，而不是旅游指南。',
+    f1t:'搜索附近餐厅', f1d:'开启GPS问附近美食 — 汉范通过Kakao地图搜索步行范围内的真实结果。',
+    f2t:'打车费用计算器', f2d:'告诉汉范你要去哪里，它会根据首尔实际出租车费率提前计算费用。',
+    f3t:'地铁·公交指南', f3d:'如何买T-money卡、乘哪条线、怎么换乘、末班车时间 — 一目了然。',
+    f4t:'韩国文化·礼仪', f4d:'为什么韩国人问年龄？需要给小费吗？汉范像当地朋友一样解释韩国社交规则。',
+    f5t:'签证·行政帮助', f5d:'旅游签证问题、外国人登记、健康保险 — 为长期居留者提供实用指导。',
+    f6t:'实时天气', f6d:'问今天天气，获取当前GPS位置的实际天气信息，而非笼统的城市预报。',
+    howEyebrow:'使用方法', howTitle:'打开，问，完成。',
+    s1t:'打开汉范', s1d:'无需下载App。手机浏览器直接使用。允许位置权限可使用GPS功能。',
+    s2t:'随时提问', s2d:'用中文、英语、韩语等提问，汉范用同一语言回答。',
+    s3t:'获得真实答案', s3d:'不是旅游指南，而是当地人水平的具体建议。不知道的会坦诚说明。',
+    prEyebrow:'定价', prTitle:'免费开始，需要时升级。', prSub:'无需信用卡即可开始。',
+    prFreeLabel:'免费', prFreeDesc:'先体验再决定。',
+    pf1:'每天20条消息', pf2:'GPS餐厅搜索', pf3:'文化·礼仪问答',
+    pf4:'无限消息', pf5:'打车费用计算', pf6:'当前位置天气',
+    prFreeCta:'开始使用',
+    prBadge:'最受欢迎', prProLabel:'专业版', prProDesc:'无限访问。随时随地。',
+    pp1:'无限消息', pp2:'GPS餐厅搜索', pp3:'文化·礼仪问答',
+    pp4:'打车费用计算', pp5:'当前位置天气', pp6:'优先响应',
+    prProCta:'开始免费试用',
+    ctaTitle:'韩国在等你。<br><em>汉范</em>已准备好。',
+    ctaSub:'无需下载。无需设置。打开即用。', ctaBtn:'免费开始 →',
+    ftApp:'打开App', ftPrivacy:'隐私政策', ftTerms:'服务条款',
+  },
+  th: {
+    navCta:'เริ่มฟรี', heroEyebrow:'AI เพื่อนในเกาหลี',
+    heroTitle:'เกาหลีอาจซับซ้อน<br>แต่มี<em>ฮันบอม</em>ช่วยคุณ',
+    heroSub:'ถามเรื่องร้านอาหารใกล้คุณ ค่าแท็กซี่ รถไฟใต้ดิน วีซ่า วัฒนธรรม — ทุกอย่าง ทุกภาษา',
+    btnPrimary:'เริ่มฟรี →', btnGhost:'ดูฟีเจอร์',
+    featEyebrow:'ฮันบอมทำได้อะไรบ้าง',
+    featTitle:'เหมือนเพื่อนท้องถิ่น ไม่ต้องเขินอาย',
+    featSub:'ฮันบอมรู้จักเกาหลีแบบคนท้องถิ่น ไม่ใช่คู่มือท่องเที่ยว',
+    f1t:'ค้นหาร้านอาหารใกล้คุณ', f1d:'เปิด GPS แล้วถามร้านอาหารใกล้ๆ ฮันบอมค้นหาจาก Kakao Maps แสดงผลจริงในระยะเดิน',
+    f2t:'คำนวณค่าแท็กซี่', f2d:'บอกจุดหมาย ฮันบอมคำนวณค่าโดยสารจริงตามอัตราแท็กซี่โซล ก่อนขึ้นรถ',
+    f3t:'คู่มือรถไฟใต้ดิน·รถเมล์', f3d:'วิธีซื้อบัตร T-money สายที่ต้องนั่ง วิธีต่อรถ เวลารถไฟเที่ยวสุดท้าย — ครบทุกอย่าง',
+    f4t:'วัฒนธรรม·มารยาทเกาหลี', f4d:'ทำไมคนเกาหลีถามอายุ? ต้องให้ทิปไหม? ฮันบอมอธิบายแบบเพื่อนคนท้องถิ่น',
+    f5t:'ช่วยเรื่องวีซ่า·ราชการ', f5d:'คำถามวีซ่านักท่องเที่ยว ทะเบียนชาวต่างชาติ ประกันสุขภาพ — คู่มือสำหรับผู้พักระยะยาว',
+    f6t:'สภาพอากาศเรียลไทม์', f6d:'ถามสภาพอากาศวันนี้ รับข้อมูลจริงจาก GPS ปัจจุบัน ไม่ใช่พยากรณ์ทั่วไปของเมือง',
+    howEyebrow:'วิธีใช้งาน', howTitle:'เปิด ถาม เสร็จ',
+    s1t:'เปิดฮันบอม', s1d:'ไม่ต้องดาวน์โหลดแอป ใช้งานได้บนเบราว์เซอร์มือถือ อนุญาต GPS เพื่อฟีเจอร์ตามตำแหน่ง',
+    s2t:'ถามอะไรก็ได้', s2d:'พิมพ์ภาษาไทย อังกฤษ เกาหลี ฯลฯ ฮันบอมตอบในภาษาเดียวกัน',
+    s3t:'รับคำตอบจริง', s3d:'ความรู้ระดับคนท้องถิ่น ไม่ใช่คู่มือนักท่องเที่ยว ตรงประเด็น และซื่อสัตย์',
+    prEyebrow:'ราคา', prTitle:'เริ่มฟรี อัพเกรดเมื่อพร้อม', prSub:'ไม่ต้องใช้บัตรเครดิตในการเริ่มต้น',
+    prFreeLabel:'ฟรี', prFreeDesc:'ลองใช้ก่อนตัดสินใจ',
+    pf1:'20 ข้อความต่อวัน', pf2:'ค้นหาร้านอาหารด้วย GPS', pf3:'ถามวัฒนธรรม·มารยาท',
+    pf4:'ข้อความไม่จำกัด', pf5:'คำนวณค่าแท็กซี่', pf6:'สภาพอากาศตามตำแหน่ง',
+    prFreeCta:'เริ่มใช้งาน',
+    prBadge:'ยอดนิยม', prProLabel:'โปร', prProDesc:'เข้าถึงไม่จำกัด ทุกอย่าง ทุกเวลา',
+    pp1:'ข้อความไม่จำกัด', pp2:'ค้นหาร้านอาหารด้วย GPS', pp3:'ถามวัฒนธรรม·มารยาท',
+    pp4:'คำนวณค่าแท็กซี่', pp5:'สภาพอากาศตามตำแหน่ง', pp6:'ตอบสนองก่อน',
+    prProCta:'เริ่มทดลองฟรี',
+    ctaTitle:'เกาหลีรอคุณอยู่<br><em>ฮันบอม</em>พร้อมแล้ว',
+    ctaSub:'ไม่ต้องดาวน์โหลด ไม่ต้องตั้งค่า แค่เปิดแล้วถาม', ctaBtn:'เริ่มฟรี →',
+    ftApp:'เปิดแอป', ftPrivacy:'นโยบายความเป็นส่วนตัว', ftTerms:'ข้อกำหนดการใช้งาน',
+  },
+};
+
+function setLang(lang) {
+  const t = T[lang];
+  if (!t) return;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+  document.querySelectorAll('.lang-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('onclick') === `setLang('${lang}')`);
+  });
+  document.documentElement.lang = lang === 'kr' ? 'ko' : lang === 'zh' ? 'zh' : lang === 'th' ? 'th' : lang;
+}
+
+// Auto-detect browser language on load
+(function() {
+  const nav = navigator.language || '';
+  if (nav.startsWith('ko')) setLang('kr');
+  else if (nav.startsWith('ja')) setLang('ja');
+  else if (nav.startsWith('zh')) setLang('zh');
+  else if (nav.startsWith('th')) setLang('th');
+})();
+</script>
 </body>
 </html>
