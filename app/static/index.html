@@ -759,7 +759,15 @@ async function startCheckout() {
     const cfg = await _initPaddle();
     Paddle.Checkout.open({
       items: [{ priceId: cfg.price_id, quantity: 1 }],
-      settings: { successUrl: window.location.origin + '/?payment=success' },
+      eventCallback: async function(data) {
+        if (data.name === 'checkout.completed') {
+          const txnId = data.data?.transaction_id;
+          if (txnId) {
+            closeUpgradeModal();
+            await activateSubscription(txnId);
+          }
+        }
+      },
     });
     btn.textContent = '✨ Get Unlimited Access';
     btn.disabled = false;
