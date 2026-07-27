@@ -66,15 +66,20 @@ async def run_rag(
         return {"answer": i18n["no_gps"], "sources": [], "intent": "rag"}
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
-    # rewrite_with_context 생략: GPS가 위치를 담당하므로 이전 대화 장소 주입 불필요
     if lat is not None and lng is not None and _is_location_query(question):
+        nearby_place = _extract_nearby_place(question)
+        if nearby_place:
+            coords = await _geocode_place(nearby_place)
+            search_lat, search_lng = coords if coords else (lat, lng)
+        else:
+            search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
-        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
+        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
-            header = f"📍 **{header_kw}** 검색 결과예요! 🗺️\n\n"
+            display = f"{nearby_place} 근처 {header_kw}" if nearby_place else header_kw
             return {
-                "answer": header + kakao_results,
+                "answer": f"📍 **{display}** 검색 결과예요! 🗺️\n\n" + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
@@ -194,13 +199,19 @@ async def run_rag_stream(
         return
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
-    # rewrite_with_context 생략: GPS가 위치를 담당하므로 이전 대화 장소 주입 불필요
     if lat is not None and lng is not None and _is_location_query(question):
+        nearby_place = _extract_nearby_place(question)
+        if nearby_place:
+            coords = await _geocode_place(nearby_place)
+            search_lat, search_lng = coords if coords else (lat, lng)
+        else:
+            search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
-        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
+        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
-            yield f"📍 **{header_kw}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            display = f"{nearby_place} 근처 {header_kw}" if nearby_place else header_kw
+            yield f"📍 **{display}** 검색 결과예요! 🗺️\n\n" + kakao_results
         else:
             yield "📍 현재 위치 주변에서 검색 결과를 찾지 못했어요. 조금 더 넓은 범위로 다시 시도해보거나, Naver Maps에서 직접 검색해보세요!"
         return
@@ -330,6 +341,20 @@ def _extract_header_keyword(question: str) -> str:
         if kw in lower:
             return kw
     return _clean_kakao_query(question, strip_location_modifiers=True)
+
+
+def _extract_nearby_place(question: str) -> str | None:
+    """'경복궁 근처 맛집' 패턴에서 장소명 추출. 없으면 None (GPS 사용)."""
+    for mod in _LOCATION_MODIFIERS:
+        if mod in question:
+            idx = question.index(mod)
+            before = question[:idx].strip()
+            cleaned = _clean_kakao_query(before)
+            for kw in _LOCATION_KEYWORDS:
+                cleaned = cleaned.replace(kw, "").strip()
+            if len(cleaned) >= 2:
+                return cleaned
+    return None
 
 
 _KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
