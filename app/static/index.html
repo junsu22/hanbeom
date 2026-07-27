@@ -527,6 +527,12 @@ function renderMarkdown(text) {
   flushTable();
   t = out.join('\n');
 
+  // 4a. ①②③ option lines → clickable choice buttons
+  t = t.replace(/^([①②③])\s*(.+)$/gm, (_, num, label) => {
+    const val = (num + ' ' + label.trim()).replace(/"/g, '&quot;');
+    return `<button onclick="submitOption('${val.replace(/'/g,"\\'")}') " style="display:inline-flex;align-items:center;margin:4px 4px 4px 0;padding:7px 15px;background:transparent;color:var(--tx);border:1.5px solid var(--bdr);border-radius:18px;font-size:0.85em;cursor:pointer;font-family:inherit;" onmouseover="this.style.background='var(--or)';this.style.color='#fff';this.style.borderColor='var(--or)'" onmouseout="this.style.background='transparent';this.style.color='var(--tx)';this.style.borderColor='var(--bdr)'">${num} ${label.trim()}</button>`;
+  });
+
   // 4. inline markdown
   t = t.replace(/^##\s+(.+)$/gm, '<strong style="display:block;margin-bottom:5px;">$1</strong>');
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -642,6 +648,12 @@ function chip(type) {
     rmTyping();
     addMsg(answer || d.a[lang] || d.a['en'], false);
   });
+}
+
+function submitOption(val) {
+  const inp = Q('inp');
+  inp.value = val;
+  send();
 }
 
 function send() {
