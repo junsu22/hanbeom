@@ -134,6 +134,15 @@ async def run_rag(
                         "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                         "intent": "rag",
                     }
+        else:
+            # GPS도 없고 장소명도 없음 → 지역을 되물음
+            header_kw = _extract_header_keyword(question)
+            lang = _detect_lang(question)
+            if lang == "ko":
+                ask = f"어느 동네 근처인지 알려주시면 바로 찾아드릴게요! 😊\n예) **홍대 {header_kw}**, **강남 {header_kw}**"
+            else:
+                ask = f"Which neighborhood? Tell me and I'll search right away! 😊\nTry: **Hongdae {header_kw}**, **Gangnam {header_kw}**"
+            return {"answer": ask, "sources": [], "intent": "rag"}
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
@@ -280,6 +289,15 @@ async def run_rag_stream(
                     header_kw = _extract_header_keyword(question)
                     yield f"📍 **{place} 근처 {header_kw}** 검색 결과예요! 🗺️\n_(거리는 {place} 기준이에요)_\n\n" + kakao_results
                     return
+        else:
+            # GPS도 없고 장소명도 없음 → 지역을 되물음
+            header_kw = _extract_header_keyword(question)
+            lang = _detect_lang(question)
+            if lang == "ko":
+                yield f"어느 동네 근처인지 알려주시면 바로 찾아드릴게요! 😊\n예) **홍대 {header_kw}**, **강남 {header_kw}**"
+            else:
+                yield f"Which neighborhood? Tell me and I'll search right away! 😊\nTry: **Hongdae {header_kw}**, **Gangnam {header_kw}**"
+            return
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
