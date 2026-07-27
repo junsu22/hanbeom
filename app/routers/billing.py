@@ -213,8 +213,8 @@ async def activate_subscription(txn_id: str, db: AsyncSession = Depends(get_db))
         raise HTTPException(status_code=400, detail="Invalid transaction ID")
 
     txn = txn_resp.json().get("data", {})
-    if txn.get("status") != "completed":
-        raise HTTPException(status_code=402, detail="Payment not completed yet")
+    if txn.get("status") not in ("completed", "billed", "paid"):
+        raise HTTPException(status_code=402, detail=f"Payment not completed yet (status: {txn.get('status')})")
 
     customer_id = txn.get("customer_id")
     subscription_id = txn.get("subscription_id")
