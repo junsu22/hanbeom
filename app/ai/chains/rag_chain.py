@@ -28,6 +28,12 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
+    # GPS + 날씨 쿼리 → Open-Meteo 직접 호출
+    if lat is not None and lng is not None and _is_weather_query(question):
+        weather = await _get_weather(lat, lng)
+        if weather:
+            return {"answer": f"**Weather at your location** 🌍\n\n{weather}", "sources": [], "intent": "rag"}
+
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
     if lat is not None and lng is not None and _is_location_query(question):
         search_q = question
@@ -111,6 +117,13 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    # GPS + 날씨 쿼리 → Open-Meteo 직접 호출
+    if lat is not None and lng is not None and _is_weather_query(question):
+        weather = await _get_weather(lat, lng)
+        if weather:
+            yield f"**Weather at your location** 🌍\n\n{weather}"
+            return
+
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
     if lat is not None and lng is not None and _is_location_query(question):
         search_q = question
@@ -294,6 +307,84 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             if url:
                 line += f"\n  카카오맵: {url}"
             lines.append(line)
+        return "\n".join(lines)
+    except Exception:
+        return ""
+
+
+_WEATHER_KEYWORDS = [
+    "날씨", "weather", "temperature", "온도", "기온", "비", "rain",
+    "우산", "umbrella", "더워", "추워", "hot", "cold", "humid", "습도",
+    "forecast", "예보", "흐려", "맑아", "눈", "snow", "맑음", "흐림",
+]
+
+_WMO_CODES: dict[int, str] = {
+    0: "☀️ Clear sky", 1: "🌤️ Mainly clear", 2: "⛅ Partly cloudy", 3: "☁️ Overcast",
+    45: "🌫️ Foggy", 48: "🌫️ Icy fog",
+    51: "🌦️ Light drizzle", 53: "🌦️ Drizzle", 55: "🌧️ Heavy drizzle",
+    61: "🌧️ Light rain", 63: "🌧️ Rain", 65: "🌧️ Heavy rain",
+    71: "🌨️ Light snow", 73: "❄️ Snow", 75: "❄️ Heavy snow",
+    80: "🌦️ Light showers", 81: "🌧️ Showers", 82: "⛈️ Heavy showers",
+    95: "⛈️ Thunderstorm", 96: "⛈️ Thunderstorm with hail",
+}
+
+_OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+_RAINY_CODES = {51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96}
+
+
+def _is_weather_query(question: str) -> bool:
+    return any(kw in question.lower() for kw in _WEATHER_KEYWORDS)
+
+
+async def _get_weather(lat: float, lng: float) -> str:
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(
+                _OPEN_METEO_URL,
+                params={
+                    "latitude": lat,
+                    "longitude": lng,
+                    "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation",
+                    "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+                    "timezone": "Asia/Seoul",
+                    "forecast_days": 3,
+                },
+            )
+        if resp.status_code != 200:
+            return ""
+        data = resp.json()
+        cur = data.get("current", {})
+        daily = data.get("daily", {})
+
+        temp = cur.get("temperature_2m", "?")
+        feels = cur.get("apparent_temperature", "?")
+        humidity = cur.get("relative_humidity_2m", "?")
+        wind = cur.get("wind_speed_10m", "?")
+        wmo = cur.get("weather_code", 0)
+        precip = cur.get("precipitation", 0) or 0
+
+        cond = _WMO_CODES.get(wmo, "🌡️")
+        umbrella = " — ☔ Bring an umbrella!" if precip > 0 or wmo in _RAINY_CODES else ""
+
+        lines = [
+            f"{cond}{umbrella}",
+            f"🌡️ **{temp}°C** (feels like {feels}°C)",
+            f"💧 Humidity {humidity}% · 💨 Wind {wind} km/h",
+        ]
+
+        if daily:
+            lines.append("\n**3-Day Forecast**")
+            dates = daily.get("time", [])
+            max_t = daily.get("temperature_2m_max", [])
+            min_t = daily.get("temperature_2m_min", [])
+            wcodes = daily.get("weather_code", [])
+            psum = daily.get("precipitation_sum", [])
+            labels = ["Today", "Tomorrow", "Day 3"]
+            for i in range(min(3, len(dates))):
+                icon = _WMO_CODES.get(wcodes[i], "🌡️").split()[0]
+                rain = " ☔" if (psum[i] or 0) > 0.5 else ""
+                lines.append(f"{labels[i]}: {icon} {min_t[i]}°~{max_t[i]}°C{rain}")
+
         return "\n".join(lines)
     except Exception:
         return ""
