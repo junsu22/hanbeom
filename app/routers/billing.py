@@ -71,6 +71,15 @@ async def check_chat_access(
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
+@router.get("/config")
+async def billing_config():
+    return {
+        "client_token": settings.PADDLE_CLIENT_TOKEN,
+        "price_id": settings.PADDLE_PRICE_ID,
+        "sandbox": settings.PADDLE_SANDBOX,
+    }
+
+
 @router.get("/status")
 async def billing_status(
     request: Request,

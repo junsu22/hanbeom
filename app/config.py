@@ -53,6 +53,7 @@ class Settings:
     PADDLE_API_KEY: str = os.getenv("PADDLE_API_KEY", "")
     PADDLE_WEBHOOK_SECRET: str = os.getenv("PADDLE_WEBHOOK_SECRET", "")
     PADDLE_PRICE_ID: str = os.getenv("PADDLE_PRICE_ID", "")
+    PADDLE_CLIENT_TOKEN: str = os.getenv("PADDLE_CLIENT_TOKEN", "")
     PADDLE_SANDBOX: bool = os.getenv("PADDLE_SANDBOX", "true").lower() == "true"
 
 

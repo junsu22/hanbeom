@@ -275,6 +275,7 @@ body {
   </div>
 </div>
 
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script>
 const Q = id => document.getElementById(id);
 
@@ -740,15 +741,28 @@ function closeUpgradeModal() {
   Q('upgradeModal').classList.add('hidden');
 }
 
+let _paddleReady = false;
+async function _initPaddle() {
+  if (_paddleReady) return _paddleReady;
+  const cfg = await fetch('/billing/config').then(r => r.json());
+  if (cfg.sandbox) Paddle.Environment.set('sandbox');
+  Paddle.Setup({ token: cfg.client_token });
+  _paddleReady = cfg;
+  return cfg;
+}
+
 async function startCheckout() {
   const btn = Q('ucBtn');
   btn.textContent = 'Loading...';
   btn.disabled = true;
   try {
-    const res = await fetch('/billing/checkout', { method: 'POST' });
-    if (!res.ok) throw new Error();
-    const { checkout_url } = await res.json();
-    window.location.href = checkout_url;
+    const cfg = await _initPaddle();
+    Paddle.Checkout.open({
+      items: [{ priceId: cfg.price_id, quantity: 1 }],
+      settings: { successUrl: window.location.origin + '/?payment=success' },
+    });
+    btn.textContent = '✨ Get Unlimited Access';
+    btn.disabled = false;
   } catch {
     btn.textContent = '✨ Get Unlimited Access';
     btn.disabled = false;
