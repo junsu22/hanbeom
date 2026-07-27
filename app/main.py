@@ -91,6 +91,11 @@ async def health():
 
 @app.get("/")
 async def root():
+    return FileResponse("app/static/landing.html")
+
+
+@app.get("/app")
+async def chat_app():
     return FileResponse("app/static/index.html")
 
 
