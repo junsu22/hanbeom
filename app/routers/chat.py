@@ -23,8 +23,9 @@ _KAKAO_RGEO = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
 
 
 async def _get_location_context(lat: float, lng: float) -> str:
+    fallback = f"User has GPS active in Korea (coords: {lat:.4f},{lng:.4f})"
     if not _KAKAO_KEY:
-        return ""
+        return fallback
     try:
         async with httpx.AsyncClient() as client:
             resp = await client.get(
@@ -42,7 +43,7 @@ async def _get_location_context(lat: float, lng: float) -> str:
                 return f"near {area}, Seoul, Korea (local time {now} KST)"
     except Exception:
         pass
-    return ""
+    return fallback
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +71,8 @@ async def chat(
         company_code=request.company_code,
         conversation_history=history,
         location_context=location_context,
+        lat=request.lat,
+        lng=request.lng,
     )
 
     is_no_result = detect_no_result(result["answer"])
@@ -120,6 +123,8 @@ async def chat_stream(
             company_code=request.company_code,
             conversation_history=history,
             location_context=location_context,
+            lat=request.lat,
+            lng=request.lng,
         ):
             # 사후 경고 메시지는 답변 축적에서 제외 (no_result 오탐 방지)
             if not chunk.startswith(_JUDGE_WARNING_PREFIX):

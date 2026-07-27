@@ -24,6 +24,8 @@ async def run_rag(
     company_code: str,
     conversation_history: list[dict] | None = None,
     location_context: str = "",
+    lat: float | None = None,
+    lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
@@ -51,7 +53,7 @@ async def run_rag(
     # 장소 검색 쿼리 → 카카오 API 직접 반환 (LLM URL 드랍 우회)
     if _is_location_query(question):
         kakao_query = _clean_kakao_query(search_query)
-        kakao_results = await _search_kakao_places(kakao_query)
+        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
             header = f"**{kakao_query}** 검색 결과예요! 🗺️\n\n"
             answer = header + kakao_results
@@ -90,6 +92,8 @@ async def run_rag_stream(
     company_code: str,
     conversation_history: list[dict] | None = None,
     location_context: str = "",
+    lat: float | None = None,
+    lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
@@ -132,7 +136,7 @@ async def run_rag_stream(
 
     # Self-Verifier 통과 후 카카오 실시간 장소 결과 주입
     if _is_location_query(question):
-        kakao_results = await _search_kakao_places(search_query)
+        kakao_results = await _search_kakao_places(search_query, lat=lat, lng=lng)
         if kakao_results:
             documents = [Document(
                 page_content=f"[실시간 장소 검색 결과 - 카카오맵]\n{kakao_results}",
@@ -187,14 +191,20 @@ def _is_location_query(question: str) -> bool:
     return any(kw in question for kw in _LOCATION_KEYWORDS)
 
 
-async def _search_kakao_places(query: str) -> str:
+async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None) -> str:
     if not _KAKAO_REST_API_KEY:
         return ""
     try:
+        params: dict = {"query": query, "size": 5}
+        if lat is not None and lng is not None:
+            params["x"] = lng
+            params["y"] = lat
+            params["radius"] = 2000
+            params["sort"] = "distance"
         async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.get(
                 _KAKAO_API_URL,
-                params={"query": query, "size": 5},
+                params=params,
                 headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
             )
             docs = resp.json().get("documents", [])

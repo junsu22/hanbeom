@@ -298,8 +298,9 @@ function toggleGPS() {
       gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       btn.style.opacity = '1';
       btn.title = 'Location active';
+      console.log('[GPS] captured:', gpsLocation);
     },
-    () => { btn.style.opacity = '0.5'; }
+    err => { btn.style.opacity = '0.5'; console.warn('[GPS] error:', err.code, err.message); }
   );
 }
 
