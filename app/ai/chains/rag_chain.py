@@ -113,8 +113,7 @@ async def run_rag(
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
-        header_kw = _extract_header_keyword(question)
-        naver_url = _naver_search_url(header_kw)
+        naver_url = _naver_search_url(kakao_query or _extract_header_keyword(question))
         return {
             "answer": f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})",
             "sources": [],
@@ -276,8 +275,7 @@ async def run_rag_stream(
                 note = ""
             yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
         else:
-            header_kw = _extract_header_keyword(question)
-            naver_url = _naver_search_url(header_kw)
+            naver_url = _naver_search_url(kakao_query or _extract_header_keyword(question))
             yield f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})"
         return
 
@@ -386,7 +384,12 @@ _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 _KAKAO_ADDRESS_API_URL = "https://dapi.kakao.com/v2/local/search/address.json"
 _KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 
-_REQUEST_VERBS = ["알려줘", "알려주세요", "추천해줘", "추천해주세요", "찾아줘", "찾아주세요", "어디야", "어디 있어", "있어?", "있나요", "알려줄래"]
+_REQUEST_VERBS = [
+    "알려줘요", "알려줘", "알려주세요",
+    "추천해줘요", "추천해줘", "추천해주세요",
+    "찾아줘요", "찾아줘", "찾아주세요",
+    "어디야", "어디 있어", "있어?", "있나요", "알려줄래",
+]
 _LOCATION_MODIFIERS = ["근처", "주변", "인근", "가까운", "nearby", "near me"]
 
 # Kakao Local API category codes
@@ -425,10 +428,8 @@ def _extract_header_keyword(question: str) -> str:
     for kw in _KAKAO_CATEGORY_MAP:
         if kw in lower:
             return kw
-    for kw in _LOCATION_KEYWORDS:
-        if kw in lower:
-            return kw
-    return _clean_kakao_query(question, strip_location_modifiers=True)
+    cleaned = _clean_kakao_query(question, strip_location_modifiers=True)
+    return cleaned if cleaned else "맛집"
 
 
 _PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요",
