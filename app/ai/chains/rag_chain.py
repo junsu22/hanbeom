@@ -66,14 +66,12 @@ async def run_rag(
         return {"answer": i18n["no_gps"], "sources": [], "intent": "rag"}
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
+    # rewrite_with_context 생략: GPS가 위치를 담당하므로 이전 대화 장소 주입 불필요
     if lat is not None and lng is not None and _is_location_query(question):
-        search_q = question
-        if conversation_history:
-            search_q = await rewrite_with_context(question, conversation_history)
-        kakao_query = _clean_kakao_query(search_q, strip_location_modifiers=True)
+        kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
-            header = f"**{kakao_query}** 검색 결과예요! 🗺️\n\n"
+            header = f"📍 **{kakao_query}** 검색 결과예요! 🗺️\n\n"
             return {
                 "answer": header + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
@@ -190,14 +188,12 @@ async def run_rag_stream(
         return
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
+    # rewrite_with_context 생략: GPS가 위치를 담당하므로 이전 대화 장소 주입 불필요
     if lat is not None and lng is not None and _is_location_query(question):
-        search_q = question
-        if conversation_history:
-            search_q = await rewrite_with_context(question, conversation_history)
-        kakao_query = _clean_kakao_query(search_q, strip_location_modifiers=True)
+        kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
-            yield f"**{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            yield f"📍 **{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
             return
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
