@@ -359,12 +359,25 @@ _PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요"
                           "놀러가려는데", "놀러가는데", "가려는데", "가는데", "갈건데", "갈거야"]
 _NON_PLACE_ROOTS = {"어디", "여기", "거기", "저기", "이곳", "저곳", "where", "here", "there"}
 _KO_JOSA = re.compile(r"[은는이가을를에서도만으로]$")
+# "X 가려는데/놀러가려는데" 패턴에서 목적지 X 추출
+_DESTINATION_VERB_RE = re.compile(
+    r'(\S{2,8}?)\s*(?:놀러가려는데|놀러가는데|여행가려는데|방문하려는데|가려는데|갈건데|갈거야|갈거에요|갈예정인데)'
+)
 
 def _extract_nearby_place(question: str) -> str | None:
     """질문에서 장소명 추출.
     '경복궁 근처 맛집' → '경복궁', '정림동 맛집은요?' → '정림동', '맛집 추천해줘요' → None
+    '송도 놀러가려는데 맛집' → '송도' (목적지 우선)
     여기는/거기는 등 지시대명사+조사는 장소명이 아님 → None
     """
+    # 목적지 패턴 우선: "X 가려는데" → X가 가는 곳
+    dest_match = _DESTINATION_VERB_RE.search(question)
+    if dest_match:
+        dest = dest_match.group(1).strip()
+        root = _KO_JOSA.sub("", dest)
+        if root not in _NON_PLACE_ROOTS and len(root) >= 2:
+            return dest
+
     text = question
     for kw in _LOCATION_KEYWORDS:
         text = text.replace(kw, " ")
