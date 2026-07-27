@@ -432,10 +432,11 @@ def _extract_nearby_place(question: str) -> str | None:
             return dest
 
     text = question
-    for kw in _LOCATION_KEYWORDS:
-        text = text.replace(kw, " ")
+    # 복합 동사를 먼저 제거해야 '추천해줘'가 분해되기 전에 통째로 제거됨
     for verb in _REQUEST_VERBS:
         text = text.replace(verb, " ")
+    for kw in _LOCATION_KEYWORDS:
+        text = text.replace(kw, " ")
     for mod in _LOCATION_MODIFIERS:
         text = text.replace(mod, " ")
     for particle in _PLACE_STRIP_PARTICLES:
@@ -445,9 +446,11 @@ def _extract_nearby_place(question: str) -> str | None:
     for w in text.split():
         if len(w) < 2:
             continue
-        # 조사 제거 후 비장소 단어 체크
         root = _KO_JOSA.sub("", w)
         if root in _NON_PLACE_ROOTS or w in _NON_PLACE_ROOTS:
+            continue
+        # 동사 어미로 끝나는 단어는 장소명이 아님 (해줘, 해주세, 세요 등)
+        if re.search(r"(?:줘|해|주세|세요)$", root):
             continue
         words.append(w)
     return words[0] if words else None
