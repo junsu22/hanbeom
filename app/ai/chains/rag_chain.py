@@ -30,18 +30,13 @@ async def run_rag(
     """RAG 파이프라인 실행 (동기 응답)."""
     # 날씨 쿼리 → GPS 필수 (지역마다 다름)
     if _is_weather_query(question):
-        korean = _is_korean_text(question)
+        lang = _detect_lang(question)
+        i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
         if lat is not None and lng is not None:
-            weather = await _get_weather(lat, lng, korean=korean)
+            weather = await _get_weather(lat, lng, lang=lang)
             if weather:
-                title = "**현재 위치 날씨** 🌍" if korean else "**Weather at your location** 🌍"
-                return {"answer": f"{title}\n\n{weather}", "sources": [], "intent": "rag"}
-        msg = (
-            "📍 날씨를 알려드리려면 GPS 버튼을 눌러 위치를 공유해 주세요!\n한국은 지역마다 날씨가 달라서 현재 위치가 필요해요 🐯"
-            if korean else
-            "📍 Please tap the GPS button to share your location!\nWeather varies across Korea, so I need your exact location 🐯"
-        )
-        return {"answer": msg, "sources": [], "intent": "rag"}
+                return {"answer": f"{i18n['title']}\n\n{weather}", "sources": [], "intent": "rag"}
+        return {"answer": i18n["no_gps"], "sources": [], "intent": "rag"}
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
     if lat is not None and lng is not None and _is_location_query(question):
@@ -128,19 +123,14 @@ async def run_rag_stream(
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
     # 날씨 쿼리 → GPS 필수
     if _is_weather_query(question):
-        korean = _is_korean_text(question)
+        lang = _detect_lang(question)
+        i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
         if lat is not None and lng is not None:
-            weather = await _get_weather(lat, lng, korean=korean)
+            weather = await _get_weather(lat, lng, lang=lang)
             if weather:
-                title = "**현재 위치 날씨** 🌍" if korean else "**Weather at your location** 🌍"
-                yield f"{title}\n\n{weather}"
+                yield f"{i18n['title']}\n\n{weather}"
                 return
-        msg = (
-            "📍 날씨를 알려드리려면 GPS 버튼을 눌러 위치를 공유해 주세요!\n한국은 지역마다 날씨가 달라서 현재 위치가 필요해요 🐯"
-            if korean else
-            "📍 Please tap the GPS button to share your location!\nWeather varies across Korea, so I need your exact location 🐯"
-        )
-        yield msg
+        yield i18n["no_gps"]
         return
 
     # GPS 좌표 + 장소 쿼리 → classify_intent 스킵, 카카오 로컬 직접 검색
@@ -332,28 +322,107 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
 
 
 _WEATHER_KEYWORDS = [
-    "날씨", "weather", "temperature", "온도", "기온", "비", "rain",
-    "우산", "umbrella", "더워", "추워", "hot", "cold", "humid", "습도",
-    "forecast", "예보", "흐려", "맑아", "눈", "snow", "맑음", "흐림",
+    # 한국어
+    "날씨", "기온", "온도", "비", "우산", "더워", "추워", "습도", "예보", "흐려", "맑아", "눈", "맑음", "흐림",
+    # English
+    "weather", "temperature", "rain", "umbrella", "hot", "cold", "humid", "forecast", "snow",
+    # 日本語
+    "天気", "気温", "雨", "傘", "暑い", "寒い", "湿度", "予報", "雪",
+    # 中文
+    "天气", "气温", "下雨", "雨伞", "热", "冷", "湿度", "预报", "下雪",
+    # ภาษาไทย
+    "อากาศ", "อุณหภูมิ", "ฝน", "ร่ม", "ร้อน", "หนาว", "ความชื้น", "พยากรณ์", "หิมะ",
 ]
 
-_WMO_EN: dict[int, str] = {
-    0: "☀️ Clear sky", 1: "🌤️ Mainly clear", 2: "⛅ Partly cloudy", 3: "☁️ Overcast",
-    45: "🌫️ Foggy", 48: "🌫️ Icy fog",
-    51: "🌦️ Light drizzle", 53: "🌦️ Drizzle", 55: "🌧️ Heavy drizzle",
-    61: "🌧️ Light rain", 63: "🌧️ Rain", 65: "🌧️ Heavy rain",
-    71: "🌨️ Light snow", 73: "❄️ Snow", 75: "❄️ Heavy snow",
-    80: "🌦️ Light showers", 81: "🌧️ Showers", 82: "⛈️ Heavy showers",
-    95: "⛈️ Thunderstorm", 96: "⛈️ Thunderstorm with hail",
+_WMO_LABELS: dict[str, dict[int, str]] = {
+    "en": {
+        0: "☀️ Clear sky", 1: "🌤️ Mainly clear", 2: "⛅ Partly cloudy", 3: "☁️ Overcast",
+        45: "🌫️ Foggy", 48: "🌫️ Icy fog",
+        51: "🌦️ Light drizzle", 53: "🌦️ Drizzle", 55: "🌧️ Heavy drizzle",
+        61: "🌧️ Light rain", 63: "🌧️ Rain", 65: "🌧️ Heavy rain",
+        71: "🌨️ Light snow", 73: "❄️ Snow", 75: "❄️ Heavy snow",
+        80: "🌦️ Light showers", 81: "🌧️ Showers", 82: "⛈️ Heavy showers",
+        95: "⛈️ Thunderstorm", 96: "⛈️ Thunderstorm with hail",
+    },
+    "ko": {
+        0: "☀️ 맑음", 1: "🌤️ 대체로 맑음", 2: "⛅ 구름 조금", 3: "☁️ 흐림",
+        45: "🌫️ 안개", 48: "🌫️ 짙은 안개",
+        51: "🌦️ 가벼운 이슬비", 53: "🌦️ 이슬비", 55: "🌧️ 강한 이슬비",
+        61: "🌧️ 가벼운 비", 63: "🌧️ 비", 65: "🌧️ 강한 비",
+        71: "🌨️ 가벼운 눈", 73: "❄️ 눈", 75: "❄️ 폭설",
+        80: "🌦️ 소나기", 81: "🌧️ 강한 소나기", 82: "⛈️ 매우 강한 소나기",
+        95: "⛈️ 뇌우", 96: "⛈️ 우박 동반 뇌우",
+    },
+    "ja": {
+        0: "☀️ 晴れ", 1: "🌤️ 概ね晴れ", 2: "⛅ 一部曇り", 3: "☁️ 曇り",
+        45: "🌫️ 霧", 48: "🌫️ 着氷性の霧",
+        51: "🌦️ 小雨", 53: "🌦️ 霧雨", 55: "🌧️ 強い霧雨",
+        61: "🌧️ 小雨", 63: "🌧️ 雨", 65: "🌧️ 大雨",
+        71: "🌨️ 小雪", 73: "❄️ 雪", 75: "❄️ 大雪",
+        80: "🌦️ にわか雨", 81: "🌧️ 強いにわか雨", 82: "⛈️ 激しいにわか雨",
+        95: "⛈️ 雷雨", 96: "⛈️ ひょうを伴う雷雨",
+    },
+    "zh": {
+        0: "☀️ 晴天", 1: "🌤️ 大部晴天", 2: "⛅ 局部多云", 3: "☁️ 多云",
+        45: "🌫️ 有雾", 48: "🌫️ 冻雾",
+        51: "🌦️ 小毛毛雨", 53: "🌦️ 毛毛雨", 55: "🌧️ 大毛毛雨",
+        61: "🌧️ 小雨", 63: "🌧️ 中雨", 65: "🌧️ 大雨",
+        71: "🌨️ 小雪", 73: "❄️ 中雪", 75: "❄️ 大雪",
+        80: "🌦️ 阵雨", 81: "🌧️ 强阵雨", 82: "⛈️ 暴雨",
+        95: "⛈️ 雷暴", 96: "⛈️ 冰雹雷暴",
+    },
+    "th": {
+        0: "☀️ ท้องฟ้าแจ่มใส", 1: "🌤️ ส่วนใหญ่แจ่มใส", 2: "⛅ มีเมฆบางส่วน", 3: "☁️ มีเมฆมาก",
+        45: "🌫️ มีหมอก", 48: "🌫️ หมอกเยือกแข็ง",
+        51: "🌦️ ฝนปรอยเบา", 53: "🌦️ ฝนปรอย", 55: "🌧️ ฝนปรอยหนัก",
+        61: "🌧️ ฝนเบา", 63: "🌧️ ฝนปานกลาง", 65: "🌧️ ฝนหนัก",
+        71: "🌨️ หิมะเบา", 73: "❄️ หิมะ", 75: "❄️ หิมะหนัก",
+        80: "🌦️ ฝนตกเป็นห้วง", 81: "🌧️ ฝนตกหนักเป็นห้วง", 82: "⛈️ ฝนตกหนักมาก",
+        95: "⛈️ พายุฝนฟ้าคะนอง", 96: "⛈️ พายุลูกเห็บ",
+    },
 }
-_WMO_KR: dict[int, str] = {
-    0: "☀️ 맑음", 1: "🌤️ 대체로 맑음", 2: "⛅ 구름 조금", 3: "☁️ 흐림",
-    45: "🌫️ 안개", 48: "🌫️ 짙은 안개",
-    51: "🌦️ 가벼운 이슬비", 53: "🌦️ 이슬비", 55: "🌧️ 강한 이슬비",
-    61: "🌧️ 가벼운 비", 63: "🌧️ 비", 65: "🌧️ 강한 비",
-    71: "🌨️ 가벼운 눈", 73: "❄️ 눈", 75: "❄️ 폭설",
-    80: "🌦️ 소나기", 81: "🌧️ 강한 소나기", 82: "⛈️ 매우 강한 소나기",
-    95: "⛈️ 뇌우", 96: "⛈️ 우박 동반 뇌우",
+
+_WEATHER_I18N: dict[str, dict[str, object]] = {
+    "en": {
+        "title": "**Weather at your location** 🌍",
+        "feels": "feels like", "humidity": "Humidity", "wind": "Wind",
+        "umbrella": " — ☔ Bring an umbrella!",
+        "forecast": "\n**3-Day Forecast**",
+        "days": ["Today", "Tomorrow", "Day 3"],
+        "no_gps": "📍 Please tap the GPS button to share your location!\nWeather varies across Korea, so I need your exact location 🐯",
+    },
+    "ko": {
+        "title": "**현재 위치 날씨** 🌍",
+        "feels": "체감", "humidity": "습도", "wind": "바람",
+        "umbrella": " — ☔ 우산 챙기세요!",
+        "forecast": "\n**3일 예보**",
+        "days": ["오늘", "내일", "모레"],
+        "no_gps": "📍 날씨를 알려드리려면 GPS 버튼을 눌러 위치를 공유해 주세요!\n한국은 지역마다 날씨가 달라서 현재 위치가 필요해요 🐯",
+    },
+    "ja": {
+        "title": "**現在地の天気** 🌍",
+        "feels": "体感", "humidity": "湿度", "wind": "風速",
+        "umbrella": " — ☔ 傘を持ってください！",
+        "forecast": "\n**3日間予報**",
+        "days": ["今日", "明日", "明後日"],
+        "no_gps": "📍 GPSボタンを押して現在地を共有してください！\n韓国は地域によって天気が異なります 🐯",
+    },
+    "zh": {
+        "title": "**当前位置天气** 🌍",
+        "feels": "体感", "humidity": "湿度", "wind": "风速",
+        "umbrella": " — ☔ 请带雨伞！",
+        "forecast": "\n**3天预报**",
+        "days": ["今天", "明天", "后天"],
+        "no_gps": "📍 请点击GPS按钮分享您的位置！\n韩国各地天气不同 🐯",
+    },
+    "th": {
+        "title": "**สภาพอากาศที่ตำแหน่งของคุณ** 🌍",
+        "feels": "รู้สึก", "humidity": "ความชื้น", "wind": "ลม",
+        "umbrella": " — ☔ อย่าลืมพกร่ม!",
+        "forecast": "\n**พยากรณ์ 3 วัน**",
+        "days": ["วันนี้", "พรุ่งนี้", "มะรืน"],
+        "no_gps": "📍 กรุณากดปุ่ม GPS เพื่อแชร์ตำแหน่งของคุณ!\nสภาพอากาศในเกาหลีแตกต่างกันตามภูมิภาค 🐯",
+    },
 }
 
 _OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
@@ -364,22 +433,29 @@ def _is_weather_query(question: str) -> bool:
     return any(kw in question.lower() for kw in _WEATHER_KEYWORDS)
 
 
-def _is_korean_text(text: str) -> bool:
-    return any('가' <= c <= '힣' for c in text)
+def _detect_lang(text: str) -> str:
+    """5개 지원 언어 감지: ko, ja, zh, th, en"""
+    if any('฀' <= c <= '๿' for c in text):
+        return "th"
+    if any('぀' <= c <= 'ヿ' for c in text):
+        return "ja"
+    if any('가' <= c <= '힣' for c in text):
+        return "ko"
+    if any('一' <= c <= '龯' for c in text):
+        return "zh"
+    return "en"
 
 
-async def _get_weather(lat: float, lng: float, korean: bool = False) -> str:
+async def _get_weather(lat: float, lng: float, lang: str = "en") -> str:
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             resp = await client.get(
                 _OPEN_METEO_URL,
                 params={
-                    "latitude": lat,
-                    "longitude": lng,
+                    "latitude": lat, "longitude": lng,
                     "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation",
                     "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
-                    "timezone": "Asia/Seoul",
-                    "forecast_days": 3,
+                    "timezone": "Asia/Seoul", "forecast_days": 3,
                 },
             )
         if resp.status_code != 200:
@@ -395,45 +471,27 @@ async def _get_weather(lat: float, lng: float, korean: bool = False) -> str:
         wmo = cur.get("weather_code", 0)
         precip = cur.get("precipitation", 0) or 0
 
-        wmo_map = _WMO_KR if korean else _WMO_EN
+        i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
+        wmo_map = _WMO_LABELS.get(lang, _WMO_LABELS["en"])
         cond = wmo_map.get(wmo, "🌡️")
+        umbrella = i18n["umbrella"] if precip > 0 or wmo in _RAINY_CODES else ""
 
-        if korean:
-            umbrella = " — ☔ 우산 챙기세요!" if precip > 0 or wmo in _RAINY_CODES else ""
-            lines = [
-                f"{cond}{umbrella}",
-                f"🌡️ **{temp}°C** (체감 {feels}°C)",
-                f"💧 습도 {humidity}% · 💨 바람 {wind} km/h",
-            ]
-            if daily:
-                lines.append("\n**3일 예보**")
-                max_t = daily.get("temperature_2m_max", [])
-                min_t = daily.get("temperature_2m_min", [])
-                wcodes = daily.get("weather_code", [])
-                psum = daily.get("precipitation_sum", [])
-                labels = ["오늘", "내일", "모레"]
-                for i in range(min(3, len(max_t))):
-                    icon = wmo_map.get(wcodes[i], "🌡️").split()[0]
-                    rain = " ☔" if (psum[i] or 0) > 0.5 else ""
-                    lines.append(f"{labels[i]}: {icon} {min_t[i]}°~{max_t[i]}°C{rain}")
-        else:
-            umbrella = " — ☔ Bring an umbrella!" if precip > 0 or wmo in _RAINY_CODES else ""
-            lines = [
-                f"{cond}{umbrella}",
-                f"🌡️ **{temp}°C** (feels like {feels}°C)",
-                f"💧 Humidity {humidity}% · 💨 Wind {wind} km/h",
-            ]
-            if daily:
-                lines.append("\n**3-Day Forecast**")
-                max_t = daily.get("temperature_2m_max", [])
-                min_t = daily.get("temperature_2m_min", [])
-                wcodes = daily.get("weather_code", [])
-                psum = daily.get("precipitation_sum", [])
-                labels = ["Today", "Tomorrow", "Day 3"]
-                for i in range(min(3, len(max_t))):
-                    icon = wmo_map.get(wcodes[i], "🌡️").split()[0]
-                    rain = " ☔" if (psum[i] or 0) > 0.5 else ""
-                    lines.append(f"{labels[i]}: {icon} {min_t[i]}°~{max_t[i]}°C{rain}")
+        lines = [
+            f"{cond}{umbrella}",
+            f"🌡️ **{temp}°C** ({i18n['feels']} {feels}°C)",
+            f"💧 {i18n['humidity']} {humidity}% · 💨 {i18n['wind']} {wind} km/h",
+        ]
+
+        if daily:
+            lines.append(i18n["forecast"])
+            max_t = daily.get("temperature_2m_max", [])
+            min_t = daily.get("temperature_2m_min", [])
+            wcodes = daily.get("weather_code", [])
+            psum = daily.get("precipitation_sum", [])
+            for i in range(min(3, len(max_t))):
+                icon = wmo_map.get(wcodes[i], "🌡️").split()[0]
+                rain = " ☔" if (psum[i] or 0) > 0.5 else ""
+                lines.append(f"{i18n['days'][i]}: {icon} {min_t[i]}°~{max_t[i]}°C{rain}")
 
         return "\n".join(lines)
     except Exception:
