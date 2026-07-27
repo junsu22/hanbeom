@@ -1,8 +1,10 @@
 """메인 RAG 체인: Intent 분류 → 검색 → 생성 → 품질 검증 통합. v2"""
 
 from collections.abc import AsyncGenerator
-
+from datetime import datetime
+import math
 import os
+import re
 
 import httpx
 from langchain_core.documents import Document
@@ -28,6 +30,20 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
+    # 택시 요금 쿼리 → OSRM 경로 + 서울 표준 요금 계산
+    if _is_taxi_query(question):
+        lang = _detect_lang(question)
+        i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
+        if lat is None or lng is None:
+            return {"answer": i18n_t["no_gps"], "sources": [], "intent": "rag"}
+        dest_text = _extract_dest_text(question)
+        dest_coords = await _geocode_place(dest_text)
+        if dest_coords:
+            route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
+            result = _calc_taxi_fare(*route)
+            return {"answer": _format_taxi_result(dest_text, result, lang), "sources": [], "intent": "rag"}
+        return {"answer": i18n_t["no_dest"], "sources": [], "intent": "rag"}
+
     # 날씨 쿼리 → GPS 필수 (지역마다 다름)
     if _is_weather_query(question):
         lang = _detect_lang(question)
@@ -121,6 +137,23 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    # 택시 요금 쿼리 → OSRM 경로 + 서울 표준 요금 계산
+    if _is_taxi_query(question):
+        lang = _detect_lang(question)
+        i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
+        if lat is None or lng is None:
+            yield i18n_t["no_gps"]
+            return
+        dest_text = _extract_dest_text(question)
+        dest_coords = await _geocode_place(dest_text)
+        if dest_coords:
+            route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
+            result = _calc_taxi_fare(*route)
+            yield _format_taxi_result(dest_text, result, lang)
+        else:
+            yield i18n_t["no_dest"]
+        return
+
     # 날씨 쿼리 → GPS 필수
     if _is_weather_query(question):
         lang = _detect_lang(question)
@@ -508,3 +541,189 @@ async def _is_high_risk(question: str) -> bool:
         "개인정보", "유출", "비밀번호", "보안",
     ]
     return any(kw in question for kw in high_risk_keywords)
+
+
+# ─── 택시 요금 계산 ───────────────────────────────────────────────────────────
+
+_TAXI_KEYWORDS = [
+    "택시비", "택시 요금", "택시",
+    "taxi fare", "taxi", "cab fare", "cab",
+    "タクシー代", "タクシー料金", "タクシー",
+    "出租车费", "打车费", "出租车", "打车", "计程车",
+    "ค่าแท็กซี่", "แท็กซี่",
+]
+_TAXI_COST_KEYWORDS = [
+    "요금", "얼마", "fare", "cost", "how much", "料金", "いくら", "费用", "多少", "ค่า",
+]
+_TAXI_DEST_MARKERS = ["까지", "to ", "まで", "到", "去", "ไป"]
+
+_TAXI_I18N: dict[str, dict] = {
+    "en": {
+        "title": "🚕 Taxi Fare Estimate",
+        "to": "Destination", "distance": "Distance", "duration": "Est. time", "min": " min",
+        "fare": "Estimated fare",
+        "note": "Based on Seoul standard rates (2024). Actual fare may vary by city/region.",
+        "night": "🌙 Night surcharge (23:00–04:00) included",
+        "tip": "💡 Use **Kakao T** or **UT** app to call a taxi!",
+        "no_dest": "📍 Where are you going? (e.g. 'taxi to Gangnam')",
+        "no_gps": "📍 Please tap the GPS button!\nI'll calculate the fare from your current location 🐯",
+    },
+    "ko": {
+        "title": "🚕 택시 요금 안내",
+        "to": "목적지", "distance": "거리", "duration": "예상 시간", "min": "분",
+        "fare": "예상 요금",
+        "note": "서울 표준 요금 기준 (2024). 지역마다 다를 수 있어요.",
+        "night": "🌙 야간 할증(23:00~04:00) 포함",
+        "tip": "💡 **카카오T** 또는 **UT** 앱으로 택시를 부르세요!",
+        "no_dest": "📍 어디로 가시나요? (예: '강남까지 택시비')",
+        "no_gps": "📍 GPS 버튼을 눌러주세요!\n현재 위치에서 요금을 계산할게요 🐯",
+    },
+    "ja": {
+        "title": "🚕 タクシー料金の目安",
+        "to": "目的地", "distance": "距離", "duration": "所要時間", "min": "分",
+        "fare": "料金目安",
+        "note": "ソウル標準料金基準 (2024)。地域により異なる場合があります。",
+        "night": "🌙 深夜割増(23:00〜04:00)込み",
+        "tip": "💡 **Kakao T** または **UT** アプリでタクシーを呼べます！",
+        "no_dest": "📍 どこへ行きますか？(例：「江南までタクシー代」)",
+        "no_gps": "📍 GPSボタンを押してください！\n現在地から料金を計算します 🐯",
+    },
+    "zh": {
+        "title": "🚕 打车费用估算",
+        "to": "目的地", "distance": "距离", "duration": "预计时间", "min": "分钟",
+        "fare": "预计费用",
+        "note": "基于首尔标准费率 (2024)，实际费用因地区而异。",
+        "night": "🌙 深夜加价(23:00~04:00)已计入",
+        "tip": "💡 使用 **Kakao T** 或 **UT** 应用叫出租车！",
+        "no_dest": "📍 您要去哪里？(例如：「打车去江南」)",
+        "no_gps": "📍 请点击GPS按钮！\n我将从您的当前位置计算费用 🐯",
+    },
+    "th": {
+        "title": "🚕 ค่าแท็กซี่โดยประมาณ",
+        "to": "ปลายทาง", "distance": "ระยะทาง", "duration": "เวลาโดยประมาณ", "min": "นาที",
+        "fare": "ค่าโดยสารโดยประมาณ",
+        "note": "อ้างอิงอัตราค่าโดยสารมาตรฐานโซล (2024) อาจแตกต่างตามพื้นที่",
+        "night": "🌙 ค่าบริการกลางคืน (23:00–04:00) รวมแล้ว",
+        "tip": "💡 ใช้แอป **Kakao T** หรือ **UT** เรียกแท็กซี่ได้เลย!",
+        "no_dest": "📍 คุณต้องการไปที่ไหน? (เช่น 'แท็กซี่ไปกังนัม')",
+        "no_gps": "📍 กรุณากดปุ่ม GPS!\nฉันจะคำนวณค่าโดยสารจากตำแหน่งปัจจุบันของคุณ 🐯",
+    },
+}
+
+_OSRM_URL = "http://router.project-osrm.org/route/v1/driving"
+
+
+def _is_taxi_query(question: str) -> bool:
+    q = question.lower()
+    if any(kw in q for kw in _TAXI_KEYWORDS):
+        return True
+    return any(c in q for c in _TAXI_COST_KEYWORDS) and any(d in q for d in _TAXI_DEST_MARKERS)
+
+
+def _extract_dest_text(question: str) -> str:
+    """질문에서 목적지 텍스트 추출."""
+    remove_words = sorted([
+        "택시비", "택시 요금", "택시", "요금", "얼마나", "얼마야", "얼마예요", "얼마",
+        "taxi fare", "taxi", "cab fare", "cab", "fare", "cost", "how much",
+        "タクシー代", "タクシー料金", "タクシー", "料金", "いくら",
+        "出租车费", "打车费", "出租车", "打车", "计程车", "费用", "多少钱", "多少",
+        "ค่าแท็กซี่", "แท็กซี่", "ค่า",
+    ], key=len, reverse=True)
+
+    q = question
+    for w in remove_words:
+        q = q.replace(w, " ")
+    q = re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
+
+    m = re.search(r'에서\s*(.+?)\s*까지', q)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r'(.+?)\s*까지', q)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r'\bto\s+(.+?)(?:\?|$|\.)', q, re.IGNORECASE)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r'(.+?)まで', q)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r'(?:到|去)(.+?)(?:\?|$)', q)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r'ไป(.+?)(?:\?|$)', q)
+    if m:
+        return m.group(1).strip()
+    return q.strip()
+
+
+async def _geocode_place(place: str) -> tuple[float, float] | None:
+    """Kakao 키워드 검색으로 장소명 → (lat, lng) 변환."""
+    if not _KAKAO_REST_API_KEY or not place.strip():
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(
+                _KAKAO_API_URL,
+                params={"query": place, "size": 1},
+                headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+            )
+        docs = resp.json().get("documents", [])
+        if docs:
+            return float(docs[0]["y"]), float(docs[0]["x"])
+    except Exception:
+        pass
+    return None
+
+
+async def _get_route(lat1: float, lng1: float, lat2: float, lng2: float) -> tuple[int, int]:
+    """OSRM으로 도로 거리(m)와 소요 시간(초) 반환. 실패 시 직선거리 × 1.35 추정."""
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            resp = await client.get(
+                f"{_OSRM_URL}/{lng1},{lat1};{lng2},{lat2}",
+                params={"overview": "false"},
+            )
+        if resp.status_code == 200:
+            routes = resp.json().get("routes", [])
+            if routes:
+                return int(routes[0]["distance"]), int(routes[0]["duration"])
+    except Exception:
+        pass
+
+    # Haversine fallback
+    φ1, φ2 = math.radians(lat1), math.radians(lat2)
+    dφ, dλ = math.radians(lat2 - lat1), math.radians(lng2 - lng1)
+    a = math.sin(dφ / 2) ** 2 + math.cos(φ1) * math.cos(φ2) * math.sin(dλ / 2) ** 2
+    dist = int(6371000 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)) * 1.35)
+    return dist, int(dist / (25000 / 3600))
+
+
+def _calc_taxi_fare(distance_m: int, duration_s: int) -> dict:
+    """서울 표준 택시 요금 계산 (2024년 기준)."""
+    fare = 4800
+    if distance_m > 1600:
+        fare += ((distance_m - 1600) // 131) * 100
+    hour = datetime.now().hour
+    is_night = hour >= 23 or hour < 4
+    if is_night:
+        fare = int(fare * 1.2)
+    return {
+        "fare": fare,
+        "dist_km": round(distance_m / 1000, 1),
+        "min": max(1, round(duration_s / 60)),
+        "night": is_night,
+    }
+
+
+def _format_taxi_result(dest_name: str, r: dict, lang: str) -> str:
+    i = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
+    night_line = f"\n_{i['night']}_" if r["night"] else ""
+    return (
+        f"## {i['title']}\n\n"
+        f"🏁 **{i['to']}**: {dest_name}\n"
+        f"📏 **{i['distance']}**: {r['dist_km']} km\n"
+        f"⏱️ **{i['duration']}**: ~{r['min']}{i['min']}\n"
+        f"💰 **{i['fare']}**: ₩{r['fare']:,}{night_line}\n\n"
+        f"_{i['note']}_\n\n"
+        f"{i['tip']}"
+    )
