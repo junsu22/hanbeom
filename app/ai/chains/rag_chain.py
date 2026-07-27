@@ -343,18 +343,26 @@ def _extract_header_keyword(question: str) -> str:
     return _clean_kakao_query(question, strip_location_modifiers=True)
 
 
+_PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요"]
+_NON_PLACE_WORDS = {"어디", "여기", "거기", "저기", "이곳", "where", "here", "there"}
+
 def _extract_nearby_place(question: str) -> str | None:
-    """'경복궁 근처 맛집' 패턴에서 장소명 추출. 없으면 None (GPS 사용)."""
+    """질문에서 장소명 추출.
+    '경복궁 근처 맛집' → '경복궁', '정림동 맛집은요?' → '정림동', '맛집 추천해줘요' → None
+    """
+    text = question
+    # 카테고리·위치 키워드, 요청 동사, 수식어 제거
+    for kw in _LOCATION_KEYWORDS:
+        text = text.replace(kw, " ")
+    for verb in _REQUEST_VERBS:
+        text = text.replace(verb, " ")
     for mod in _LOCATION_MODIFIERS:
-        if mod in question:
-            idx = question.index(mod)
-            before = question[:idx].strip()
-            cleaned = _clean_kakao_query(before)
-            for kw in _LOCATION_KEYWORDS:
-                cleaned = cleaned.replace(kw, "").strip()
-            if len(cleaned) >= 2:
-                return cleaned
-    return None
+        text = text.replace(mod, " ")
+    for particle in _PLACE_STRIP_PARTICLES:
+        text = text.replace(particle, " ")
+    text = re.sub(r"[?!.,]", " ", text).strip()
+    words = [w for w in text.split() if len(w) >= 2 and w not in _NON_PLACE_WORDS]
+    return words[0] if words else None
 
 
 _KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
