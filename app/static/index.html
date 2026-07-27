@@ -533,7 +533,11 @@ function renderMarkdown(text) {
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
   t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
 
-  // 5. restore link placeholders — map URLs become colored pill buttons
+  // 5. raw URL auto-link — runs BEFORE restoring placeholders so href attrs don't exist yet
+  t = t.replace(/(https?:\/\/[^\s<"]+)/g,
+    '<a href="$1" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;word-break:break-all;">$1</a>');
+
+  // 6. restore link placeholders — map URLs become colored pill buttons
   t = t.replace(/\x01L(\d+)\x01/g, (_, i) => {
     const {lbl, url} = links[+i];
     if (url.includes('google.com/maps'))
@@ -542,10 +546,6 @@ function renderMarkdown(text) {
       return `<a href="${url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;margin:4px 3px 4px 0;padding:8px 16px;background:#03c75a;color:#fff;border-radius:20px;text-decoration:none;font-size:0.84em;font-weight:600;">${lbl}</a>`;
     return `<a href="${url}" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;">${lbl}</a>`;
   });
-
-  // 6. raw URL auto-link (not already inside href)
-  t = t.replace(/(https?:\/\/[^\s<"]+)/g,
-    '<a href="$1" target="_blank" rel="noopener" style="color:var(--or);text-decoration:underline;word-break:break-all;">$1</a>');
 
   // 7. newlines → <br>
   t = t.replace(/\n/g, '<br>');
