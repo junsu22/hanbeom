@@ -537,6 +537,9 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
 
         if not docs:
             return ""
+        docs = [d for d in docs if "배달" not in d.get("place_name", "") and "배달" not in d.get("category_name", "")]
+        if not docs:
+            return ""
         lines = []
         for d in docs:
             name = d.get("place_name", "")
