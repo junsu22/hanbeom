@@ -77,7 +77,8 @@ async def chat(
 ):
     """동기 답변 엔드포인트."""
     history = [t.model_dump() for t in request.conversation_history]
-    location_context = f"Today is {_date_context(_now_kst())} KST."
+    _now = _now_kst()
+    location_context = f"Today is {_date_context(_now)}, local time {_now.strftime('%H:%M')} KST (Seoul)."
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
     _LANG_INSTRUCTIONS = {
@@ -135,7 +136,8 @@ async def chat_stream(
 
     history = [t.model_dump() for t in request.conversation_history]
     user_id = user.id if user else None
-    location_context = f"Today is {_date_context(_now_kst())} KST."
+    _now = _now_kst()
+    location_context = f"Today is {_date_context(_now)}, local time {_now.strftime('%H:%M')} KST (Seoul)."
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
 
