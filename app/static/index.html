@@ -273,14 +273,14 @@ body {
   <div class="upgrade-card">
     <div class="uc-icon">🐯</div>
     <h2 id="ucTitle">Daily limit reached</h2>
-    <p id="ucBody">You've used your 10 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!</p>
+    <p id="ucBody">You've used your 20 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!</p>
     <button class="btn-upgrade" onclick="startCheckout()" id="ucBtn">✨ Get Unlimited Access</button>
-    <button class="btn-later" onclick="closeUpgradeModal()">Maybe tomorrow</button>
+    <button class="btn-later" id="ucLater" onclick="closeUpgradeModal()">Maybe tomorrow</button>
     <div id="recoverSection" style="margin-top:12px;text-align:center;">
-      <button onclick="toggleRecover()" style="background:none;border:none;color:var(--txt-2);font-size:12px;cursor:pointer;text-decoration:underline;">Already paid? Restore access</button>
+      <button id="ucRestore" onclick="toggleRecover()" style="background:none;border:none;color:var(--txt-2);font-size:12px;cursor:pointer;text-decoration:underline;">Already paid? Restore access</button>
       <div id="recoverForm" style="display:none;margin-top:8px;">
         <input id="recoverEmail" type="email" placeholder="Your payment email" style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:13px;background:var(--bg);color:var(--txt);outline:none;" />
-        <button onclick="recoverAccess()" style="margin-top:6px;width:100%;padding:8px;background:var(--nv);color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;">Restore</button>
+        <button id="ucRestoreBtn" onclick="recoverAccess()" style="margin-top:6px;width:100%;padding:8px;background:var(--nv);color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;">Restore</button>
         <p id="recoverMsg" style="font-size:12px;margin-top:6px;color:var(--txt-2);"></p>
       </div>
     </div>
@@ -417,6 +417,16 @@ const STRINGS = {
     labelEtiq: 'Etiquette 예절',
     placeholder: 'Ask anything... 뭐든 물어보세요!',
     hiReply: 'Hi there! 🐯 Great to meet you!\nWhat can I help you with?',
+    limitTitle: 'Daily limit reached',
+    limitBody: "You've used your 20 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!",
+    limitBtn: '✨ Get Unlimited Access',
+    limitLater: 'Maybe tomorrow',
+    limitRestore: 'Already paid? Restore access',
+    limitRestoreBtn: 'Restore',
+    limitRestorePh: 'Your payment email',
+    limitNotFound: 'No active subscription found for this email.',
+    limitNetErr: 'Network error. Please try again.',
+    limitLooking: 'Looking up...',
   },
   kr: {
     greet: `한국에 오신 걸 환영해요! 🐯\n\n저는 한범이 — 한국 생활 AI 친구예요.\n\n📍 지금 근처 맛집 GPS로 바로 검색\n🚕 택시 요금 미리 계산해드려요\n🚇 지하철·버스 타는 법 안내\n🏛️ 비자·행정 궁금한 것 해결\n🙇 한국 문화·예절 쉽게 설명\n\n아래 버튼 눌러도 되고, 바로 물어봐도 돼요! 🐾`,
@@ -425,6 +435,16 @@ const STRINGS = {
     labelEtiq: '예절 · Etiquette',
     placeholder: '뭐든 물어보세요...',
     hiReply: '안녕하세요! 🐯 반가워요!\n무엇이든 편하게 물어보세요!',
+    limitTitle: '오늘 무료 횟수를 다 썼어요',
+    limitBody: '오늘 20번의 무료 채팅을 모두 사용했어요.<br>내일 다시 오거나 — 무제한으로 업그레이드하세요!',
+    limitBtn: '✨ 무제한 이용하기',
+    limitLater: '내일 올게요',
+    limitRestore: '이미 결제했어요? 복구하기',
+    limitRestoreBtn: '복구',
+    limitRestorePh: '결제 시 사용한 이메일',
+    limitNotFound: '해당 이메일로 등록된 구독을 찾을 수 없어요.',
+    limitNetErr: '네트워크 오류. 다시 시도해주세요.',
+    limitLooking: '확인 중...',
   },
   ja: {
     greet: `韓国へようこそ！ 🐯\n\nハンボムです — 韓国生活のAI友達です。\n\n📍 近くのグルメをGPSで今すぐ検索\n🚕 乗る前にタクシー料金を計算\n🚇 地下鉄・バスの乗り方ガイド\n🏛️ ビザ・行政の疑問を解決\n🙇 韓国文化・マナーをわかりやすく説明\n\n下のボタンか、直接何でも聞いてね！ 🐾`,
@@ -433,6 +453,16 @@ const STRINGS = {
     labelEtiq: 'エチケット',
     placeholder: '何でも聞いてください...',
     hiReply: 'こんにちは！🐯 はじめまして！\n何でも気軽に聞いてくださいね！',
+    limitTitle: '本日の無料チャット上限に達しました',
+    limitBody: '本日20回の無料チャットをすべて使いました。<br>明日また来るか — 無制限プランにアップグレードしてください！',
+    limitBtn: '✨ 無制限で使う',
+    limitLater: '明日また来ます',
+    limitRestore: 'すでに購入済み？アクセスを復元',
+    limitRestoreBtn: '復元する',
+    limitRestorePh: 'お支払い時のメールアドレス',
+    limitNotFound: 'このメールアドレスで有効なサブスクリプションが見つかりません。',
+    limitNetErr: 'ネットワークエラー。もう一度試してください。',
+    limitLooking: '確認中...',
   },
   zh: {
     greet: `欢迎来到韩国！ 🐯\n\n我是汉范 — 你的韩国生活AI朋友。\n\n📍 GPS定位附近餐厅立即搜索\n🚕 提前计算打车费用\n🚇 地铁·公交乘坐指南\n🏛️ 签证·行政问题解答\n🙇 韩国文化·礼仪详细说明\n\n点击下方按钮或直接问我吧！ 🐾`,
@@ -441,6 +471,16 @@ const STRINGS = {
     labelEtiq: '礼仪',
     placeholder: '随时问我...',
     hiReply: '你好！🐯 很高兴认识你！\n有什么我可以帮你的吗？',
+    limitTitle: '今日免费次数已用完',
+    limitBody: '您今天的20次免费聊天已全部使用。<br>明天再来 — 或升级为无限次数！',
+    limitBtn: '✨ 升级无限使用',
+    limitLater: '明天再来',
+    limitRestore: '已付费？恢复访问',
+    limitRestoreBtn: '恢复',
+    limitRestorePh: '付款时使用的邮箱',
+    limitNotFound: '未找到该邮箱对应的有效订阅。',
+    limitNetErr: '网络错误，请重试。',
+    limitLooking: '查询中...',
   },
   th: {
     greet: `ยินดีต้อนรับสู่เกาหลี！ 🐯\n\nฉันชื่อฮันบอม — เพื่อน AI สำหรับชีวิตในเกาหลี\n\n📍 ค้นหาร้านอาหารใกล้คุณด้วย GPS\n🚕 คำนวณค่าแท็กซี่ล่วงหน้า\n🚇 วิธีใช้รถไฟใต้ดิน·รถเมล์\n🏛️ ตอบคำถามวีซ่า·ราชการ\n🙇 อธิบายวัฒนธรรม·มารยาทเกาหลี\n\nกดปุ่มด้านล่างหรือถามได้เลย！ 🐾`,
@@ -449,6 +489,16 @@ const STRINGS = {
     labelEtiq: 'มารยาท',
     placeholder: 'ถามอะไรก็ได้...',
     hiReply: 'สวัสดี！🐯 ยินดีที่ได้รู้จัก！\nถามได้เลยนะ มีฉันช่วยอยู่！',
+    limitTitle: 'ใช้ครบโควต้าวันนี้แล้ว',
+    limitBody: 'คุณใช้แชทฟรี 20 ครั้งวันนี้หมดแล้ว<br>กลับมาพรุ่งนี้ — หรืออัปเกรดเพื่อใช้ไม่จำกัด！',
+    limitBtn: '✨ อัปเกรดใช้ไม่จำกัด',
+    limitLater: 'พรุ่งนี้ค่อยมาใหม่',
+    limitRestore: 'ชำระเงินแล้ว? กู้คืนการเข้าถึง',
+    limitRestoreBtn: 'กู้คืน',
+    limitRestorePh: 'อีเมลที่ใช้ชำระเงิน',
+    limitNotFound: 'ไม่พบการสมัครสมาชิกสำหรับอีเมลนี้',
+    limitNetErr: 'เกิดข้อผิดพลาดเครือข่าย กรุณาลองใหม่',
+    limitLooking: 'กำลังตรวจสอบ...',
   },
 };
 
@@ -699,6 +749,18 @@ function toggleLang() {
   Q('langBtn').textContent = LANG_LABELS[lang];
   renderChips();
   if (greetBubbleEl) greetBubbleEl.textContent = STRINGS[lang].greet;
+  updateModalLang();
+}
+
+function updateModalLang() {
+  const s = STRINGS[lang];
+  Q('ucTitle').textContent = s.limitTitle;
+  Q('ucBody').innerHTML = s.limitBody;
+  Q('ucBtn').textContent = s.limitBtn;
+  Q('ucLater').textContent = s.limitLater;
+  Q('ucRestore').textContent = s.limitRestore;
+  Q('ucRestoreBtn').textContent = s.limitRestoreBtn;
+  Q('recoverEmail').placeholder = s.limitRestorePh;
 }
 
 async function scanMenu(input) {
@@ -847,7 +909,8 @@ async function recoverAccess() {
   const email = Q('recoverEmail').value.trim();
   const msg = Q('recoverMsg');
   if (!email) { msg.textContent = 'Please enter your email.'; return; }
-  msg.textContent = 'Looking up...';
+  const s = STRINGS[lang];
+  msg.textContent = s.limitLooking;
   try {
     const res = await fetch(`/billing/recover?email=${encodeURIComponent(email)}`);
     if (res.ok) {
@@ -858,10 +921,10 @@ async function recoverAccess() {
       await fetchBillingStatus();
       showToast('✅ Access restored!');
     } else {
-      msg.textContent = 'No active subscription found for this email.';
+      msg.textContent = s.limitNotFound;
     }
   } catch {
-    msg.textContent = 'Network error. Please try again.';
+    msg.textContent = s.limitNetErr;
   }
 }
 
