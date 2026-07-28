@@ -24,8 +24,18 @@ _KAKAO_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 _KAKAO_RGEO = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
 
 
+def _now_kst() -> datetime:
+    return datetime.now(_KST)
+
+
+def _date_context(now: datetime) -> str:
+    return now.strftime("%B %d, %Y")
+
+
 async def _get_location_context(lat: float, lng: float) -> str:
-    fallback = f"User has GPS active in Korea (coords: {lat:.4f},{lng:.4f})"
+    now = _now_kst()
+    date_str = _date_context(now)
+    fallback = f"User has GPS active in Korea (coords: {lat:.4f},{lng:.4f}). Today is {date_str} KST."
     if not _KAKAO_KEY:
         return fallback
     try:
@@ -41,8 +51,8 @@ async def _get_location_context(lat: float, lng: float) -> str:
             if docs:
                 d = docs[0]
                 area = f"{d.get('region_2depth_name', '')} {d.get('region_3depth_name', '')}".strip()
-                now = datetime.now(_KST).strftime("%H:%M")
-                return f"near {area}, Seoul, Korea (local time {now} KST)"
+                time_str = now.strftime("%H:%M")
+                return f"near {area}, Seoul, Korea (local time {time_str} KST, today is {date_str})"
     except Exception:
         pass
     return fallback
@@ -65,7 +75,7 @@ async def chat(
 ):
     """동기 답변 엔드포인트."""
     history = [t.model_dump() for t in request.conversation_history]
-    location_context = ""
+    location_context = f"Today is {_date_context(_now_kst())} KST."
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
     _LANG_INSTRUCTIONS = {
@@ -123,7 +133,7 @@ async def chat_stream(
 
     history = [t.model_dump() for t in request.conversation_history]
     user_id = user.id if user else None
-    location_context = ""
+    location_context = f"Today is {_date_context(_now_kst())} KST."
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
 
