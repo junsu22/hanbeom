@@ -252,6 +252,19 @@ body {
 }
 .drawer-q:active,.drawer-q:hover{background:var(--sfc);}
 .drawer-q-arr{color:var(--txt-2);font-size:18px;flex-shrink:0;margin-left:auto;padding-left:8px;}
+.drawer-back{
+  width:28px;height:28px;border:none;background:none;cursor:pointer;
+  font-size:20px;color:var(--txt-2);display:none;align-items:center;
+  justify-content:center;line-height:1;flex-shrink:0;padding:0;
+}
+.drawer-section-card{
+  width:100%;padding:15px 16px;border:none;background:none;text-align:left;
+  font-size:14px;font-weight:600;color:var(--txt);cursor:pointer;
+  font-family:inherit;display:flex;align-items:center;
+  border-bottom:1px solid var(--bdr);transition:background .12s;
+}
+.drawer-section-card:active,.drawer-section-card:hover{background:var(--sfc);}
+.drawer-section-desc{font-size:11.5px;font-weight:400;color:var(--txt-2);margin-top:2px;}
 </style>
 
 <div class="phone" id="phone">
@@ -301,6 +314,7 @@ body {
   <div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeDrawer()">
     <div class="drawer">
       <div class="drawer-hdr">
+        <button class="drawer-back" id="drawerBack">‹</button>
         <span class="drawer-title" id="drawerTitle"></span>
         <button class="drawer-close" onclick="closeDrawer()">✕</button>
       </div>
@@ -441,53 +455,188 @@ const CHIPS_ETIQ = [
 const QUESTION_SHEETS = {
   food: {
     label:{en:'🍜 Food',kr:'🍜 음식',ja:'🍜 グルメ',zh:'🍜 美食',th:'🍜 ร้านอาหาร'},
-    qs:{
-      en:['Must-try foods in Korea?','What is 치킨 (Korean fried chicken)?','How do I eat 삼겹살 (Korean BBQ)?','What is 떡볶이?','What is 김치찌개?','What is 비빔밥?','What is 냉면?','What is 김밥?','Korean street food recommendations?','What to eat at a Korean convenience store?'],
-      kr:['한국에서 꼭 먹어야 할 음식은?','🍗 치킨이 뭐예요?','🥩 삼겹살 어떻게 먹어요?','🌶️ 떡볶이가 뭐예요?','🍲 김치찌개가 뭐예요?','🍚 비빔밥이 뭐예요?','🍜 냉면이 뭐예요?','🍙 김밥이 뭐예요?','한국 길거리 음식 뭐가 맛있어요?','편의점에서 뭐 먹으면 좋아요?'],
-      ja:['韓国で絶対食べるべき料理は？','🍗 チキンって何？','🥩 サムギョプサルの食べ方は？','🌶️ トッポッキって何？','🍲 キムチチゲって何？','🍚 ビビンバって何？','🍜 冷麺って何？','🍙 キンパって何？','韓国の屋台フードは？','コンビニで何を食べる？'],
-      zh:['韩国必吃的美食有哪些？','🍗 韩国炸鸡是什么？','🥩 三层肉怎么吃？','🌶️ 炒年糕是什么？','🍲 泡菜汤是什么？','🍚 拌饭是什么？','🍜 冷面是什么？','🍙 紫菜包饭是什么？','韩国街头小吃推荐','便利店吃什么好？'],
-      th:['อาหารที่ต้องลองในเกาหลี?','🍗 ไก่ทอดเกาหลีคืออะไร?','🥩 ซัมกยอปซัลกินยังไง?','🌶️ ต็อกบกกีคืออะไร?','🍲 กิมจิจิเกคืออะไร?','🍚 บิบิมบับคืออะไร?','🍜 แนงมยอนคืออะไร?','🍙 กิมบับคืออะไร?','อาหารข้างถนนที่ควรลองในเกาหลี','กินอะไรที่ร้านสะดวกซื้อดี?'],
-    },
+    sections:[
+      {
+        label:{en:'🍗 Meat & Chicken',kr:'🍗 고기·치킨',ja:'🍗 お肉・チキン',zh:'🍗 肉·炸鸡',th:'🍗 เนื้อ·ไก่'},
+        qs:{
+          en:['How do I eat 삼겹살 (Korean BBQ)?','Does the restaurant grill the meat for me?','What is 치맥 (chimaek)?','What is 치킨 (Korean fried chicken)?','How to order chicken delivery in Korea?'],
+          kr:['삼겹살 어떻게 먹어요?','직원이 구워줘요, 직접 구워요?','치맥이 뭐예요?','한국 치킨이 뭐예요?','치킨 배달 어떻게 시켜요?'],
+          ja:['サムギョプサルの食べ方は？','店員が焼いてくれるの？','チメクって何？','韓国チキンって何？','チキンのデリバリーは？'],
+          zh:['三层肉怎么吃？','服务员会帮烤肉吗？','炸鸡啤酒（치맥）是什么？','韩国炸鸡是什么？','怎么点外卖炸鸡？'],
+          th:['ซัมกยอปซัลกินยังไง?','พนักงานย่างเนื้อให้ไหม?','ชิแมกคืออะไร?','ไก่ทอดเกาหลีคืออะไร?','สั่งเดลิเวอรีไก่ยังไง?'],
+        },
+      },
+      {
+        label:{en:'🌶️ Street Food',kr:'🌶️ 길거리음식',ja:'🌶️ 屋台フード',zh:'🌶️ 街头小吃',th:'🌶️ อาหารข้างถนน'},
+        qs:{
+          en:['Korean street food recommendations?','What is 떡볶이?','What is a Korean hotdog?','What is 튀김?','How much do street foods cost?'],
+          kr:['한국 길거리 음식 뭐가 맛있어요?','떡볶이가 뭐예요?','핫도그가 뭐예요?','튀김이 뭐예요?','길거리 음식 얼마예요?'],
+          ja:['韓国の屋台フードのおすすめは？','トッポッキって何？','韓国のホットドッグって？','テンプラって何？','屋台フードはいくら？'],
+          zh:['韩国街头小吃推荐？','炒年糕是什么？','韩式热狗是什么？','炸物是什么？','街头小吃多少钱？'],
+          th:['อาหารข้างถนนที่ควรลองในเกาหลี?','ต็อกบกกีคืออะไร?','ฮอตด็อกเกาหลีคืออะไร?','ทวีกิมคืออะไร?','อาหารข้างถนนราคาเท่าไหร่?'],
+        },
+      },
+      {
+        label:{en:'🏪 Convenience Store',kr:'🏪 편의점·카페',ja:'🏪 コンビニ・カフェ',zh:'🏪 便利店·咖啡',th:'🏪 ร้านสะดวกซื้อ·คาเฟ่'},
+        qs:{
+          en:['What to eat at a Korean convenience store?','Best convenience store snacks?','Korean café recommendations?','What is 삼각김밥?','How to use the microwave at a Korean convenience store?'],
+          kr:['편의점에서 뭐 먹으면 좋아요?','편의점 추천 간식은요?','한국 카페 추천해줘요','삼각김밥이 뭐예요?','편의점 전자레인지 어떻게 써요?'],
+          ja:['コンビニで何を食べる？','コンビニのおすすめ軽食は？','韓国カフェのおすすめは？','おにぎりって何？','コンビニの電子レンジの使い方は？'],
+          zh:['便利店吃什么好？','便利店零食推荐？','韩国咖啡厅推荐？','三角饭团是什么？','怎么用便利店微波炉？'],
+          th:['กินอะไรที่ร้านสะดวกซื้อดี?','ขนมแนะนำที่ร้านสะดวกซื้อ?','คาเฟ่เกาหลีแนะนำ?','ซัมกักกิมบับคืออะไร?','ใช้ไมโครเวฟที่ร้านสะดวกซื้อยังไง?'],
+        },
+      },
+      {
+        label:{en:'🍽️ More Korean Food',kr:'🍽️ 한식 더보기',ja:'🍽️ 韓国料理もっと',zh:'🍽️ 更多韩国美食',th:'🍽️ อาหารเกาหลีเพิ่มเติม'},
+        qs:{
+          en:['Must-try Korean foods?','What is 김치찌개?','What is 비빔밥?','What is 냉면?','What is 김밥?','What is 빙수?'],
+          kr:['한국에서 꼭 먹어야 할 음식은?','김치찌개가 뭐예요?','비빔밥이 뭐예요?','냉면이 뭐예요?','김밥이 뭐예요?','빙수가 뭐예요?'],
+          ja:['韓国の必食グルメは？','キムチチゲって何？','ビビンバって何？','冷麺って何？','キンパって何？','かき氷って何？'],
+          zh:['韩国必吃美食有哪些？','泡菜汤是什么？','拌饭是什么？','冷面是什么？','紫菜包饭是什么？','刨冰是什么？'],
+          th:['อาหารที่ต้องลองในเกาหลี?','กิมจิจิเกคืออะไร?','บิบิมบับคืออะไร?','แนงมยอนคืออะไร?','กิมบับคืออะไร?','บิงซูคืออะไร?'],
+        },
+      },
+    ],
   },
   transport: {
-    label:{en:'🚇 Getting Around',kr:'🚇 교통카드',ja:'🚇 交通',zh:'🚇 交通',th:'🚇 การเดินทาง'},
-    qs:{
-      en:['How do I charge my T-money card?','How do I take the subway?','How much does a taxi cost?','How do I use KakaoTaxi?','How do buses work in Korea?','How to get from the airport to Seoul?'],
-      kr:['교통카드 어떻게 충전해요?','지하철 어떻게 타요?','택시 요금 얼마나 해요?','카카오택시 어떻게 써요?','버스는 어떻게 타요?','공항에서 서울 어떻게 가요?'],
-      ja:['Tマネーの充電方法は？','地下鉄の乗り方は？','タクシー料金は？','カカオタクシーの使い方？','バスの乗り方は？','空港からソウルへの行き方？'],
-      zh:['如何充值T-money卡？','怎么坐地铁？','打车多少钱？','怎么用KakaoTaxi？','怎么坐公交车？','怎么从机场去首尔？'],
-      th:['เติมเงินบัตร T-money อย่างไร?','ขึ้นรถไฟใต้ดินอย่างไร?','ค่าแท็กซี่เท่าไหร่?','ใช้ KakaoTaxi อย่างไร?','ขึ้นรถเมล์อย่างไร?','จากสนามบินไปโซลยังไง?'],
-    },
+    label:{en:'🚇 Getting Around',kr:'🚇 교통',ja:'🚇 交通',zh:'🚇 交通',th:'🚇 การเดินทาง'},
+    sections:[
+      {
+        label:{en:'🚇 Subway & Bus',kr:'🚇 지하철·버스',ja:'🚇 地下鉄・バス',zh:'🚇 地铁·公交',th:'🚇 รถไฟใต้ดิน·รถเมล์'},
+        qs:{
+          en:['How do I charge my T-money card?','How do I take the subway?','How do buses work in Korea?','How much is a T-money card?','Where can I buy a T-money card?'],
+          kr:['교통카드 어떻게 충전해요?','지하철 어떻게 타요?','버스는 어떻게 타요?','티머니 카드 얼마예요?','티머니 카드 어디서 사요?'],
+          ja:['Tマネーの充電方法は？','地下鉄の乗り方は？','バスの乗り方は？','Tマネーカードはいくら？','Tマネーカードはどこで買える？'],
+          zh:['如何充值T-money卡？','怎么坐地铁？','怎么坐公交车？','T-money卡多少钱？','哪里可以买T-money卡？'],
+          th:['เติมเงินบัตร T-money อย่างไร?','ขึ้นรถไฟใต้ดินอย่างไร?','ขึ้นรถเมล์อย่างไร?','บัตร T-money ราคาเท่าไหร่?','ซื้อบัตร T-money ที่ไหน?'],
+        },
+      },
+      {
+        label:{en:'🚕 Taxi',kr:'🚕 택시',ja:'🚕 タクシー',zh:'🚕 出租车',th:'🚕 แท็กซี่'},
+        qs:{
+          en:['How much does a taxi cost in Seoul?','How do I use KakaoTaxi?','Is it safe to take a taxi at night?','What is a 모범택시 (premium taxi)?'],
+          kr:['택시 요금 얼마나 해요?','카카오택시 어떻게 써요?','밤에 택시 타도 안전해요?','모범택시가 뭐예요?'],
+          ja:['タクシー料金は？','カカオタクシーの使い方？','夜のタクシーは安全？','モボムタクシー（優良タクシー）って何？'],
+          zh:['首尔打车多少钱？','怎么用KakaoTaxi？','晚上打车安全吗？','什么是模范出租车？'],
+          th:['ค่าแท็กซี่ในโซลเท่าไหร่?','ใช้ KakaoTaxi อย่างไร?','นั่งแท็กซี่ตอนกลางคืนปลอดภัยไหม?','แท็กซี่พรีเมียมคืออะไร?'],
+        },
+      },
+      {
+        label:{en:'✈️ Airport',kr:'✈️ 공항',ja:'✈️ 空港',zh:'✈️ 机场',th:'✈️ สนามบิน'},
+        qs:{
+          en:['How to get from the airport to Seoul?','What is the AREX train?','How much is an airport taxi?','Where to buy a SIM card at the airport?'],
+          kr:['공항에서 서울 어떻게 가요?','공항철도(AREX)가 뭐예요?','공항 택시 얼마예요?','공항에서 유심 어디서 사요?'],
+          ja:['空港からソウルへの行き方？','AREx（空港鉄道）って何？','空港タクシーはいくら？','空港でSIMカードはどこで買える？'],
+          zh:['怎么从机场去首尔？','机场铁路AREX是什么？','机场出租车多少钱？','机场哪里买SIM卡？'],
+          th:['จากสนามบินไปโซลยังไง?','รถไฟ AREX คืออะไร?','แท็กซี่จากสนามบินราคาเท่าไหร่?','ซื้อซิมที่สนามบินที่ไหน?'],
+        },
+      },
+    ],
   },
   culture: {
     label:{en:'🎎 Korean Culture',kr:'🎎 한국 문화',ja:'🎎 韓国文化',zh:'🎎 韩国文化',th:'🎎 วัฒนธรรมเกาหลี'},
-    qs:{
-      en:['삼겹살 + soju culture — what\'s the deal?','What is 치맥 (chimaek)?','Korean drinking etiquette?','Do I need to tip in Korea?','Why do Koreans ask my age?','What is 눈치 (nunchi)?','What is a 노래방 (karaoke)?','How do I call restaurant staff?','Is it rude to eat while walking?'],
-      kr:['삼겹살이랑 소주 같이 즐기는 문화 알려줘요','치맥이 뭐예요?','술자리 예절 알려줘요','한국에서 팁 줘야 해요?','왜 나이를 물어봐요?','눈치가 뭐예요?','노래방은 어떻게 이용해요?','식당 직원을 어떻게 불러요?','걸어다니면서 먹으면 실례예요?'],
-      ja:['サムギョプサル＆ソジュ文化って何？','チメク（チキン＆ビール）って何？','飲み会のマナーは？','韓国でチップは必要？','なぜ年齢を聞くの？','ヌンチって何？','ノレバン（カラオケ）の使い方は？','飲食店スタッフの呼び方は？','歩き食いはマナー違反？'],
-      zh:['三层肉配烧酒的文化是什么？','炸鸡啤酒（치맥）是什么？','韩国饮酒礼仪？','在韩国需要给小费吗？','为什么韩国人问年龄？','눈치是什么意思？','노래방怎么玩？','怎么叫餐厅服务员？','边走边吃失礼吗？'],
-      th:['วัฒนธรรมซัมกยอปซัล+โซจูคืออะไร?','ชิแมก (ไก่ทอด+เบียร์) คืออะไร?','มารยาทการดื่มเหล้าเกาหลี?','ต้องให้ทิปในเกาหลีไหม?','ทำไมคนเกาหลีถามอายุ?','눈치 (นุนจิ) คืออะไร?','โนแรบัง (คาราโอเกะ) ใช้ยังไง?','เรียกพนักงานร้านอาหารยังไง?','เดินกินข้าวผิดมารยาทไหม?'],
-    },
+    sections:[
+      {
+        label:{en:'🍺 Drinking Culture',kr:'🍺 술문화',ja:'🍺 飲み文化',zh:'🍺 饮酒文化',th:'🍺 วัฒนธรรมดื่ม'},
+        qs:{
+          en:['삼겹살 + soju culture — what\'s the deal?','What is 치맥 (chimaek)?','Korean drinking etiquette?','What is 소맥 (soju + beer mix)?','Can I drink in public in Korea?'],
+          kr:['삼겹살이랑 소주 같이 즐기는 문화 알려줘요','치맥이 뭐예요?','술자리 예절 알려줘요','소맥이 뭐예요?','한국에서 공공장소에서 술 마셔도 돼요?'],
+          ja:['サムギョプサル＆ソジュ文化って何？','チメク（チキン＆ビール）って何？','飲み会のマナーは？','ソメク（ソジュ＋ビール）って何？','韓国で外飲みはOK？'],
+          zh:['三层肉配烧酒的文化是什么？','炸鸡啤酒（치맥）是什么？','韩国饮酒礼仪？','烧酒+啤酒（소맥）是什么？','韩国可以在公共场所喝酒吗？'],
+          th:['วัฒนธรรมซัมกยอปซัล+โซจูคืออะไร?','ชิแมก (ไก่ทอด+เบียร์) คืออะไร?','มารยาทการดื่มเหล้าเกาหลี?','โซแมก (โซจู+เบียร์) คืออะไร?','ดื่มในที่สาธารณะได้ไหม?'],
+        },
+      },
+      {
+        label:{en:'🙏 Restaurant Etiquette',kr:'🙏 식당·예절',ja:'🙏 食堂・マナー',zh:'🙏 餐厅礼仪',th:'🙏 มารยาทร้านอาหาร'},
+        qs:{
+          en:['Do I need to tip in Korea?','How do I call restaurant staff?','Is it rude to eat while walking?','What is a 노래방 (karaoke)?','How do shared side dishes work?'],
+          kr:['한국에서 팁 줘야 해요?','식당 직원을 어떻게 불러요?','걸어다니면서 먹으면 실례예요?','노래방은 어떻게 이용해요?','반찬은 어떻게 먹어요?'],
+          ja:['韓国でチップは必要？','飲食店スタッフの呼び方は？','歩き食いはマナー違反？','ノレバン（カラオケ）の使い方は？','おかずのシステムは？'],
+          zh:['在韩国需要给小费吗？','怎么叫餐厅服务员？','边走边吃失礼吗？','노래방怎么玩？','小菜怎么吃？'],
+          th:['ต้องให้ทิปในเกาหลีไหม?','เรียกพนักงานร้านอาหารยังไง?','เดินกินข้าวผิดมารยาทไหม?','โนแรบัง (คาราโอเกะ) ใช้ยังไง?','ของกินข้างเคียงกินยังไง?'],
+        },
+      },
+      {
+        label:{en:'🤝 Korean Society',kr:'🤝 한국사회',ja:'🤝 韓国社会',zh:'🤝 韩国社会',th:'🤝 สังคมเกาหลี'},
+        qs:{
+          en:['Why do Koreans ask my age?','What is 눈치 (nunchi)?','What is 빨리빨리 culture?','Is Korea foreigner-friendly?','Useful Korean phrases for tourists?'],
+          kr:['왜 나이를 물어봐요?','눈치가 뭐예요?','빨리빨리 문화가 뭐예요?','한국은 외국인 친화적인가요?','관광객에게 유용한 한국어 표현은?'],
+          ja:['なぜ年齢を聞くの？','ヌンチって何？','パリパリ文化って何？','韓国は外国人に優しい？','旅行者に役立つ韓国語フレーズは？'],
+          zh:['为什么韩国人问年龄？','눈치是什么意思？','빨리빨리文化是什么？','韩国对外国人友好吗？','对游客有用的韩语短语？'],
+          th:['ทำไมคนเกาหลีถามอายุ?','นุนจิ (눈치) คืออะไร?','วัฒนธรรมปาลีปาลีคืออะไร?','เกาหลีเป็นมิตรกับชาวต่างชาติไหม?','ประโยคเกาหลีที่ควรรู้สำหรับนักท่องเที่ยว?'],
+        },
+      },
+    ],
   },
   admin: {
     label:{en:'📋 Admin & Visa',kr:'📋 행정',ja:'📋 行政',zh:'📋 行政',th:'📋 เอกสาร'},
-    qs:{
-      en:['How to get an Alien Registration Card?','Can foreigners open a bank account?','Where to buy a SIM card in Korea?','How to extend my visa?','How to get Korean health insurance?','How to use Korean hospitals?'],
-      kr:['외국인 등록증 어떻게 만들어요?','외국인도 은행 계좌 열 수 있어요?','유심은 어디서 사요?','비자 연장 어떻게 해요?','건강보험 어떻게 가입해요?','한국 병원은 어떻게 이용해요?'],
-      ja:['外国人登録証の作り方は？','外国人も銀行口座を開ける？','SIMカードはどこで買える？','ビザ延長の方法は？','健康保険の加入方法は？','韓国の病院はどう使う？'],
-      zh:['如何办外国人登记证？','外国人能开银行账户吗？','在哪里买SIM卡？','怎么延签？','如何加入韩国健康保险？','怎么去韩国医院？'],
-      th:['ทำบัตรต่างด้าวอย่างไร?','คนต่างชาติเปิดบัญชีธนาคารได้ไหม?','ซื้อซิมที่ไหน?','ต่อวีซ่าอย่างไร?','สมัครประกันสุขภาพเกาหลีอย่างไร?','ใช้โรงพยาบาลเกาหลีอย่างไร?'],
-    },
+    sections:[
+      {
+        label:{en:'📄 Visa & Registration',kr:'📄 비자·등록',ja:'📄 ビザ・登録',zh:'📄 签证·登记',th:'📄 วีซ่า·การลงทะเบียน'},
+        qs:{
+          en:['How to get an Alien Registration Card?','How to extend my visa?','What visas are available for Korea?','Where is the immigration office?'],
+          kr:['외국인 등록증 어떻게 만들어요?','비자 연장 어떻게 해요?','한국 비자 종류가 어떻게 되요?','출입국관리사무소 어디예요?'],
+          ja:['外国人登録証の作り方は？','ビザ延長の方法は？','韓国のビザの種類は？','出入国管理事務所はどこ？'],
+          zh:['如何办外国人登记证？','怎么延签？','韩国有哪些签证？','出入境管理局在哪？'],
+          th:['ทำบัตรต่างด้าวอย่างไร?','ต่อวีซ่าอย่างไร?','วีซ่าเกาหลีมีประเภทไหนบ้าง?','สำนักงานตรวจคนเข้าเมืองอยู่ที่ไหน?'],
+        },
+      },
+      {
+        label:{en:'🏦 Banking & SIM',kr:'🏦 금융·통신',ja:'🏦 銀行・通信',zh:'🏦 银行·通信',th:'🏦 ธนาคาร·ซิม'},
+        qs:{
+          en:['Can foreigners open a bank account?','Where to buy a SIM card in Korea?','How do I use Korean ATMs?','What mobile data plans are available?'],
+          kr:['외국인도 은행 계좌 열 수 있어요?','유심은 어디서 사요?','한국 ATM 어떻게 써요?','데이터 요금제 어떻게 되요?'],
+          ja:['外国人も銀行口座を開ける？','SIMカードはどこで買える？','韓国のATMの使い方は？','どんなデータプランがある？'],
+          zh:['外国人能开银行账户吗？','在哪里买SIM卡？','怎么用韩国ATM？','有哪些数据套餐？'],
+          th:['คนต่างชาติเปิดบัญชีธนาคารได้ไหม?','ซื้อซิมที่ไหน?','ใช้ตู้ ATM เกาหลีอย่างไร?','แพ็กเกจดาต้ามีอะไรบ้าง?'],
+        },
+      },
+      {
+        label:{en:'🏥 Healthcare',kr:'🏥 의료',ja:'🏥 医療',zh:'🏥 医疗',th:'🏥 การดูแลสุขภาพ'},
+        qs:{
+          en:['How to get Korean health insurance?','How to use Korean hospitals?','Where to find English-speaking doctors?','How to get medicine in Korea?'],
+          kr:['건강보험 어떻게 가입해요?','한국 병원은 어떻게 이용해요?','영어하는 의사 어디서 찾아요?','한국에서 약은 어디서 사요?'],
+          ja:['健康保険の加入方法は？','韓国の病院はどう使う？','英語を話す医師はどこで？','韓国で薬はどこで買える？'],
+          zh:['如何加入韩国健康保险？','怎么去韩国医院？','哪里有会英语的医生？','在韩国哪里买药？'],
+          th:['สมัครประกันสุขภาพเกาหลีอย่างไร?','ใช้โรงพยาบาลเกาหลีอย่างไร?','หาหมอที่พูดภาษาอังกฤษได้ที่ไหน?','ซื้อยาที่ไหนในเกาหลี?'],
+        },
+      },
+    ],
   },
   fashion: {
     label:{en:'✂️ Fashion & Beauty',kr:'✂️ 패션·뷰티',ja:'✂️ ファッション',zh:'✂️ 时尚美容',th:'✂️ แฟชั่น'},
-    qs:{
-      en:['How much does a Korean haircut cost?','Do I need to wash my hair before the salon?','How do I show my desired hairstyle?','Does the salon wash my hair?','Can I get a shave at a Korean salon?','Where to shop for Korean fashion?','What are the best shopping streets in Seoul?','Korean skincare routine — where to start?'],
-      kr:['한국 미용실 가격이 얼마예요?','미용실 가기 전에 머리 감아야 해요?','원하는 스타일 어떻게 설명해요?','미용실에서 머리 감겨줘요?','면도는 어디서 할 수 있어요?','한국 패션 쇼핑 어디서 해요?','서울 쇼핑 거리 추천해줘요','한국 스킨케어 어디서 시작해요?'],
-      ja:['韓国の美容室の料金は？','美容室前に洗髪は必要？','希望のスタイルはどう伝える？','美容室でシャンプーしてくれる？','ひげ剃りはできる？','韓国ファッションの買い物は？','ソウルのショッピング街は？','韓国スキンケアの始め方は？'],
-      zh:['韩国发廊价格多少？','去发廊前需要洗头吗？','怎么表达想要的发型？','发廊会帮洗头吗？','哪里可以刮胡子？','韩国时尚在哪买？','首尔购物街推荐','韩国护肤从哪里开始？'],
-      th:['ร้านทำผมเกาหลีราคาเท่าไหร่?','ต้องสระผมก่อนไปร้านไหม?','บอกสไตล์ที่ต้องการยังไง?','ร้านทำผมสระผมให้ไหม?','โกนหนวดได้ที่ไหน?','ช้อปปิ้งแฟชั่นเกาหลีที่ไหนดี?','ย่านช้อปปิ้งในโซลแนะนำ','สกินแคร์เกาหลีเริ่มยังไง?'],
-    },
+    sections:[
+      {
+        label:{en:'✂️ Hair Salon',kr:'✂️ 미용실',ja:'✂️ 美容室',zh:'✂️ 发廊',th:'✂️ ร้านทำผม'},
+        qs:{
+          en:['How much does a Korean haircut cost?','Do I need to wash my hair before the salon?','How do I show my desired hairstyle?','Does the salon wash my hair?','Can I get a shave at a Korean salon?'],
+          kr:['한국 미용실 가격이 얼마예요?','미용실 가기 전에 머리 감아야 해요?','원하는 스타일 어떻게 설명해요?','미용실에서 머리 감겨줘요?','면도는 어디서 할 수 있어요?'],
+          ja:['韓国の美容室の料金は？','美容室前に洗髪は必要？','希望のスタイルはどう伝える？','美容室でシャンプーしてくれる？','ひげ剃りはできる？'],
+          zh:['韩国发廊价格多少？','去发廊前需要洗头吗？','怎么表达想要的发型？','发廊会帮洗头吗？','哪里可以刮胡子？'],
+          th:['ร้านทำผมเกาหลีราคาเท่าไหร่?','ต้องสระผมก่อนไปร้านไหม?','บอกสไตล์ที่ต้องการยังไง?','ร้านทำผมสระผมให้ไหม?','โกนหนวดได้ที่ไหน?'],
+        },
+      },
+      {
+        label:{en:'🛍️ Shopping',kr:'🛍️ 쇼핑',ja:'🛍️ ショッピング',zh:'🛍️ 购物',th:'🛍️ ช้อปปิ้ง'},
+        qs:{
+          en:['Where to shop for Korean fashion?','What are the best shopping streets in Seoul?','What is 동대문 market?','What is 홍대 shopping area?','How to shop in 명동?'],
+          kr:['한국 패션 쇼핑 어디서 해요?','서울 쇼핑 거리 추천해줘요','동대문 시장이 뭐예요?','홍대 쇼핑 어떻게 해요?','명동에서 쇼핑하는 법은?'],
+          ja:['韓国ファッションの買い物は？','ソウルのショッピング街は？','東大門市場って何？','弘大のショッピングエリアは？','明洞でのショッピングは？'],
+          zh:['韩国时尚在哪买？','首尔购物街推荐','东大门市场是什么？','弘大购物区怎么逛？','怎么在明洞购物？'],
+          th:['ช้อปปิ้งแฟชั่นเกาหลีที่ไหนดี?','ย่านช้อปปิ้งในโซลแนะนำ','ตลาดทงแดมุนคืออะไร?','ย่านฮงแดช้อปปิ้งยังไง?','ช้อปปิ้งที่มยองดงยังไง?'],
+        },
+      },
+      {
+        label:{en:'💄 Beauty & Skincare',kr:'💄 뷰티·스킨케어',ja:'💄 美容・スキンケア',zh:'💄 美妆·护肤',th:'💄 บิวตี้·สกินแคร์'},
+        qs:{
+          en:['Korean skincare routine — where to start?','What is 올리브영 (Olive Young)?','Best Korean skincare brands?','Where to buy Korean makeup?','What is K-beauty?'],
+          kr:['한국 스킨케어 어디서 시작해요?','올리브영이 뭐예요?','한국 스킨케어 브랜드 추천해줘요','한국 화장품 어디서 사요?','K-뷰티가 뭐예요?'],
+          ja:['韓国スキンケアの始め方は？','オリーブヤングって何？','韓国スキンケアブランドのおすすめは？','韓国コスメはどこで買える？','Kビューティーって何？'],
+          zh:['韩国护肤从哪里开始？','Olive Young是什么？','推荐韩国护肤品牌？','在哪买韩国化妆品？','K-beauty是什么？'],
+          th:['สกินแคร์เกาหลีเริ่มยังไง?','โอลีฟยังคืออะไร?','แบรนด์สกินแคร์เกาหลีแนะนำ?','ซื้อเครื่องสำอางเกาหลีที่ไหน?','K-beauty คืออะไร?'],
+        },
+      },
+    ],
   },
   hidden: {
     label:{en:'✨ Hidden Gems',kr:'✨ 숨은 명소',ja:'✨ 穴場スポット',zh:'✨ 隐藏景点',th:'✨ สถานที่ลับ'},
@@ -805,14 +954,39 @@ function chip(type) {
   askAI(q).then(ans => { rmTyping(); addMsg(ans || d.a[lang] || d.a['en'], false); });
 }
 
-function openDrawer(type) {
-  const sheet = QUESTION_SHEETS[type]; if (!sheet) return;
-  const l = sheet.qs[lang] ? lang : 'en';
-  Q('drawerTitle').textContent = sheet.label[lang] || sheet.label['en'];
-  Q('drawerBody').innerHTML = (sheet.qs[l] || sheet.qs['en']).map(q =>
+function _drawerQs(qs) {
+  const l = qs[lang] ? lang : 'en';
+  return (qs[l] || qs['en']).map(q =>
     `<button class="drawer-q" onclick="sendFromDrawer(this.dataset.q)" data-q="${q.replace(/"/g,'&quot;')}">${q}<span class="drawer-q-arr">›</span></button>`
   ).join('');
+}
+
+function openDrawer(type) {
+  const sheet = QUESTION_SHEETS[type]; if (!sheet) return;
+  const back = Q('drawerBack');
+  back.style.display = 'none';
+  back.onclick = null;
+  Q('drawerTitle').textContent = sheet.label[lang] || sheet.label['en'];
+  if (sheet.sections) {
+    Q('drawerBody').innerHTML = sheet.sections.map((sec, i) =>
+      `<button class="drawer-section-card" onclick="openDrawerSection('${type}',${i})">
+        <span style="flex:1"><span>${sec.label[lang]||sec.label['en']}</span>${sec.desc?`<span class="drawer-section-desc">${sec.desc[lang]||sec.desc['en']}</span>`:''}</span>
+        <span class="drawer-q-arr">›</span>
+      </button>`
+    ).join('');
+  } else {
+    Q('drawerBody').innerHTML = _drawerQs(sheet.qs);
+  }
   Q('drawerOverlay').classList.add('open');
+}
+
+function openDrawerSection(type, idx) {
+  const sec = QUESTION_SHEETS[type].sections[idx];
+  const back = Q('drawerBack');
+  back.style.display = 'flex';
+  back.onclick = () => openDrawer(type);
+  Q('drawerTitle').textContent = sec.label[lang] || sec.label['en'];
+  Q('drawerBody').innerHTML = _drawerQs(sec.qs);
 }
 
 function closeDrawer() { Q('drawerOverlay').classList.remove('open'); }
