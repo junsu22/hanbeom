@@ -29,7 +29,9 @@ def _now_kst() -> datetime:
 
 
 def _date_context(now: datetime) -> str:
-    return now.strftime("%B %d, %Y")
+    m = now.month
+    season = "winter" if m in (12, 1, 2) else "spring" if m in (3, 4, 5) else "summer" if m in (6, 7, 8) else "autumn"
+    return f"{now.strftime('%B %d, %Y')} ({season} in Korea)"
 
 
 async def _get_location_context(lat: float, lng: float) -> str:
