@@ -678,7 +678,7 @@ function renderMarkdown(text) {
   });
 
   // 4. inline markdown
-  t = t.replace(/^##\s+(.+)$/gm, '<strong style="display:block;margin-bottom:5px;">$1</strong>');
+  t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-bottom:5px;">$1</strong>');
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
   t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
