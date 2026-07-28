@@ -376,7 +376,7 @@ async def run_rag_stream(
 
 
 _LOCATION_KEYWORDS = [
-    "맛집", "식당", "카페", "음식점", "술집", "근처", "추천", "어디",
+    "맛집", "카페", "음식점", "술집", "근처", "추천", "어디",
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
 ]
 
