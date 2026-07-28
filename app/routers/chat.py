@@ -68,8 +68,12 @@ async def chat(
     location_context = ""
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
+    _LANG_MAP = {"en": "English", "ja": "Japanese", "zh": "Chinese (Simplified)", "th": "Thai"}
+    question = request.question
+    if request.language in _LANG_MAP:
+        question = f"{question}\n\n[Please respond in {_LANG_MAP[request.language]}]"
     result = await run_rag(
-        question=request.question,
+        question=question,
         company_code=request.company_code,
         conversation_history=history,
         location_context=location_context,

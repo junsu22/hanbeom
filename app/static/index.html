@@ -179,7 +179,7 @@ body {
 }
 .desktop-label a { color:rgba(255,255,255,.35); text-decoration:none; }
 .desktop-label a:hover { color:rgba(255,255,255,.6); }
-@media(max-width:430px){
+@media(max-width:768px){
   body{padding:0;background:var(--bg);}
   .phone{width:100%;height:100vh;border-radius:0;box-shadow:none;}
   .desktop-label{display:none;}
@@ -671,6 +671,7 @@ async function askAI(question) {
         question,
         company_code: COMPANY,
         conversation_history: history,
+        language: lang,
         ...(gpsLocation ? { lat: gpsLocation.lat, lng: gpsLocation.lng } : {}),
       }),
     });

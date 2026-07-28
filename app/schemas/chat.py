@@ -25,6 +25,7 @@ class ChatRequest(BaseModel):
     conversation_history: list[ConversationTurn] = []
     lat: float | None = None
     lng: float | None = None
+    language: str = "en"
 
 
 class ChatResponse(BaseModel):
