@@ -224,6 +224,34 @@ body {
   font-size:13px;border:none;cursor:pointer;font-family:inherit;
 }
 .btn-later:hover { color:var(--txt); }
+/* Side question drawer */
+.drawer-overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:300;display:none;}
+.drawer-overlay.open{display:block;}
+.drawer{
+  position:absolute;top:0;right:0;bottom:0;width:82%;max-width:300px;
+  background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
+  transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+}
+.drawer-overlay.open .drawer{transform:translateX(0);}
+.drawer-hdr{
+  padding:16px 16px 12px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--bdr);background:var(--bg);flex-shrink:0;
+}
+.drawer-title{font-size:15px;font-weight:700;flex:1;color:var(--txt);}
+.drawer-close{
+  width:26px;height:26px;border:none;background:var(--sfc);
+  border-radius:50%;cursor:pointer;font-size:14px;color:var(--txt-2);
+  display:flex;align-items:center;justify-content:center;line-height:1;
+}
+.drawer-body{overflow-y:auto;flex:1;padding-bottom:24px;}
+.drawer-q{
+  width:100%;padding:13px 16px;border:none;background:none;
+  text-align:left;font-size:13.5px;color:var(--txt);
+  cursor:pointer;font-family:inherit;display:flex;align-items:center;
+  border-bottom:1px solid var(--bdr);line-height:1.4;transition:background .12s;
+}
+.drawer-q:active,.drawer-q:hover{background:var(--sfc);}
+.drawer-q-arr{color:var(--txt-2);font-size:18px;flex-shrink:0;margin-left:auto;padding-left:8px;}
 </style>
 
 <div class="phone" id="phone">
@@ -267,6 +295,17 @@ body {
       placeholder="Ask anything... 뭐든 물어보세요!"
       onkeydown="onKey(event)" />
     <button class="send-btn" onclick="send()">▶</button>
+  </div>
+
+  <!-- Side question drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="if(event.target===this)closeDrawer()">
+    <div class="drawer">
+      <div class="drawer-hdr">
+        <span class="drawer-title" id="drawerTitle"></span>
+        <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
   </div>
 </div>
 
@@ -397,6 +436,59 @@ const CHIPS_ETIQ = [
   { type:'drink', en:'🍺 Drinking rules',   kr:'🍺 술 예절',     ja:'🍺 飲み会文化',   zh:'🍺 饮酒礼仪',  th:'🍺 มารยาทดื่ม' },
   { type:'age',   en:'🎂 Age culture',      kr:'🎂 나이 문화',   ja:'🎂 年齢文化',     zh:'🎂 年龄文化',  th:'🎂 วัฒนธรรมอายุ' },
 ];
+
+const QUESTION_SHEETS = {
+  food: {
+    label:{en:'🍜 Food & Restaurants',kr:'🍜 맛집',ja:'🍜 グルメ',zh:'🍜 美食',th:'🍜 ร้านอาหาร'},
+    qs:{
+      en:['Best restaurants near me','Korean street food to try?','What to eat at a Korean convenience store?','How do I order at Korean BBQ?','Best café nearby?','What is 국밥 (gukbap)?'],
+      kr:['근처 맛집 찾아줘요','한국 길거리 음식 뭐가 맛있어요?','편의점에서 뭐 먹으면 좋아요?','삼겹살집에서 어떻게 주문해요?','근처 카페 추천해줘요','국밥이 뭐예요?'],
+      ja:['近くのおすすめ店は？','韓国の屋台フードは？','コンビニで何を食べる？','焼肉の頼み方は？','近くのカフェは？','クッパって何？'],
+      zh:['附近最好的餐厅？','韩国街头小吃推荐','便利店吃什么好？','韩式烤肉怎么点？','附近推荐咖啡厅','国饭是什么？'],
+      th:['ร้านอาหารดีๆ ใกล้ฉัน','อาหารข้างถนนที่ควรลองในเกาหลี','กินอะไรที่ร้านสะดวกซื้อดี?','สั่งอาหารที่บาร์บีคิวเกาหลียังไง?','คาเฟ่ใกล้ๆ แนะนำ','กุกบัปคืออะไร?'],
+    },
+  },
+  transport: {
+    label:{en:'🚇 Getting Around',kr:'🚇 교통카드',ja:'🚇 交通',zh:'🚇 交通',th:'🚇 การเดินทาง'},
+    qs:{
+      en:['How do I charge my T-money card?','How do I take the subway?','How much does a taxi cost?','How do I use KakaoTaxi?','How do buses work in Korea?','How to get from the airport to Seoul?'],
+      kr:['교통카드 어떻게 충전해요?','지하철 어떻게 타요?','택시 요금 얼마나 해요?','카카오택시 어떻게 써요?','버스는 어떻게 타요?','공항에서 서울 어떻게 가요?'],
+      ja:['Tマネーの充電方法は？','地下鉄の乗り方は？','タクシー料金は？','カカオタクシーの使い方？','バスの乗り方は？','空港からソウルへの行き方？'],
+      zh:['如何充值T-money卡？','怎么坐地铁？','打车多少钱？','怎么用KakaoTaxi？','怎么坐公交车？','怎么从机场去首尔？'],
+      th:['เติมเงินบัตร T-money อย่างไร?','ขึ้นรถไฟใต้ดินอย่างไร?','ค่าแท็กซี่เท่าไหร่?','ใช้ KakaoTaxi อย่างไร?','ขึ้นรถเมล์อย่างไร?','จากสนามบินไปโซลยังไง?'],
+    },
+  },
+  culture: {
+    label:{en:'🎎 Korean Culture',kr:'🎎 한국 문화',ja:'🎎 韓国文化',zh:'🎎 韩国文化',th:'🎎 วัฒนธรรมเกาหลี'},
+    qs:{
+      en:['Do I need to tip in Korea?','Why do Koreans ask my age?','What is 눈치 (nunchi)?','Korean drinking etiquette?','How do I call restaurant staff?','Is it rude to eat while walking?'],
+      kr:['한국에서 팁 줘야 해요?','왜 나이를 물어봐요?','눈치가 뭐예요?','술자리 예절 알려줘요','식당 직원을 어떻게 불러요?','걸어다니면서 먹으면 실례예요?'],
+      ja:['韓国でチップは必要？','なぜ年齢を聞くの？','ヌンチって何？','飲み会のマナーは？','飲食店スタッフの呼び方は？','歩き食いはマナー違反？'],
+      zh:['在韩国需要给小费吗？','为什么韩国人问年龄？','눈치是什么意思？','韩国饮酒礼仪？','怎么叫餐厅服务员？','边走边吃失礼吗？'],
+      th:['ต้องให้ทิปในเกาหลีไหม?','ทำไมคนเกาหลีถามอายุ?','눈치 (นุนจิ) คืออะไร?','มารยาทการดื่มเหล้าเกาหลี?','เรียกพนักงานร้านอาหารยังไง?','เดินกินข้าวผิดมารยาทไหม?'],
+    },
+  },
+  admin: {
+    label:{en:'📋 Admin & Visa',kr:'📋 행정',ja:'📋 行政',zh:'📋 行政',th:'📋 เอกสาร'},
+    qs:{
+      en:['How to get an Alien Registration Card?','Can foreigners open a bank account?','Where to buy a SIM card in Korea?','How to extend my visa?','How to get Korean health insurance?','How to use Korean hospitals?'],
+      kr:['외국인 등록증 어떻게 만들어요?','외국인도 은행 계좌 열 수 있어요?','유심은 어디서 사요?','비자 연장 어떻게 해요?','건강보험 어떻게 가입해요?','한국 병원은 어떻게 이용해요?'],
+      ja:['外国人登録証の作り方は？','外国人も銀行口座を開ける？','SIMカードはどこで買える？','ビザ延長の方法は？','健康保険の加入方法は？','韓国の病院はどう使う？'],
+      zh:['如何办外国人登记证？','外国人能开银行账户吗？','在哪里买SIM卡？','怎么延签？','如何加入韩国健康保险？','怎么去韩国医院？'],
+      th:['ทำบัตรต่างด้าวอย่างไร?','คนต่างชาติเปิดบัญชีธนาคารได้ไหม?','ซื้อซิมที่ไหน?','ต่อวีซ่าอย่างไร?','สมัครประกันสุขภาพเกาหลีอย่างไร?','ใช้โรงพยาบาลเกาหลีอย่างไร?'],
+    },
+  },
+  hidden: {
+    label:{en:'✨ Hidden Gems',kr:'✨ 숨은 명소',ja:'✨ 穴場スポット',zh:'✨ 隐藏景点',th:'✨ สถานที่ลับ'},
+    qs:{
+      en:['Hidden spots tourists don\'t know','Where do locals actually hang out?','Hidden markets near me','Best local cafés off the beaten path','Trendiest neighborhoods right now?','Secret viewpoints in Seoul?'],
+      kr:['관광객이 모르는 숨은 명소 알려줘요','한국 사람들이 즐겨가는 곳은요?','근처 로컬 시장 찾아줘요','로컬 카페 추천해줘요','요즘 핫한 동네 어디예요?','서울 비밀 뷰포인트 알려줘요'],
+      ja:['観光客が知らない穴場','地元の人が行くところは？','近くの地元市場は？','ローカルカフェのおすすめ','今ホットな街は？','ソウルの秘密の展望スポット'],
+      zh:['游客不知道的隐藏景点','当地人喜欢去哪？','附近的本地市场','推荐小众咖啡厅','现在最热门的街区','首尔秘密观景台'],
+      th:['สถานที่ลับที่นักท่องเที่ยวไม่รู้','คนท้องถิ่นชอบไปที่ไหน?','ตลาดท้องถิ่นใกล้ฉัน','คาเฟ่ท้องถิ่นแนะนำ','ย่านฮิตตอนนี้คือที่ไหน?','จุดชมวิวลับในโซล'],
+    },
+  },
+};
 
 const KEYWORDS = [
   { k:['food','eat','restaurant','ramen','bbq','meal','혼밥','맛집','식당','먹'], t:'food' },
@@ -693,15 +785,30 @@ async function askAI(question) {
 
 function chip(type) {
   if (type === 'menu') { Q('imgInput').click(); return; }
-  const d = DATA[type];
-  if (!d) return;
+  if (QUESTION_SHEETS[type]) { openDrawer(type); return; }
+  // etiquette chips (tip/drink/age) — send directly with canned fallback
+  const d = DATA[type]; if (!d) return;
   const q = d.q[lang] || d.q['en'];
-  addMsg(q, true);
-  showTyping();
-  askAI(q).then(answer => {
-    rmTyping();
-    addMsg(answer || d.a[lang] || d.a['en'], false);
-  });
+  addMsg(q, true); showTyping();
+  askAI(q).then(ans => { rmTyping(); addMsg(ans || d.a[lang] || d.a['en'], false); });
+}
+
+function openDrawer(type) {
+  const sheet = QUESTION_SHEETS[type]; if (!sheet) return;
+  const l = sheet.qs[lang] ? lang : 'en';
+  Q('drawerTitle').textContent = sheet.label[lang] || sheet.label['en'];
+  Q('drawerBody').innerHTML = (sheet.qs[l] || sheet.qs['en']).map(q =>
+    `<button class="drawer-q" onclick="sendFromDrawer(this.dataset.q)" data-q="${q.replace(/"/g,'&quot;')}">${q}<span class="drawer-q-arr">›</span></button>`
+  ).join('');
+  Q('drawerOverlay').classList.add('open');
+}
+
+function closeDrawer() { Q('drawerOverlay').classList.remove('open'); }
+
+function sendFromDrawer(q) {
+  closeDrawer();
+  addMsg(q, true); showTyping();
+  askAI(q).then(ans => { rmTyping(); addMsg(ans || STRINGS[lang].fallback, false); });
 }
 
 function submitOption(val) {
