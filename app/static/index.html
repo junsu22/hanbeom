@@ -808,7 +808,17 @@ function closeDrawer() { Q('drawerOverlay').classList.remove('open'); }
 function sendFromDrawer(q) {
   closeDrawer();
   addMsg(q, true); showTyping();
-  askAI(q).then(ans => { rmTyping(); addMsg(ans || STRINGS[lang].fallback, false); });
+  askAI(q).then(ans => {
+    rmTyping();
+    if (ans) { addMsg(ans, false); return; }
+    // 429 → upgrade modal already shown by askAI, don't add fallback text
+    if (!Q('upgradeModal').classList.contains('hidden')) return;
+    // other errors → keyword match first, then fallback
+    const low = q.toLowerCase();
+    let match = null;
+    for (const e of KEYWORDS) { if (e.k.some(k => low.includes(k))) { match = e.t; break; } }
+    addMsg(match ? (DATA[match].a[lang] || DATA[match].a['en']) : STRINGS[lang].fallback, false);
+  });
 }
 
 function submitOption(val) {
