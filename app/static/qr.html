@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>한범이 QR Card</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#F5930A;--gold-light:#FFAB30;--gold-dim:#C8780A;
+  --bg:#FFFCF5;--card-bg:#FFFFFF;--text:#1A0D00;--muted:#7A5C30;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1A0D00;--card-bg:#261500;--text:#FFF3E0;--muted:#C89050}
+}
+:root[data-theme="dark"]{--bg:#1A0D00;--card-bg:#261500;--text:#FFF3E0;--muted:#C89050}
+:root[data-theme="light"]{--bg:#FFFCF5;--card-bg:#FFFFFF;--text:#1A0D00;--muted:#7A5C30}
+
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Malgun Gothic','Noto Sans KR',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding:2.5rem 1rem;gap:2rem;
+}
+
+.card-wrap{display:flex;flex-direction:column;align-items:center;gap:1.2rem}
+
+.card{
+  position:relative;
+  width:540px;height:330px;
+  background:var(--card-bg);
+  border-radius:18px;overflow:hidden;
+  box-shadow:0 12px 48px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.10);
+  display:flex;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+  background:linear-gradient(112deg,var(--gold) 0%,var(--gold) 38%,transparent 38.5%);
+  pointer-events:none;z-index:0;
+}
+
+.card-left{
+  position:relative;z-index:1;width:220px;flex-shrink:0;
+  padding:30px 26px;
+  display:flex;flex-direction:column;gap:10px;justify-content:space-between;
+}
+.tiger-emoji{
+  font-size:62px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3));
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.brand-ko{
+  font-size:36px;font-weight:900;letter-spacing:-1px;
+  color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.3);line-height:1;
+}
+.brand-en{
+  font-size:11px;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,.80);margin-top:2px;
+}
+.taglines{display:flex;flex-direction:column;gap:4px}
+.tagline-item{font-size:10px;font-weight:500;color:rgba(255,255,255,.75);letter-spacing:.3px}
+
+.card-right{
+  position:relative;z-index:1;flex:1;padding:26px 28px 22px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:var(--card-bg);
+}
+.qr-wrap{
+  width:196px;height:196px;background:#fff;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 12px rgba(0,0,0,.08),inset 0 0 0 1px rgba(0,0,0,.06);
+  padding:6px;
+}
+#qr-canvas{display:block;border-radius:6px}
+
+.url-block{text-align:center}
+.url-text{font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--gold-dim)}
+.url-sub{font-size:9.5px;color:var(--muted);font-weight:500;letter-spacing:.8px;margin-top:2px;text-transform:uppercase}
+
+.card-bottom-stripe{
+  position:absolute;bottom:0;left:0;right:0;height:5px;z-index:2;
+  background:linear-gradient(90deg,var(--gold-dim),var(--gold),var(--gold-light),var(--gold));
+}
+
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{
+  padding:10px 22px;border:none;border-radius:10px;cursor:pointer;
+  font-size:14px;font-weight:600;transition:transform .15s,box-shadow .15s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.btn-print{background:var(--gold);color:#1A0D00}
+.btn-dl{background:#1A0D00;color:#FFF3E0}
+
+.note{font-size:12px;color:var(--muted);text-align:center;max-width:420px;line-height:1.6}
+
+@media print{
+  body{background:#fff;padding:0;min-height:auto}
+  .controls,.note{display:none}
+  .card{
+    width:90mm;height:55mm;box-shadow:none;border-radius:4mm;
+    border:.3mm solid #ddd;page-break-inside:avoid;
+  }
+  .card-left{width:36mm;padding:5mm}
+  .tiger-emoji{font-size:18mm}
+  .brand-ko{font-size:10mm}
+  .brand-en{font-size:2.5mm}
+  .tagline-item{font-size:2.4mm}
+  .card-right{padding:5mm}
+  .qr-wrap{width:36mm;height:36mm;border-radius:2mm}
+  .url-text{font-size:4mm}
+  .url-sub{font-size:2.2mm}
+}
+@media(max-width:580px){
+  .card{width:100%;max-width:360px;height:auto;flex-direction:column}
+  .card::before{background:linear-gradient(180deg,var(--gold) 0%,var(--gold) 42%,transparent 42.5%)}
+  .card-left{width:100%;padding:18px 20px 14px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  .brand-block{flex:1}
+  .card-right{padding:14px 20px 20px}
+  .qr-wrap{width:156px;height:156px}
+}
+</style>
+</head>
+<body>
+
+<div class="card-wrap">
+  <div class="card">
+    <div class="card-left">
+      <div class="tiger-emoji">🐯</div>
+      <div class="brand-block">
+        <div class="brand-ko">한범이</div>
+        <div class="brand-en">HanBeom</div>
+      </div>
+      <div class="taglines">
+        <div class="tagline-item">🇬🇧 Your Korea AI guide</div>
+        <div class="tagline-item">🇯🇵 韓国生活AIアシスタント</div>
+        <div class="tagline-item">🇨🇳 韩国本地AI助手</div>
+        <div class="tagline-item">🇹🇭 ผู้ช่วย AI เกาหลี</div>
+      </div>
+    </div>
+    <div class="card-right">
+      <div class="qr-wrap">
+        <canvas id="qr-canvas" width="184" height="184"></canvas>
+      </div>
+      <div class="url-block">
+        <div class="url-text">hanbeom.kr</div>
+        <div class="url-sub">Scan to start chatting</div>
+      </div>
+    </div>
+    <div class="card-bottom-stripe"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-print" onclick="window.print()">🖨 Print Card</button>
+    <button class="btn btn-dl" onclick="downloadQR()">⬇ Save QR as PNG</button>
+  </div>
+  <p class="note">QR코드는 hanbeom.kr 로 연결됩니다. 인쇄 후 명함 사이즈(90×55mm)로 재단하세요.</p>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// QR Code Generator — Byte Mode, Level L, Auto Version (1-5)
+// ISO/IEC 18004. GF(256) with primitive polynomial 0x11D.
+// ═══════════════════════════════════════════════════════════════════
+(function(){
+  // GF(256) tables
+  var EXP = new Array(512), LOG = new Array(256);
+  (function(){
+    var n=1;
+    for(var i=0;i<255;i++){
+      EXP[i]=n; LOG[n]=i;
+      n=n<<1; if(n&256) n^=0x11D;
+    }
+    for(var i=255;i<512;i++) EXP[i]=EXP[i-255];
+    LOG[0]=0;
+  })();
+
+  function gMul(a,b){ return (a&&b)?EXP[LOG[a]+LOG[b]]:0; }
+
+  // Generator polynomial for n EC codewords.
+  // Returns coefficients HIGH-DEGREE FIRST: g[0]=1 (leading), g[n]=constant.
+  // g(x) = (x+α^0)(x+α^1)…(x+α^(n-1))
+  function genPoly(n){
+    var g=[1];
+    for(var i=0;i<n;i++){
+      var ai=EXP[i], ng=new Array(g.length+1).fill(0);
+      for(var j=0;j<g.length;j++){
+        ng[j]  ^=g[j];          // x·g[j]  → position j
+        ng[j+1]^=gMul(g[j],ai); // ai·g[j] → position j+1
+      }
+      g=ng;
+    }
+    return g; // g[0]=1 always
+  }
+
+  // Polynomial long division: returns nEC remainder codewords.
+  function rsEncode(data, nEC){
+    var gen=genPoly(nEC);
+    var msg=data.slice();
+    for(var i=0;i<nEC;i++) msg.push(0);
+    for(var i=0;i<data.length;i++){
+      var c=msg[i]; if(!c) continue;
+      // Subtract c·generator from msg[i..i+nEC]
+      for(var j=1;j<gen.length;j++) msg[i+j]^=gMul(gen[j],c);
+    }
+    return msg.slice(data.length);
+  }
+
+  // Version capacity for Level L: [dataCodewords, ecPerBlock, alignmentCenter (-1=none)]
+  var VCAP={
+    1:[19, 7,-1], 2:[34,10,18], 3:[55,15,22], 4:[80,20,26], 5:[108,26,30]
+  };
+
+  function utf8Bytes(str){
+    var b=[];
+    for(var i=0;i<str.length;i++){
+      var c=str.charCodeAt(i);
+      if(c<0x80) b.push(c);
+      else if(c<0x800){ b.push(0xC0|(c>>6)); b.push(0x80|(c&0x3F)); }
+      else{ b.push(0xE0|(c>>12)); b.push(0x80|((c>>6)&0x3F)); b.push(0x80|(c&0x3F)); }
+    }
+    return b;
+  }
+
+  function makeGrid(sz,val){
+    var g=[];
+    for(var i=0;i<sz;i++){ g.push(new Array(sz)); for(var j=0;j<sz;j++) g[i][j]=val; }
+    return g;
+  }
+
+  // Place a 7×7 finder pattern + 1-module separator
+  function placeFinder(M,F,r,c){
+    for(var dr=-1;dr<=7;dr++) for(var dc=-1;dc<=7;dc++){
+      var pr=r+dr,pc=c+dc;
+      if(pr<0||pr>=M.length||pc<0||pc>=M.length) continue;
+      F[pr][pc]=true;
+      if(dr<0||dr>6||dc<0||dc>6){ M[pr][pc]=0; continue; }
+      M[pr][pc]=(dr===0||dr===6||dc===0||dc===6)?1:(dr>=2&&dr<=4&&dc>=2&&dc<=4)?1:0;
+    }
+  }
+
+  var MASK_FN=[
+    function(r,c){return(r+c)%2===0;},
+    function(r,c){return r%2===0;},
+    function(r,c){return c%3===0;},
+    function(r,c){return(r+c)%3===0;},
+    function(r,c){return(Math.floor(r/2)+Math.floor(c/3))%2===0;},
+    function(r,c){return(r*c)%2+(r*c)%3===0;},
+    function(r,c){return((r*c)%2+(r*c)%3)%2===0;},
+    function(r,c){return((r+c)%2+(r*c)%3)%2===0;}
+  ];
+
+  function penalty(grid){
+    var sz=grid.length,pen=0;
+    // Rule 1 — consecutive same-color runs ≥5
+    for(var r=0;r<sz;r++){
+      var cnt=1;
+      for(var c=1;c<sz;c++){ if(grid[r][c]===grid[r][c-1]){cnt++;if(cnt===5)pen+=3;else if(cnt>5)pen++;} else cnt=1; }
+    }
+    for(var c=0;c<sz;c++){
+      var cnt=1;
+      for(var r=1;r<sz;r++){ if(grid[r][c]===grid[r-1][c]){cnt++;if(cnt===5)pen+=3;else if(cnt>5)pen++;} else cnt=1; }
+    }
+    // Rule 2 — 2×2 same-color blocks
+    for(var r=0;r<sz-1;r++) for(var c=0;c<sz-1;c++)
+      if(grid[r][c]===grid[r][c+1]&&grid[r][c]===grid[r+1][c]&&grid[r][c]===grid[r+1][c+1]) pen+=3;
+    // Rule 4 — dark/light balance
+    var dark=0;
+    for(var r=0;r<sz;r++) for(var c=0;c<sz;c++) if(grid[r][c]) dark++;
+    pen+=Math.floor(Math.abs(dark*100/(sz*sz)-50)/5)*10;
+    return pen;
+  }
+
+  window.generateQR=function(text){
+    var bytes=utf8Bytes(text), n=bytes.length;
+    // Select minimum version (need n+2 data codewords: 12 bits header + n*8 bits data)
+    var ver=0;
+    for(var v=1;v<=5;v++){ if(VCAP[v][0]>=n+2){ver=v;break;} }
+    if(!ver) throw new Error('Text too long for version 5');
+    var dc=VCAP[ver][0], nEC=VCAP[ver][1], sz=4*ver+17;
+
+    // --- Build data codewords ---
+    var bits=[];
+    function pb(val,cnt){ for(var i=cnt-1;i>=0;i--) bits.push((val>>i)&1); }
+    pb(4,4); pb(n,8);
+    for(var i=0;i<n;i++) pb(bytes[i],8);
+    for(var i=0;i<4&&bits.length<dc*8;i++) bits.push(0);
+    while(bits.length%8) bits.push(0);
+    var pad=[0xEC,0x11],pi=0;
+    while(bits.length<dc*8) pb(pad[pi++&1],8);
+    var dw=[];
+    for(var i=0;i<dc;i++){ var b=0; for(var j=0;j<8;j++) b=(b<<1)|bits[i*8+j]; dw.push(b); }
+    var ecw=rsEncode(dw,nEC);
+    var allWords=dw.concat(ecw);
+
+    // --- Matrix setup ---
+    var M=makeGrid(sz,0), F=makeGrid(sz,false);
+    function setF(r,c,v){ M[r][c]=v; F[r][c]=true; }
+
+    // Finders
+    placeFinder(M,F,0,0);
+    placeFinder(M,F,0,sz-7);
+    placeFinder(M,F,sz-7,0);
+
+    // Timing patterns (row 6 and col 6)
+    for(var i=8;i<sz-8;i++){
+      M[6][i]=i%2?0:1; F[6][i]=true;
+      M[i][6]=i%2?0:1; F[i][6]=true;
+    }
+
+    // Dark module
+    setF(sz-8,8,1);
+
+    // Alignment patterns (ver ≥ 2): center positions at [6, ap]
+    if(ver>=2){
+      var ap=VCAP[ver][2];
+      var apos=[6,ap];
+      for(var ai=0;ai<apos.length;ai++) for(var bi=0;bi<apos.length;bi++){
+        var ar=apos[ai],ac=apos[bi];
+        if(F[ar][ac]) continue;
+        for(var dr=-2;dr<=2;dr++) for(var dc2=-2;dc2<=2;dc2++){
+          setF(ar+dr,ac+dc2,(Math.abs(dr)===2||Math.abs(dc2)===2)?1:(dr===0&&dc2===0)?1:0);
+        }
+      }
+    }
+
+    // Format info positions (mark fixed; fill after masking)
+    // Copy 1: bit 14..0 → FI1[0..14]
+    var FI1=[[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    // Copy 2: bit 14..0 → FI2[0..14]
+    var FI2=[[sz-1,8],[sz-2,8],[sz-3,8],[sz-4,8],[sz-5,8],[sz-6,8],[sz-7,8],
+             [8,sz-8],[8,sz-7],[8,sz-6],[8,sz-5],[8,sz-4],[8,sz-3],[8,sz-2],[8,sz-1]];
+    for(var i=0;i<15;i++){ F[FI1[i][0]][FI1[i][1]]=true; F[FI2[i][0]][FI2[i][1]]=true; }
+
+    // --- Place data bits (zigzag, right to left in 2-col pairs) ---
+    var allBits=[];
+    for(var i=0;i<allWords.length;i++) for(var j=7;j>=0;j--) allBits.push((allWords[i]>>j)&1);
+    var bi2=0, col=sz-1, goUp=true;
+    while(col>=0){
+      if(col===6) col--; // skip timing column
+      var rStart=goUp?sz-1:0, rEnd=goUp?-1:sz, rStep=goUp?-1:1;
+      for(var r=rStart;r!==rEnd;r+=rStep){
+        for(var dc3=0;dc3<=1;dc3++){
+          var c2=col-dc3;
+          if(!F[r][c2]) M[r][c2]=bi2<allBits.length?allBits[bi2++]:0;
+        }
+      }
+      col-=2; goUp=!goUp;
+    }
+
+    // --- Select best mask (lowest penalty) ---
+    var bestMask=0, bestPen=Infinity;
+    for(var mask=0;mask<8;mask++){
+      var g=M.map(function(row){return row.slice();});
+      for(var r=0;r<sz;r++) for(var c=0;c<sz;c++) if(!F[r][c]&&MASK_FN[mask](r,c)) g[r][c]^=1;
+      var p=penalty(g);
+      if(p<bestPen){bestPen=p;bestMask=mask;}
+    }
+    for(var r=0;r<sz;r++) for(var c=0;c<sz;c++) if(!F[r][c]&&MASK_FN[bestMask](r,c)) M[r][c]^=1;
+
+    // --- Format information (Level L = 01b, XOR mask 0x5412) ---
+    // fmtData = [ECL(2)][mask(3)] = [01][bestMask]
+    var fmtData=(1<<3)|bestMask;
+    var fmtPoly=fmtData<<10;
+    // Divide by generator 0x537 (x^10+x^8+x^5+x^4+x^2+x+1)
+    for(var i=14;i>=10;i--) if(fmtPoly&(1<<i)) fmtPoly^=0x537<<(i-10);
+    var fmtBits=((fmtData<<10)|fmtPoly)^0x5412;
+
+    for(var i=0;i<15;i++){
+      var bit=(fmtBits>>(14-i))&1;
+      M[FI1[i][0]][FI1[i][1]]=bit;
+      M[FI2[i][0]][FI2[i][1]]=bit;
+    }
+
+    return {matrix:M,size:sz,version:ver};
+  };
+})();
+
+// --- Render QR to canvas ---
+(function(){
+  var URL='https://hanbeom.kr';
+  var canvas=document.getElementById('qr-canvas');
+  var ctx=canvas.getContext('2d');
+  var W=canvas.width;
+  var result;
+  try{ result=generateQR(URL); }
+  catch(e){
+    ctx.fillStyle='#c00'; ctx.font='11px sans-serif';
+    ctx.fillText('QR Error: '+e.message,4,18); return;
+  }
+  var sz=result.size;
+  var quiet=2;
+  var cell=Math.floor(W/(sz+quiet*2));
+  var off=Math.floor((W-cell*(sz+quiet*2))/2)+quiet*cell;
+
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,W);
+  ctx.fillStyle='#000';
+  for(var r=0;r<sz;r++) for(var c=0;c<sz;c++)
+    if(result.matrix[r][c]) ctx.fillRect(off+c*cell,off+r*cell,cell,cell);
+})();
+
+function downloadQR(){
+  var src=document.getElementById('qr-canvas');
+  var big=document.createElement('canvas');
+  big.width=src.width*3; big.height=src.height*3;
+  var bctx=big.getContext('2d');
+  bctx.imageSmoothingEnabled=false;
+  bctx.drawImage(src,0,0,big.width,big.height);
+  var a=document.createElement('a');
+  a.download='hanbeom_qr.png';
+  a.href=big.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>
