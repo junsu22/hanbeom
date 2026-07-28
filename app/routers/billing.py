@@ -206,6 +206,20 @@ async def paddle_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     return {"received": True}
 
 
+@router.get("/recover")
+async def recover_token(email: str, db: AsyncSession = Depends(get_db)):
+    """Return access token for a paid subscriber by email."""
+    result = await db.execute(
+        select(Subscription).where(
+            and_(Subscription.email == email, Subscription.status == "active")
+        )
+    )
+    sub = result.scalar_one_or_none()
+    if sub is None:
+        raise HTTPException(status_code=404, detail="No active subscription found for this email")
+    return {"access_token": sub.access_token}
+
+
 @router.get("/activate")
 async def activate_subscription(txn_id: str, db: AsyncSession = Depends(get_db)):
     """Exchange Paddle transaction ID for access token after successful payment.

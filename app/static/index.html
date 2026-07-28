@@ -276,6 +276,14 @@ body {
     <p id="ucBody">You've used your 10 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!</p>
     <button class="btn-upgrade" onclick="startCheckout()" id="ucBtn">✨ Get Unlimited Access</button>
     <button class="btn-later" onclick="closeUpgradeModal()">Maybe tomorrow</button>
+    <div id="recoverSection" style="margin-top:12px;text-align:center;">
+      <button onclick="toggleRecover()" style="background:none;border:none;color:var(--txt-2);font-size:12px;cursor:pointer;text-decoration:underline;">Already paid? Restore access</button>
+      <div id="recoverForm" style="display:none;margin-top:8px;">
+        <input id="recoverEmail" type="email" placeholder="Your payment email" style="width:100%;padding:8px 12px;border:1px solid var(--bdr);border-radius:8px;font-size:13px;background:var(--bg);color:var(--txt);outline:none;" />
+        <button onclick="recoverAccess()" style="margin-top:6px;width:100%;padding:8px;background:var(--nv);color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;">Restore</button>
+        <p id="recoverMsg" style="font-size:12px;margin-top:6px;color:var(--txt-2);"></p>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -828,6 +836,33 @@ function showUpgradeModal() {
 
 function closeUpgradeModal() {
   Q('upgradeModal').classList.add('hidden');
+}
+
+function toggleRecover() {
+  const f = Q('recoverForm');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+async function recoverAccess() {
+  const email = Q('recoverEmail').value.trim();
+  const msg = Q('recoverMsg');
+  if (!email) { msg.textContent = 'Please enter your email.'; return; }
+  msg.textContent = 'Looking up...';
+  try {
+    const res = await fetch(`/billing/recover?email=${encodeURIComponent(email)}`);
+    if (res.ok) {
+      const data = await res.json();
+      accessToken = data.access_token;
+      localStorage.setItem('hb_token', accessToken);
+      closeUpgradeModal();
+      await fetchBillingStatus();
+      showToast('✅ Access restored!');
+    } else {
+      msg.textContent = 'No active subscription found for this email.';
+    }
+  } catch {
+    msg.textContent = 'Network error. Please try again.';
+  }
 }
 
 let _paddleCfg = null;
