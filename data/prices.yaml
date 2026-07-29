@@ -1,0 +1,32 @@
+# 한국 주요 가격표 (2026 기준, 검증된 수치)
+# 이 파일이 정답 — RAG 문서보다 우선 적용됨
+
+metadata:
+  last_updated: "2026-07-29"
+
+transportation:
+  subway_tmoney_base: 1550        # T-money, 서울 10km 이내
+  bus_blue_tmoney: 1500           # 간선버스 T-money
+  taxi_base_seoul: 4800           # 서울 일반택시, 1.6km
+  taxi_night_20pct: "22:00–23:00, 02:00–04:00"
+  taxi_night_40pct: "23:00–02:00"
+  arex_direct: 9500               # 공항철도 직통 인천→서울역
+  airport_bus: "10000~17000"      # 목적지에 따라 다름
+
+convenience_store:
+  triangle_kimbap: "1200~1900"   # 평균 약 1500원
+  cup_ramen: "1100~1400"
+  hotbar: "1000~2000"
+  bento_box: "3000~6000"
+  soju_360ml: 1900
+  soft_ice_cream: "1000~2500"
+
+coffee:
+  mega_americano_ice: 2000
+  compose_americano_ice: 1800
+  starbucks_americano_tall: 4700
+
+chicken:
+  whole_chicken: "18000~25000"
+  delivery_min_order: "12000~15000"
+  delivery_fee: "2000~4000"

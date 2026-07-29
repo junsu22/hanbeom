@@ -5,6 +5,8 @@
 """
 
 from datetime import datetime, timezone, timedelta
+from pathlib import Path
+import yaml
 
 _KST = timezone(timedelta(hours=9))
 
@@ -1202,17 +1204,70 @@ Answers should be:
 _KOREA_2026_FACTS = """## 2026 공식 수치 (이 수치만 사용할 것 — 다른 연도 수치 절대 금지)
 
 ### 교통 요금
-- 서울 지하철 기본요금: 1,500원 (T-money, 10km 이내) / 현금 1,600원
-- 청소년(13~18세): 720원 / 어린이(6~12세): 450원
-- 서울 버스 기본요금: 1,500원 (T-money)
-- 서울 택시 기본요금: 4,800원 (1.6km), 이후 131m당 100원, 자정~04시 20% 할증
+- 서울 지하철 기본요금: 1,550원 (T-money, 10km 이내)
+- 청소년(13~18세): 800원 / 어린이(6~12세): 500원
+- 서울 버스 기본요금(간선): 1,500원 (T-money)
+- 서울 택시 기본요금: 4,800원 (1.6km) / 심야할증: 22:00–23:00·02:00–04:00 +20%, 23:00–02:00 +40%
 - AREX 직통 (인천공항↔서울역): 9,500원, 43분
 - T-money 카드: 편의점 구입 2,500원 (카드값), 충전 별도
+
+### 편의점 가격
+- 삼각김밥: 1,200~1,900원 / 컵라면: 1,100~1,400원 / 핫바: 1,000~2,000원 / 도시락: 3,000~6,000원
+- 소주(360ml): 1,900원
+
+### 커피
+- 메가커피 아이스 아메리카노: 2,000원 / 컴포즈커피 아이스 아메리카노: 1,800원
+- 스타벅스 아메리카노(톨): 4,700원
+
+### 치킨
+- 치킨 한 마리: 18,000~25,000원
 
 ### 주의사항
 - 위 목록에 없는 수치(최저시급, 세금, 비자 수수료, 보험료 등)는 직접 언급하지 말 것
 - 대신 "정확한 금액은 공식 사이트에서 확인해주세요"라고 안내할 것
 - 절대로 학습 데이터의 과거 수치를 현재 수치인 것처럼 말하지 말 것"""
+
+
+def _load_price_facts() -> str:
+    prices_path = Path(__file__).parents[3] / "data" / "prices.yaml"
+    try:
+        with open(prices_path, "r", encoding="utf-8") as f:
+            p = yaml.safe_load(f)
+        meta = p.get("metadata", {})
+        t = p.get("transportation", {})
+        c = p.get("convenience_store", {})
+        cf = p.get("coffee", {})
+        ch = p.get("chicken", {})
+        updated = meta.get("last_updated", "2026")
+        return f"""## 2026 공식 수치 (이 수치만 사용할 것 — 다른 연도 수치 절대 금지)
+기준일: {updated}
+
+### 교통 요금
+- 서울 지하철 기본요금: {t.get('subway_tmoney_base')}원 (T-money, 10km 이내)
+- 서울 버스 기본요금(간선): {t.get('bus_blue_tmoney')}원 (T-money)
+- 서울 택시 기본요금: {t.get('taxi_base_seoul')}원 (1.6km) / 심야할증: {t.get('taxi_night_20pct')} +20%, {t.get('taxi_night_40pct')} +40%
+- AREX 직통 (인천공항↔서울역): {t.get('arex_direct')}원
+
+### 편의점 가격
+- 삼각김밥: {c.get('triangle_kimbap')}원 / 컵라면: {c.get('cup_ramen')}원 / 핫바: {c.get('hotbar')}원 / 도시락: {c.get('bento_box')}원
+- 소주(360ml): {c.get('soju_360ml')}원
+
+### 커피
+- 메가커피 아이스 아메리카노: {cf.get('mega_americano_ice')}원 / 컴포즈: {cf.get('compose_americano_ice')}원
+- 스타벅스 아메리카노(톨): {cf.get('starbucks_americano_tall')}원
+
+### 치킨
+- 치킨 한 마리: {ch.get('whole_chicken')}원
+
+### 주의사항
+- 위 목록에 없는 수치(최저시급, 세금, 비자 수수료, 보험료 등)는 직접 언급하지 말 것
+- 대신 "정확한 금액은 공식 사이트에서 확인해주세요"라고 안내할 것
+- 절대로 학습 데이터의 과거 수치를 현재 수치인 것처럼 말하지 말 것"""
+    except Exception:
+        return _KOREA_2026_FACTS
+
+
+_PRICE_FACTS = _load_price_facts()
 
 
 async def _build_dynamic_text(company_code: str) -> str:
@@ -1221,7 +1276,7 @@ async def _build_dynamic_text(company_code: str) -> str:
     year = datetime.now(_KST).year
     parts = [
         f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today} (KST)\n- 현재 연도: {year}년",
-        _KOREA_2026_FACTS,
+        _PRICE_FACTS,
     ]
 
     contacts_text = await format_contact_for_prompt(company_code)
