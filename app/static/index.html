@@ -889,10 +889,14 @@ function renderMarkdown(text) {
 
   // 4. inline markdown
   t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-top:8px;margin-bottom:3px;">$1</strong>');
-  t = t.replace(/^[-*]\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 14px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);">•</span>$1</span>');
+  t = t.replace(/^[•\-*]\s*(.+)$/gm, '<span style="display:block;padding:2px 0 2px 14px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);">•</span>$1</span>');
+  t = t.replace(/^(\d+)\.\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 22px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);font-weight:600;">$1.</span>$2</span>');
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
   t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
+
+  // 4.5. collapse multiple blank lines to prevent large <br><br> gaps
+  t = t.replace(/\n{2,}/g, '\n');
 
   // 5. raw URL auto-link — runs BEFORE restoring placeholders so href attrs don't exist yet
   t = t.replace(/(https?:\/\/[^\s<"]+)/g,
