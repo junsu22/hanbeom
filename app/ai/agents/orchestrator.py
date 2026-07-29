@@ -22,6 +22,9 @@ chitchat: greetings, small talk, emotional expression, asking about the date, as
 sensitive: questions that AI should not answer directly
   - requests for personal data, security violations, legal disputes (lawsuits/damages)
   - medical diagnosis, prescription, legal advice requiring a licensed professional
+  ⚠️ Practical travel cost questions are NOT sensitive — classify as rag:
+    "보험 없이 응급실 가면 얼마예요?" → travel cost info → rag
+    "병원비 얼마예요?" → travel cost info → rag
 
 out_of_scope: questions completely unrelated to Korea or Korean life
   - stock/investment picks, global weather, celebrity gossip unrelated to Korea

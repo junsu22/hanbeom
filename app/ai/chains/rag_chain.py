@@ -178,13 +178,12 @@ async def run_rag(
 
     documents = await hybrid_search(search_query, company_code)
 
-    if not documents:
-        return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
-
-    # Self-Verifier: 문서 관련성 판정
-    is_relevant = await self_verify(question, documents)
-    if not is_relevant:
-        return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
+    # Self-Verifier: 문서가 있을 때만 관련성 판정
+    # 문서가 없어도 시스템 프롬프트 기반 지식(한국 문화·표현 등)으로 답변 가능
+    if documents:
+        is_relevant = await self_verify(question, documents)
+        if not is_relevant:
+            documents = []  # 관련 없는 문서는 제거하고 LLM 자체 지식으로 답변
 
     answer = await generate_answer(
         working_q, documents, company_code, conversation_history
@@ -329,15 +328,11 @@ async def run_rag_stream(
 
     documents = await hybrid_search(search_query, company_code)
 
-    if not documents:
-        yield get_msg("no_result", question)
-        return
-
-    # Self-Verifier
-    is_relevant = await self_verify(question, documents)
-    if not is_relevant:
-        yield get_msg("no_result", question)
-        return
+    # Self-Verifier: 문서가 있을 때만 관련성 판정
+    if documents:
+        is_relevant = await self_verify(question, documents)
+        if not is_relevant:
+            documents = []
 
     # Self-Verifier 통과 후 카카오 실시간 장소 결과 주입
     if _is_location_query(question):
@@ -559,8 +554,9 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
 
 
 _WEATHER_KEYWORDS = [
-    # 한국어
-    "날씨", "기온", "온도", "비", "우산", "더워", "추워", "습도", "예보", "흐려", "맑아", "눈", "맑음", "흐림",
+    # 한국어 — "눈" 단독 제외 (눈치, 눈썹 등 오탐 방지), 구체적 패턴으로 대체
+    "날씨", "기온", "온도", "비", "우산", "더워", "추워", "습도", "예보", "흐려", "맑아", "맑음", "흐림",
+    "눈이 와", "눈 와요", "눈 오나요", "눈 올까", "눈 예보", "눈보라", "눈 왔",
     # English
     "weather", "temperature", "rain", "umbrella", "hot", "cold", "humid", "forecast", "snow",
     # 日本語
@@ -818,10 +814,14 @@ _OSRM_URL = "http://router.project-osrm.org/route/v1/driving"
 
 
 def _is_taxi_query(question: str) -> bool:
+    """GPS 기반 경로 요금 계산이 필요한 질문만 True.
+    일반 가격 문의("택시 얼마예요?", "공항 택시 얼마예요?")는 RAG로 처리한다."""
     q = question.lower()
-    if any(kw in q for kw in _TAXI_KEYWORDS):
+    has_taxi = any(kw in q for kw in _TAXI_KEYWORDS)
+    has_dest = any(d in q for d in _TAXI_DEST_MARKERS)
+    if has_taxi and has_dest:
         return True
-    return any(c in q for c in _TAXI_COST_KEYWORDS) and any(d in q for d in _TAXI_DEST_MARKERS)
+    return any(c in q for c in _TAXI_COST_KEYWORDS) and has_dest
 
 
 def _extract_dest_text(question: str) -> str:

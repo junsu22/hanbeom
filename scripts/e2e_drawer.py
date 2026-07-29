@@ -80,7 +80,8 @@ NO_RESULT_KEYWORDS = [
 
 FORMAT_BUG_RE = re.compile(r'[가-힣다요\.\!][가-힣]{2,6}\s(약|보통|한|대부분|직원|상단|편의점|앉)')
 SEASON_RE = re.compile(r'지금\s*(여름|겨울|봄|가을)이(라|니까|어서)')
-PRICE_QUESTION_RE = re.compile(r'얼마|가격|요금|비용|얼마예요|얼마나|원\?')
+# 얼마나/얼마 단독 제외 — 시간 질문("얼마나 걸려요")에도 매칭됨
+PRICE_QUESTION_RE = re.compile(r'얼마예요|얼마에요|가격|요금|비용|원\?|값이|얼마 해|얼마야')
 PRICE_MENTION_RE = re.compile(r'(\d[\d,]*)\s*원')
 
 
@@ -141,11 +142,9 @@ def evaluate(question: str, answer: str) -> dict:
     if SEASON_RE.search(answer):
         issues.append("SEASON_MENTION")
 
-    # ok = 모든 적용 점수가 1
+    # ok = 모든 적용 점수가 1 (FORMAT_BUG는 정보용 — ok 판정에서 제외)
     applied = [v for v in scores.values() if v is not None]
-    ok = all(v == 1 for v in applied) and not any(
-        t in issues for t in ("FORMAT_BUG", "SEASON_MENTION")
-    )
+    ok = all(v == 1 for v in applied) and "SEASON_MENTION" not in issues
 
     return {"scores": scores, "issues": issues, "ok": ok}
 

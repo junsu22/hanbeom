@@ -30,3 +30,31 @@ chicken:
   whole_chicken: "18000~25000"
   delivery_min_order: "12000~15000"
   delivery_fee: "2000~4000"
+
+restaurant:
+  samgyupsal_per_person: "12000~20000"
+  naengmyeon: "10000~14000"
+  sannakji_per_serving: "15000~50000"   # 산낙지 (live octopus), 식당 규모에 따라 다름
+  tteokbokki: "3000~6000"
+  bibimbap: "9000~14000"
+  jjajangmyeon: "7000~12000"
+  samgyetang: "15000~20000"
+
+beauty:
+  haircut_men: "8000~20000"            # 남성 커트
+  haircut_women_cut: "20000~50000"     # 여성 커트
+  hair_color: "50000~150000"
+
+telecom:
+  tourist_sim_data: "15000~50000"      # 관광객 데이터 유심 (기간/데이터에 따라)
+  pocket_wifi_daily: "3000~8000"
+
+medical:
+  clinic_copay: "1500~5000"            # 의원 본인부담금 (건강보험 적용)
+  hospital_emergency_no_insurance: "50000~300000"  # 비보험 응급실
+
+trash_bag:                             # 종량제 봉투 (서울 기준)
+  size_10L: "130~200"
+  size_20L: "300~450"
+  size_50L: "750~1100"
+  size_100L: "1500~2200"
