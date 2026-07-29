@@ -71,6 +71,39 @@ International Driving Permit (IDP) required. Get it in your home country before 
 
 Parking: Very tight in cities. Use Naver Maps to find parking lots (주차장). Cost varies, usually 1,000-3,000 KRW per 30 minutes in Seoul.
 
+== MISSED THE BUS — WHAT TO DO ==
+
+If you miss your bus in Korea, here's what to do:
+
+Check when the next one comes:
+- Open Kakao Maps or Naver Maps, search your bus stop, and tap the bus number — it shows real-time arrival countdown in minutes
+- Bus stop displays (BIS boards) also show live arrival times — look for the digital screen at the stop
+- The bus schedule is posted on the stop pole — check the interval
+
+Bus frequency by type (Seoul):
+- Blue city buses (간선버스): Every 5–10 minutes
+- Green local buses (지선버스): Every 10–20 minutes
+- Red express buses (광역버스): Every 20–40 minutes
+- Provincial city buses: Every 15–30 minutes
+- Rural/county buses: 1–2 hours, sometimes only a few times a day
+
+Your options when you miss a bus:
+1. Wait for the next one — in Seoul city center, this is often the best choice
+2. Switch to subway — find the nearest station on Kakao Maps and reroute
+3. Take a taxi — use Kakao T app to call one immediately; good option late at night or in areas with infrequent buses
+4. Take a different bus going the same direction and transfer
+
+Last bus times:
+- Seoul regular buses: Last bus roughly 23:00–24:00 (varies by route)
+- Seoul subway: Last train roughly 23:30–00:10 depending on line and direction
+
+Night Owl Bus (올빼미버스 / Owl Bus):
+- Seoul only, 9 routes (N61, N62, N65, etc.)
+- Runs midnight to 5am
+- Same fare as regular buses, paid with T-money
+- Find routes by searching "심야버스" on Kakao Maps or Naver Maps
+- Provincial cities generally do NOT have a night bus — take a taxi instead
+
 == BICYCLE ==
 
 Seoul has Ddareungi (따릉이) — public bike share. App available. 1,000 KRW per hour. Available throughout Seoul. Busan has a similar system.

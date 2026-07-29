@@ -132,3 +132,58 @@ Opening a Korean bank account requires:
 Kakao Bank is easiest to open for foreigners (app-based).
 
 Without ARC: Some banks (KEB Hana, Shinhan) have special programs for tourists/short-term visitors to open basic accounts with just a passport.
+
+== WHY YOU NEED EMERGENCY CASH IN KOREA ==
+
+Korea is one of the world's most card-friendly countries — but that doesn't mean you should carry zero cash. Keep at least 30,000–50,000 KRW on you at all times for these situations:
+
+Card terminal errors:
+- Terminals occasionally malfunction, especially in older buildings or small restaurants. Staff can't manually process cards — if the machine is down, you need cash.
+
+Dead phone battery:
+- If you use Samsung Pay or Apple Pay and your phone dies, no payment. Cash is your backup.
+- Your ATM card is still in your wallet though — find a nearby ATM.
+
+Card authorization failures:
+- International cards sometimes get declined with no clear reason — your bank may have flagged it as suspicious foreign activity. This is common on the first transaction of a trip.
+- Solution: Call your bank before traveling to notify them of your Korea trip.
+
+Cash-only places:
+- Street food stalls (포장마차), traditional markets (재래시장), some small neighborhood restaurants
+- Parking lot machines in some older areas
+- Small temples and tourist spots
+
+Convenience store rule:
+- 편의점 (convenience stores) accept both T-money transit card and regular debit/credit cards — so if you have your transit card loaded, you can always buy food even without a working debit card.
+
+ATM tip: If your card fails at one ATM, try a different bank. 7-Eleven ATMs and Global ATMs at subway stations are the most reliable for foreign cards.
+
+== BILLING MISTAKES & RECEIPT DISPUTES ==
+
+Getting overcharged is rare in Korea, but it happens. Here's how to handle it calmly:
+
+Step 1 — Ask for a receipt (영수증):
+Say: "영수증 주세요" (yeong-su-jeung ju-se-yo) — "Please give me a receipt."
+Korean law requires receipts to be provided on request. Most places give them automatically.
+
+Step 2 — Check what you were charged:
+- Compare the receipt to the menu prices
+- Common confusion: Service charge (봉사료) added at hotels/upscale restaurants — this is legal and usually listed in small print
+
+Step 3 — If something looks wrong:
+- Show the receipt and point to the incorrect item
+- Say: "이거 이상한 것 같아요" (ee-geo ee-sang-han geot gat-a-yo) — "Something seems wrong with this."
+- Most staff will check and correct it immediately without drama
+
+Step 4 — If they already charged your card:
+- Ask for a card cancellation: "카드 취소 해주세요" (ka-deu chwi-so hae-ju-se-yo) — "Please cancel the card payment."
+- Most card payments in Korea can be immediately cancelled and re-charged at the correct amount
+- If the business refuses: Contact your bank's international dispute line; most card companies side with customers for small overcharges
+
+Language barrier:
+- Use Papago or Google Translate to show your concern in Korean
+- Show the menu photo and the receipt side by side — visual comparison usually resolves it without words
+
+Consumer complaint hotline:
+- 1372: Korea Consumer Agency hotline (available in Korean; for serious disputes)
+- 1330: Tourism complaint hotline (English/Chinese/Japanese available)
