@@ -9,7 +9,7 @@ How to pay:
 - Single-use tickets: Available at station machines. Costs 500 KRW deposit (refunded at exit). More expensive than T-money.
 - Credit/debit card: Most foreign cards work at tap-on readers. Check "contactless" symbol.
 
-Seoul subway fares (2026): Base fare 1,500 KRW (T-money) up to 10km. Additional 100 KRW per 5km after that. Teen (13-18): 800 KRW. Child (6-12): 500 KRW. Cash riders pay 100 KRW more.
+Seoul subway fares (2026): Base fare 1,550 KRW (T-money) up to 10km. Additional 100 KRW per 5km after that. Teen (13-18): 800 KRW. Child (6-12): 500 KRW. Cash riders pay 100 KRW more.
 
 Tips:
 - Line 1 is dark blue, Line 2 is green (circle line), Line 9 is gold.
@@ -35,7 +35,7 @@ How to ride:
 
 == TAXI (택시) ==
 
-Regular taxi (일반택시): Orange or silver. Starting fare 4,800 KRW (Seoul, 2026), meter runs after 1.6km. 20% surcharge midnight to 4am.
+Regular taxi (일반택시): Orange or silver. Starting fare 4,800 KRW (Seoul, 2026), meter runs after 1.6km. Night surcharge: 20% from 22:00–23:00 and 02:00–04:00; 40% from 23:00–02:00.
 
 Kakao Taxi: Most popular app. Like Uber. Download Kakao T app. Can pay by card. Drivers rated, reliable.
 

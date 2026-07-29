@@ -45,6 +45,9 @@ async def check_chat_access(
     x_hb_device: str | None = Header(default=None),
 ):
     """Dependency: allow if paid token valid OR device under daily free limit."""
+    # Admin bypass: API_KEY as token (for internal tools / E2E tests)
+    if x_hb_token and settings.API_KEY and hmac.compare_digest(x_hb_token, settings.API_KEY):
+        return
     if x_hb_token and await _verify_token(x_hb_token, db):
         return
 
