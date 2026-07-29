@@ -31,6 +31,13 @@ chicken:
   delivery_min_order: "12000~15000"
   delivery_fee: "2000~4000"
 
+street_food:
+  hotdog: "2000~4000"                    # 코리안 핫도그 (치즈·감자·모짜렐라 등)
+  tteokbokki: "4000~6000"
+  eomuk_skewer: "500~1500"              # 어묵꼬치 1개
+  twigim_per_piece: "500~1500"          # 튀김 1개
+  mandu: "5000~8000"                    # 만두 1인분
+
 restaurant:
   samgyupsal_per_person: "12000~20000"
   naengmyeon: "10000~14000"
