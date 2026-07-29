@@ -887,15 +887,17 @@ function renderMarkdown(text) {
     return `<button onclick="submitOption('${val.replace(/'/g,"\\'")}') " style="display:inline-flex;align-items:center;margin:4px 4px 4px 0;padding:7px 15px;background:transparent;color:var(--tx);border:1.5px solid var(--bdr);border-radius:18px;font-size:0.85em;cursor:pointer;font-family:inherit;" onmouseover="this.style.background='var(--or)';this.style.color='#fff';this.style.borderColor='var(--or)'" onmouseout="this.style.background='transparent';this.style.color='var(--tx)';this.style.borderColor='var(--bdr)'">${num} ${label.trim()}</button>`;
   });
 
-  // 4. inline markdown
-  t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-top:8px;margin-bottom:3px;">$1</strong>');
-  t = t.replace(/^[•\-*]\s*(.+)$/gm, '<span style="display:block;padding:2px 0 2px 14px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);">•</span>$1</span>');
-  t = t.replace(/^(\d+)\.\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 22px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);font-weight:600;">$1.</span>$2</span>');
+  // 4. inline markdown — bold/italic FIRST so ** doesn't get eaten by bullet regex
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
+  t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-top:8px;margin-bottom:3px;">$1</strong>');
+  t = t.replace(/^(\d+)\.\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 22px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);font-weight:600;">$1.</span>$2</span>');
+  t = t.replace(/^[•\-*]\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 14px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);">•</span>$1</span>');
   t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
 
-  // 4.5. collapse multiple blank lines to prevent large <br><br> gaps
+  // 4.5. remove newlines between consecutive list items to eliminate gaps
+  t = t.replace(/(<\/span>)\n+(<span)/g, '$1$2');
+  // collapse remaining multiple blank lines
   t = t.replace(/\n{2,}/g, '\n');
 
   // 5. raw URL auto-link — runs BEFORE restoring placeholders so href attrs don't exist yet
