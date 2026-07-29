@@ -42,7 +42,7 @@ rag: questions that can be answered from registered Korea-related documents (def
 
 clarifying: ONLY when a pronoun/reference has NO clear referent — i.e. it is literally impossible to know the topic.
   NEVER use clarifying just because multiple aspects of a topic could be discussed.
-  NEVER use clarifying when the subject (food, place, transport, culture) is identifiable.
+  NEVER use clarifying when the subject (food, place, transport, culture, expression) is identifiable.
   [clarifying ✓] "tell me about that" → no referent at all
   [clarifying ✓] "what about the thing you mentioned?" → no referent
   [rag ✓] "치킨 얼마예요?" → topic is chicken price → give a general price range directly
@@ -52,7 +52,13 @@ clarifying: ONLY when a pronoun/reference has NO clear referent — i.e. it is l
   [rag ✓] "how do I use the subway?" → clear → answer directly
   [rag ✓] "회 먹어도 돼요?" → topic is raw fish → answer directly
   [rag ✓] "소주 얼마예요?" → topic is soju price → answer directly
+  [rag ✓] "거의 다 왔어가 몇 분이에요?" → cultural expression about vague time → explain it directly
+  [rag ✓] "눈치껏이 뭐예요?" → Korean expression → explain meaning directly
+  [rag ✓] "우리가 남이가?가 뭐예요?" → Korean expression → explain meaning directly
+  [rag ✓] "한 입만이 진짜 한 입이에요?" → Korean expression → explain cultural meaning directly
+  [rag ✓] "X이 뭐예요?", "X가 무슨 뜻이에요?", "what does X mean?" with a Korean word/phrase → always rag
   Price questions ("얼마예요?", "how much?") always have a factual answer → always rag
+  Korean expression questions about cultural meaning → always rag, never clarifying
   When in doubt → classify as rag, never clarifying
 
 Priority order: chitchat > sensitive > out_of_scope > rag > clarifying
