@@ -1248,6 +1248,7 @@ def _load_price_facts() -> str:
         c = p.get("convenience_store", {})
         cf = p.get("coffee", {})
         ch = p.get("chicken", {})
+        sf = p.get("street_food", {})
         updated = meta.get("last_updated", "2026")
         return f"""## 2026 공식 수치 (이 수치만 사용할 것 — 다른 연도 수치 절대 금지)
 기준일: {updated}
@@ -1261,6 +1262,10 @@ def _load_price_facts() -> str:
 ### 편의점 가격
 - 삼각김밥: {c.get('triangle_kimbap')}원 / 컵라면: {c.get('cup_ramen')}원 / 핫바: {c.get('hotbar')}원 / 도시락: {c.get('bento_box')}원
 - 소주(360ml): {c.get('soju_360ml')}원
+
+### 길거리 음식 가격
+- 핫도그: {sf.get('hotdog')}원 / 떡볶이: {sf.get('tteokbokki')}원 / 어묵꼬치: {sf.get('eomuk_skewer')}원/꼬치
+- 튀김: {sf.get('twigim_per_piece')}원/개 / 만두: {sf.get('mandu')}원
 
 ### 커피
 - 메가커피 아이스 아메리카노: {cf.get('mega_americano_ice')}원 / 컴포즈: {cf.get('compose_americano_ice')}원
