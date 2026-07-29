@@ -15,7 +15,7 @@ transportation:
 
 convenience_store:
   triangle_kimbap: "1200~1900"   # 평균 약 1500원
-  cup_ramen: "1100~1400"
+  cup_ramen: "1100~2000"      # 소컵~사발면 범위
   hotbar: "1000~2000"
   bento_box: "3000~6000"
   soju_360ml: 1900
