@@ -22,9 +22,11 @@ chitchat: greetings, small talk, emotional expression, asking about the date, as
 sensitive: questions that AI should not answer directly
   - requests for personal data, security violations, legal disputes (lawsuits/damages)
   - medical diagnosis, prescription, legal advice requiring a licensed professional
-  ⚠️ Practical travel cost questions are NOT sensitive — classify as rag:
+  ⚠️ Practical travel questions are NOT sensitive — classify as rag:
     "보험 없이 응급실 가면 얼마예요?" → travel cost info → rag
     "병원비 얼마예요?" → travel cost info → rag
+    "밤에 카드 결제가 갑자기 안 돼요" → practical payment issue → rag
+    "카드가 안 돼요" → payment troubleshooting → rag
 
 out_of_scope: questions completely unrelated to Korea or Korean life
   - stock/investment picks, global weather, celebrity gossip unrelated to Korea
@@ -59,6 +61,9 @@ clarifying: ONLY when a pronoun/reference has NO clear referent — i.e. it is l
   [rag ✓] "X이 뭐예요?", "X가 무슨 뜻이에요?", "what does X mean?" with a Korean word/phrase → always rag
   Price questions ("얼마예요?", "how much?") always have a factual answer → always rag
   Korean expression questions about cultural meaning → always rag, never clarifying
+  [rag ✓] "계산이 잘못됐어요" → restaurant/shop payment dispute → practical advice
+  [rag ✓] "원하는 스타일 어떻게 설명해요?" → haircut/salon context → how to describe style
+  [rag ✓] "카드 결제가 안 돼요" → payment troubleshooting → rag
   When in doubt → classify as rag, never clarifying
 
 Priority order: chitchat > sensitive > out_of_scope > rag > clarifying

@@ -51,7 +51,11 @@ telecom:
 
 medical:
   clinic_copay: "1500~5000"            # 의원 본인부담금 (건강보험 적용)
-  hospital_emergency_no_insurance: "50000~300000"  # 비보험 응급실
+  hospital_emergency_no_insurance: "50000~1000000"  # 비보험 응급실 (치료·검사에 따라 크게 다름)
+
+atm:
+  withdrawal_limit_per_transaction: 1000000   # 1회 인출 한도 (기본)
+  withdrawal_limit_daily: 3000000             # 1일 한도
 
 trash_bag:                             # 종량제 봉투 (서울 기준)
   size_10L: "130~200"
