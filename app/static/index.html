@@ -891,13 +891,34 @@ function renderMarkdown(text) {
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
   t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-top:8px;margin-bottom:3px;">$1</strong>');
-  t = t.replace(/^(\d+)\.\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 22px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);font-weight:600;">$1.</span>$2</span>');
+  t = t.replace(/^(\d+)\.\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 22px;position:relative;line-height:1.5;margin-top:6px;"><span style="position:absolute;left:2px;color:var(--or);font-weight:600;">$1.</span>$2</span>');
   t = t.replace(/^[•\-*]\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 14px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);">•</span>$1</span>');
   t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
 
-  // 4.5. remove newlines between consecutive list items to eliminate gaps
-  t = t.replace(/(<\/span>)\n+(<span)/g, '$1$2');
-  // collapse remaining multiple blank lines
+  // 4.5. Join consecutive block-level spans without newlines (avoids <br> gaps)
+  {
+    const BLOCK = /^<span style="display:block/;
+    const ls = t.split('\n');
+    const filtered = [];
+    for (let i = 0; i < ls.length; i++) {
+      if (ls[i].trim() === '') {
+        // skip blank lines that sit immediately before a block span
+        let j = i + 1;
+        while (j < ls.length && ls[j].trim() === '') j++;
+        if (j < ls.length && BLOCK.test(ls[j])) continue;
+      }
+      filtered.push(ls[i]);
+    }
+    const joined = [];
+    for (let i = 0; i < filtered.length; i++) {
+      if (i > 0 && BLOCK.test(filtered[i]) && BLOCK.test(filtered[i - 1])) {
+        joined[joined.length - 1] += filtered[i]; // attach directly, no \n
+      } else {
+        joined.push(filtered[i]);
+      }
+    }
+    t = joined.join('\n');
+  }
   t = t.replace(/\n{2,}/g, '\n');
 
   // 5. raw URL auto-link — runs BEFORE restoring placeholders so href attrs don't exist yet
