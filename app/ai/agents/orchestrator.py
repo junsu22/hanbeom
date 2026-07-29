@@ -42,10 +42,14 @@ clarifying: ONLY when a pronoun/reference has NO clear referent — i.e. it is l
   NEVER use clarifying when the subject (food, place, transport, culture) is identifiable.
   [clarifying ✓] "tell me about that" → no referent at all
   [clarifying ✓] "what about the thing you mentioned?" → no referent
+  [rag ✓] "치킨 얼마예요?" → topic is chicken price → give a general price range directly
+  [rag ✓] "지하철 얼마예요?" → topic is subway fare → answer directly
   [rag ✓] "앉자마자 그릴이 이미 뜨거워요?" → topic is Korean BBQ grill → answer directly
   [rag ✓] "고기구이 어떻게 해요?" → topic is clear → answer directly
   [rag ✓] "how do I use the subway?" → clear → answer directly
   [rag ✓] "회 먹어도 돼요?" → topic is raw fish → answer directly
+  [rag ✓] "소주 얼마예요?" → topic is soju price → answer directly
+  Price questions ("얼마예요?", "how much?") always have a factual answer → always rag
   When in doubt → classify as rag, never clarifying
 
 Priority order: chitchat > sensitive > out_of_scope > rag > clarifying
