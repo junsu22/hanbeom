@@ -113,12 +113,7 @@ async def run_rag(
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
-        naver_url = _naver_search_url(kakao_query or _extract_header_keyword(question))
-        return {
-            "answer": f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})",
-            "sources": [],
-            "intent": "rag",
-        }
+        # Kakao 검색 실패 → RAG/LLM으로 폴백 (일반 정보 질문일 수 있음)
 
     # GPS 없이 장소명만 있는 경우 → 지오코딩 후 카카오 검색
     if _is_location_query(question):
@@ -273,10 +268,8 @@ async def run_rag_stream(
                 display = header_kw
                 note = ""
             yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
-        else:
-            naver_url = _naver_search_url(kakao_query or _extract_header_keyword(question))
-            yield f"📍 근처에서 검색 결과를 찾지 못했어요.\n\n👉 [Naver Maps에서 직접 검색하기]({naver_url})"
-        return
+            return
+        # Kakao 검색 실패 → RAG/LLM으로 폴백 (일반 정보 질문일 수 있음)
 
     # GPS 없이 장소명만 있는 경우 → 지오코딩 후 카카오 검색
     if _is_location_query(question):
@@ -371,7 +364,7 @@ async def run_rag_stream(
 
 
 _LOCATION_KEYWORDS = [
-    "맛집", "카페", "음식점", "술집", "근처", "어디",
+    "맛집", "카페", "음식점", "술집", "근처",
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
 ]
 
