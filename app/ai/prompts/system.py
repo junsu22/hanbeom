@@ -1270,12 +1270,30 @@ def _load_price_facts() -> str:
 _PRICE_FACTS = _load_price_facts()
 
 
+def _current_season(month: int) -> str:
+    if month in (3, 4, 5):
+        return "봄"
+    elif month in (6, 7, 8):
+        return "여름"
+    elif month in (9, 10, 11):
+        return "가을"
+    return "겨울"
+
+
 async def _build_dynamic_text(company_code: str) -> str:
     """동적 블록(회사코드·날짜·담당자)을 생성한다."""
-    today = datetime.now(_KST).date().isoformat()
-    year = datetime.now(_KST).year
+    now = datetime.now(_KST)
+    today = now.date().isoformat()
+    year = now.year
+    season = _current_season(now.month)
     parts = [
-        f"## 현재 컨텍스트\n- 조직: {company_code}\n- 오늘 날짜: {today} (KST)\n- 현재 연도: {year}년",
+        (
+            f"## 현재 컨텍스트\n"
+            f"- 조직: {company_code}\n"
+            f"- 오늘 날짜: {today} (KST)\n"
+            f"- 현재 연도: {year}년\n"
+            f"- 현재 계절: {season} — 내부 로직 전용(겨울 한정 음식 추천 제외 등). 답변에 절대 언급 금지."
+        ),
         _PRICE_FACTS,
     ]
 
