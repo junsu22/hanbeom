@@ -52,9 +52,10 @@ async def _get_location_context(lat: float, lng: float) -> str:
             docs = resp.json().get("documents", [])
             if docs:
                 d = docs[0]
+                city = d.get('region_1depth_name', 'Korea')
                 area = f"{d.get('region_2depth_name', '')} {d.get('region_3depth_name', '')}".strip()
                 time_str = now.strftime("%H:%M")
-                return f"near {area}, Seoul, Korea (local time {time_str} KST, today is {date_str})"
+                return f"near {area}, {city} (local time {time_str} KST, today is {date_str})"
     except Exception:
         pass
     return fallback
