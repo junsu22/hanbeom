@@ -37,11 +37,18 @@ rag: questions that can be answered from registered Korea-related documents (def
   - Korean language tips: phrases, expressions
   - Any Korea life question, whether in English or Korean
 
-clarifying: only when intent is rag but it's impossible to identify what specifically is being asked
-  [clarifying example] "tell me about that" → unclear referent
-  [rag example] "how do I use the subway?" → clear enough, classify as rag
+clarifying: ONLY when a pronoun/reference has NO clear referent — i.e. it is literally impossible to know the topic.
+  NEVER use clarifying just because multiple aspects of a topic could be discussed.
+  NEVER use clarifying when the subject (food, place, transport, culture) is identifiable.
+  [clarifying ✓] "tell me about that" → no referent at all
+  [clarifying ✓] "what about the thing you mentioned?" → no referent
+  [rag ✓] "앉자마자 그릴이 이미 뜨거워요?" → topic is Korean BBQ grill → answer directly
+  [rag ✓] "고기구이 어떻게 해요?" → topic is clear → answer directly
+  [rag ✓] "how do I use the subway?" → clear → answer directly
+  [rag ✓] "회 먹어도 돼요?" → topic is raw fish → answer directly
+  When in doubt → classify as rag, never clarifying
 
-Priority order: chitchat > sensitive > out_of_scope > clarifying > rag
+Priority order: chitchat > sensitive > out_of_scope > rag > clarifying
 
 ## 2. clarifying (only when intent == "clarifying")
 Generate a clarifying_question in the same language as the user's message. Offer options.
