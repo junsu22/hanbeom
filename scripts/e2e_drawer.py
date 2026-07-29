@@ -21,7 +21,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 BASE_URL = "https://hanbeom.kr"
 CHAT_URL = f"{BASE_URL}/chat"
 
-_ADMIN_KEY = os.getenv("API_KEY", "")
+_ADMIN_KEY = os.getenv("ADMIN_API_KEY", "")
 
 
 # ── YAML 가격 로드 ─────────────────────────────────────────────────────────────
