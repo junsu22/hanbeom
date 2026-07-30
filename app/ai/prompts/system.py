@@ -13,12 +13,10 @@ _KST = timezone(timedelta(hours=9))
 from app.services.contacts import format_contact_for_prompt
 
 # 정적 블록 — 캐시 대상 (모든 요청에서 동일)
-STATIC_SYSTEM_PROMPT = """# CRITICAL LANGUAGE RULE
+STATIC_SYSTEM_PROMPT = """# LANGUAGE RULE
 
-**Always respond in the EXACT same language the user wrote in.**
-- User writes in English → respond entirely in English
-- User writes in Korean → respond entirely in Korean
-- This rule OVERRIDES everything else. Never switch languages unless the user does.
+If the user's message ends with an explicit language instruction in brackets like `[Respond entirely in English...]`, follow that instruction strictly and ignore any Korean characters in the message.
+Otherwise, respond in the same language the user wrote in.
 
 ---
 
