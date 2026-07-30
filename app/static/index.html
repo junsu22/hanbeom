@@ -889,8 +889,11 @@ function renderMarkdown(text) {
 
   // 4. inline markdown — bold/italic FIRST so ** doesn't get eaten by bullet regex
 
-  // 4-pre. **헤더** 가 앞 문장에 붙어서 나올 때 강제 줄바꿈
-  t = t.replace(/([가-힣a-zA-Z0-9\.!?])\s*(\*\*[^*\n]+?\*\*)/g, '$1\n$2');
+  // 4-pre. **헤더** 가 앞 문장 끝에 붙어서 나올 때 강제 줄바꿈
+  // 줄 끝부분에 위치한 **bold** 앞에만 \n 삽입 (문장 중간 인라인 볼드 제외)
+  t = t.replace(/(\S)\s*(\*\*[^*\n]+?\*\*)(\s*(?:\n|$))/g, (_, pre, bold, trail) =>
+    pre + '\n' + bold + trail
+  );
   // **bold** 단독 줄 → 블록 헤더
   t = t.replace(/^(\*\*[^*\n]+?\*\*)$/gm, (m) =>
     '<strong style="display:block;margin-top:10px;margin-bottom:2px;">' + m.slice(2,-2) + '</strong>'
