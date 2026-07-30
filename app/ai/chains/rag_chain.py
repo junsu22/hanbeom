@@ -545,7 +545,9 @@ _WEATHER_KEYWORDS = [
     "비 와요", "비가 와", "비 온다", "비 올까", "비 예보", "비올까", "비 왔",
     "눈이 와", "눈 와요", "눈 오나요", "눈 올까", "눈 예보", "눈보라", "눈 왔",
     # English
-    "weather", "temperature", "rain", "umbrella", "hot", "cold", "humid", "forecast", "snow",
+    "weather", "temperature", "rain", "umbrella", "humid", "forecast", "snow",
+    "is it hot", "so hot outside", "too hot today", "is it cold", "so cold outside", "too cold today",
+    "hot today", "cold today", "hot outside", "cold outside",
     # 日本語
     "天気", "気温", "雨", "傘", "暑い", "寒い", "湿度", "予報", "雪",
     # 中文
