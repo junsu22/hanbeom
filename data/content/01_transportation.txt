@@ -5,7 +5,7 @@ KOREA TRANSPORTATION GUIDE FOR FOREIGN VISITORS
 Korea's subway system is one of the world's best — clean, punctual, and extensive. Major cities with subways: Seoul, Busan, Daegu, Incheon, Gwangju, Daejeon.
 
 How to pay:
-- T-money card: Rechargeable transit card. Buy at any convenience store (GS25, CU, 7-Eleven) or subway station. Card purchase price: around 3,000 KRW for a basic card (character/design cards may cost 4,000–6,000 KRW). Reload at convenience stores or ticket machines. Works on subway, bus, and some taxis.
+- T-money card: Rechargeable transit card. Buy at any convenience store (GS25, CU, 7-Eleven) or subway station. Card purchase price: around 3,000 KRW for a basic card (character/design cards may cost 4,000–6,000 KRW). Reload at convenience stores or ticket machines in 1,000 KRW increments — there is no fixed minimum reload amount. Works on subway, bus, and some taxis.
 - Single-use tickets: Available at station machines. Costs 500 KRW deposit (refunded at exit). More expensive than T-money.
 - Credit/debit card: Most foreign cards work at tap-on readers. Check "contactless" symbol.
 
@@ -39,7 +39,7 @@ Types of buses in Seoul (fares may vary slightly by city/region):
 - Night Owl bus (심야버스): Runs midnight–5am in Seoul. Adult 2,500 KRW / Teen 1,600 KRW / Child 1,400 KRW
 - Village bus (마을버스): Short neighborhood routes. Adult 1,200 KRW / Teen 600 KRW / Child 400 KRW
 
-Pay with T-money (same card as subway). Transfer discount: tap when boarding AND when exiting (rear door) — within 30 minutes (1 hour at night) you ride the next bus/subway at a discount.
+Pay with T-money (same card as subway). Transfer discount: tap when boarding AND when exiting (rear door) — within 30 minutes (1 hour at night) you ride the next bus/subway at a discount. Transfer discount does NOT apply if you board the same bus number again.
 
 IMPORTANT: Always use a T-money card or contactless card on buses and subways. Cash is not a reliable option — as of 2026, most buses across Korea no longer accept cash at all. Do not rely on cash for any public transit. Before your first ride, buy a T-money card at any convenience store (GS25, CU, 7-Eleven) for 3,000 KRW and load money onto it.
 
