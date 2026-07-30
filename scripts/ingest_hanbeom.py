@@ -15,11 +15,7 @@ CONTENT_DIR = Path(__file__).parent.parent / "content"
 COMPANY_CODE = "hanbeom"
 
 CONTENT_FILES = [
-    "korea_etiquette.txt",
-    "korea_food.txt",
-    "korea_transport.txt",
-    "korea_admin.txt",
-    "korea_hidden_gems.txt",
+    "korea-1.txt",
 ]
 
 
