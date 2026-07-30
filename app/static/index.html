@@ -888,6 +888,14 @@ function renderMarkdown(text) {
   });
 
   // 4. inline markdown — bold/italic FIRST so ** doesn't get eaten by bullet regex
+
+  // 4-pre. **헤더** 가 앞 문장에 붙어서 나올 때 강제 줄바꿈
+  t = t.replace(/([가-힣a-zA-Z0-9\.!?])\s*(\*\*[^*\n]+?\*\*)/g, '$1\n$2');
+  // **bold** 단독 줄 → 블록 헤더
+  t = t.replace(/^(\*\*[^*\n]+?\*\*)$/gm, (m) =>
+    '<strong style="display:block;margin-top:10px;margin-bottom:2px;">' + m.slice(2,-2) + '</strong>'
+  );
+
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
   t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-top:8px;margin-bottom:3px;">$1</strong>');
