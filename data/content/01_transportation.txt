@@ -20,13 +20,17 @@ Tips:
 
 == BUS (버스) ==
 
-Types of buses in Seoul:
-- Blue bus (간선버스): Major routes across the city, faster
-- Green bus (지선버스): Short local routes, connects neighborhoods to subway
-- Red bus (광역버스): Express between Seoul and Gyeonggi suburbs
-- Yellow bus (순환버스): Circular routes in city center, flat 1,200 KRW
+Types of buses in Seoul (fares may vary slightly by city/region):
+- Blue bus (간선버스): Major routes across the city, faster. Adult 1,500 KRW / Teen 900 KRW / Child 550 KRW
+- Green bus (지선버스): Short local routes, connects neighborhoods to subway. Adult 1,500 KRW / Teen 900 KRW / Child 550 KRW
+- Red bus (광역버스): Express between Seoul and Gyeonggi suburbs. Adult 3,000 KRW / Teen 1,700 KRW / Child 1,500 KRW
+- Yellow bus (순환버스): Circular routes in city center. Adult 1,400 KRW / Teen 800 KRW / Child 500 KRW
+- Night Owl bus (심야버스): Runs midnight–5am in Seoul. Adult 2,500 KRW / Teen 1,600 KRW / Child 1,400 KRW
+- Village bus (마을버스): Short neighborhood routes. Adult 1,200 KRW / Teen 600 KRW / Child 400 KRW
 
-Pay with T-money (same card as subway) — you get a transfer discount if you switch between bus/subway within 30 minutes.
+Pay with T-money (same card as subway). Transfer discount: tap when boarding AND when exiting (rear door) — within 30 minutes (1 hour at night) you ride the next bus/subway at a discount.
+
+Early bird discount (조조할인): 20% off base fare if you board before 6:30 AM.
 
 How to ride:
 1. Check Naver Maps or Kakao Maps for the bus number and stop
