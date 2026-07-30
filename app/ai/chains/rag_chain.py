@@ -143,9 +143,6 @@ async def run_rag(
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
 
-    if intent == "clarifying" and clarifying_question:
-        return {"answer": clarifying_question, "sources": [], "intent": intent}
-
     if intent == "communication":
         result = await run_communication_agent(question)
         return {"answer": format_communication_answer(result), "sources": [], "intent": intent}
@@ -295,10 +292,6 @@ async def run_rag_stream(
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
     intent, clarifying_question = await classify_intent(working_q)
-
-    if intent == "clarifying" and clarifying_question:
-        yield clarifying_question
-        return
 
     if intent == "communication":
         result = await run_communication_agent(question)

@@ -42,38 +42,11 @@ rag: questions that can be answered from registered Korea-related documents (def
   - Korean language tips: phrases, expressions
   - Any Korea life question, whether in English or Korean
 
-clarifying: ONLY when a pronoun/reference has NO clear referent — i.e. it is literally impossible to know the topic.
-  NEVER use clarifying just because multiple aspects of a topic could be discussed.
-  NEVER use clarifying when the subject (food, place, transport, culture, expression) is identifiable.
-  [clarifying ✓] "tell me about that" → no referent at all
-  [clarifying ✓] "what about the thing you mentioned?" → no referent
-  [rag ✓] "치킨 얼마예요?" → topic is chicken price → give a general price range directly
-  [rag ✓] "지하철 얼마예요?" → topic is subway fare → answer directly
-  [rag ✓] "앉자마자 그릴이 이미 뜨거워요?" → topic is Korean BBQ grill → answer directly
-  [rag ✓] "고기구이 어떻게 해요?" → topic is clear → answer directly
-  [rag ✓] "how do I use the subway?" → clear → answer directly
-  [rag ✓] "회 먹어도 돼요?" → topic is raw fish → answer directly
-  [rag ✓] "소주 얼마예요?" → topic is soju price → answer directly
-  [rag ✓] "거의 다 왔어가 몇 분이에요?" → cultural expression about vague time → explain it directly
-  [rag ✓] "눈치껏이 뭐예요?" → Korean expression → explain meaning directly
-  [rag ✓] "우리가 남이가?가 뭐예요?" → Korean expression → explain meaning directly
-  [rag ✓] "한 입만이 진짜 한 입이에요?" → Korean expression → explain cultural meaning directly
-  [rag ✓] "X이 뭐예요?", "X가 무슨 뜻이에요?", "what does X mean?" with a Korean word/phrase → always rag
-  Price questions ("얼마예요?", "how much?") always have a factual answer → always rag
-  Korean expression questions about cultural meaning → always rag, never clarifying
-  [rag ✓] "계산이 잘못됐어요" → restaurant/shop payment dispute → practical advice
-  [rag ✓] "원하는 스타일 어떻게 설명해요?" → haircut/salon context → how to describe style
-  [rag ✓] "카드 결제가 안 돼요" → payment troubleshooting → rag
-  When in doubt → classify as rag, never clarifying
-
-Priority order: chitchat > sensitive > out_of_scope > rag > clarifying
-
-## 2. clarifying (only when intent == "clarifying")
-Generate a clarifying_question in the same language as the user's message. Offer options.
+Priority order: chitchat > sensitive > out_of_scope > rag
+When in doubt → always classify as rag.
 
 ## Output format (JSON only, no other text)
 {{"intent": "rag", "clarifying_question": ""}}
-{{"intent": "clarifying", "clarifying_question": "What are you curious about? ① A ② B"}}
 {{"intent": "chitchat", "clarifying_question": ""}}
 
 ## Question
@@ -108,7 +81,7 @@ async def _classify(state: OrchestratorState) -> dict:
         clarifying_question = parsed.get("clarifying_question", "")
     except (json.JSONDecodeError, AttributeError):
         # 파싱 실패 시 텍스트에서 intent 추출
-        intents = ["rag", "chitchat", "out_of_scope", "sensitive", "communication", "clarifying"]
+        intents = ["rag", "chitchat", "out_of_scope", "sensitive", "communication"]
         intent = "rag"
         for i in intents:
             if i in content:
