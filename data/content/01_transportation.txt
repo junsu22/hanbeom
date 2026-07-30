@@ -14,7 +14,7 @@ Seoul subway fares (2026): Base fare 1,550 KRW (T-money) up to 10km. Additional 
 Tips:
 - Line 1 is dark blue, Line 2 is green (circle line), Line 9 is gold.
 - Announcements are in Korean, English, Chinese, and Japanese.
-- Priority seats (pink/blue) near doors — these are for elderly, pregnant, disabled. Don't sit there.
+- Priority seats near doors: yield seats designated for elderly, disabled, and pregnant passengers. Do not sit in these seats even if they appear empty.
 - Quiet car exists on some lines. No phone calls.
 - Last subway is around midnight. Check naver maps for exact times.
 
