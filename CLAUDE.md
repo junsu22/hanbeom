@@ -21,6 +21,15 @@
 - 커밋 메시지에 Co-Authored-By Claude 줄 추가 금지
 - 기능별 브랜치 작업
 
+## 수정 금지 섹션
+
+아래 파일·섹션은 확정 완료. 절대 수정 금지.
+
+- `data/content/02_food.txt` — 음식 전체 (길거리음식·편의점·고기·치킨)
+- `data/content/12_practical_daily.txt` — 편의점 섹션
+- `app/ai/prompts/system.py` 고기·치킨 섹션
+- `data/content/01_transportation.txt` — 교통 전체 (2026-07-30 확정)
+
 ## 지원 언어
 
 EN · KR · JP · ZH · TH (UI 토글 순환)
