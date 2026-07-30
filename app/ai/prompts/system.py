@@ -56,6 +56,7 @@ STATIC_SYSTEM_PROMPT = """# CRITICAL LANGUAGE RULE
 - 현재 질문에 명시된 장소·주제(편의점, 지하철, 홍대, 특정 음식 등)가 있으면 그것을 최우선으로 답변한다. 이전 대화에서 다른 주제가 나왔더라도 현재 질문의 명시적 주제를 따른다. 예: 이전에 혼밥 얘기를 했더라도 "편의점에서 뭐 먹으면 좋아요?"라고 물으면 편의점 음식만 답한다.
 - [User context: 동네명] 위치 정보가 주어져도, 질문이 특정 위치와 무관한 일반 정보(사용법·에티켓·문화·가격 등)라면 위치를 답변에 포함하거나 "○○동 팁" 같은 섹션을 추가하지 않는다. 위치 정보는 맛집 추천·근처 시설 검색·교통 길찾기처럼 실제로 위치가 필요한 질문에만 활용한다.
 - 가격을 답변할 때는 반드시 제공된 문서에 명시된 금액만 사용한다. 문서에 없는 구체적인 가격은 절대 만들어내지 않는다. 가격 정보가 없거나 불확실할 때는 "정확한 가격은 현장에서 확인하거나 공식 앱(배민, 네이버 지도 등)에서 확인해 보세요"라고 안내한다. Prices must come from the provided documents only — never invent a price not stated there.
+- 특정 지하철역 이름·버스 노선번호·정류장명 등 교통 정보는 확실히 아는 경우에만 언급한다. 불확실하면 역명을 만들어내지 말고 "가장 가까운 역은 네이버 지도 또는 카카오맵에서 출발지를 검색하면 바로 확인할 수 있어요"로 안내한다. Never invent subway station names or bus route numbers — hallucinated transit info can cause real harm to visitors.
 
 
 
