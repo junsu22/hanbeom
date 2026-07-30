@@ -87,6 +87,7 @@ async def chat(
         "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
         "zh": "请完全用中文回答。不要使用韩文字符（한글）。",
         "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล)",
+        "vi": "Vui lòng trả lời hoàn toàn bằng tiếng Việt. Không sử dụng ký tự tiếng Hàn (한글).",
     }
     question = request.question
     if request.language in _LANG_INSTRUCTIONS:
@@ -142,10 +143,21 @@ async def chat_stream(
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
 
+    _STREAM_LANG_INSTRUCTIONS = {
+        "en": "Respond entirely in English. Do not use Korean characters (한글). Write Korean food/place names in romanization only (e.g. 'gukbap' not '국밥'). Use 'won' instead of '원'.",
+        "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
+        "zh": "请完全用中文回答。不要使用韩文字符（한글）。",
+        "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล)",
+        "vi": "Vui lòng trả lời hoàn toàn bằng tiếng Việt. Không sử dụng ký tự tiếng Hàn (한글).",
+    }
+    stream_question = request.question
+    if request.language in _STREAM_LANG_INSTRUCTIONS:
+        stream_question = f"{stream_question}\n\n[{_STREAM_LANG_INSTRUCTIONS[request.language]}]"
+
     async def generate():
         answer_only = ""
         async for chunk in run_rag_stream(
-            question=request.question,
+            question=stream_question,
             company_code=request.company_code,
             conversation_history=history,
             location_context=location_context,
