@@ -9,7 +9,12 @@ How to pay:
 - Single-use tickets: Available at station machines. Costs 500 KRW deposit (refunded at exit). More expensive than T-money.
 - Credit/debit card: Most foreign cards work at tap-on readers. Check "contactless" symbol.
 
-Seoul subway fares (2026): Base fare 1,550 KRW (T-money) up to 10km. Additional 100 KRW per 5km after that. Teen (13-18): 900 KRW. Child (6-12): 550 KRW. Cash riders pay 100 KRW more.
+Seoul/metropolitan subway fares (2026, T-money card):
+- Adult: 1,550 KRW (base, up to 10km)
+- Teen (13-18): 900 KRW
+- Child (6-12): 550 KRW
+Distance surcharge: +100 KRW per 5km for 10–50km; +100 KRW per 8km beyond 50km.
+Single-use cash ticket (1회용): Adult/Teen 1,650 KRW, Child 550 KRW. T-money is always cheaper — buy a card if you plan to use transit more than once.
 
 Tips:
 - Line 1 is dark blue, Line 2 is green (circle line), Line 9 is gold.
