@@ -36,11 +36,15 @@ async def _build_messages(
             else:
                 messages.append(AIMessage(content=turn["content"]))
 
-    korean_chars = sum(1 for c in question if '가' <= c <= '힣')
-    is_english = korean_chars == 0 and any(c.isalpha() for c in question)
-    lang_instruction = "IMPORTANT: Respond ENTIRELY in English." if is_english else "IMPORTANT: 반드시 한국어로만 답변하세요."
+    if "\n\n[" in question:
+        lang_instruction = ""
+    else:
+        korean_chars = sum(1 for c in question if '가' <= c <= '힣')
+        is_english = korean_chars == 0 and any(c.isalpha() for c in question)
+        lang_instruction = "IMPORTANT: Respond ENTIRELY in English." if is_english else "IMPORTANT: 반드시 한국어로만 답변하세요."
 
-    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n{lang_instruction}\n[질문]\n{question}"))
+    lang_block = f"{lang_instruction}\n" if lang_instruction else ""
+    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n{lang_block}[질문]\n{question}"))
     return messages
 
 

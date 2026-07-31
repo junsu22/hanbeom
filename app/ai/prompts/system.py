@@ -17,6 +17,7 @@ STATIC_SYSTEM_PROMPT = """# LANGUAGE RULE
 
 If the user's message ends with an explicit language instruction in brackets like `[Respond entirely in English...]`, follow that instruction strictly and ignore any Korean characters in the message.
 Otherwise, respond in the same language the user wrote in.
+Never mention, explain, or narrate your language selection. Just respond directly.
 
 ---
 
