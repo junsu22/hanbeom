@@ -11,7 +11,10 @@ def extract_text(content: bytes, filename: str) -> str:
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
 
     if ext in ("txt", "md"):
-        return content.decode("utf-8")
+        try:
+            return content.decode("utf-8")
+        except UnicodeDecodeError:
+            return content.decode("euc-kr", errors="replace")
     elif ext == "pdf":
         return _extract_pdf(content)
     elif ext in ("docx", "doc"):

@@ -89,23 +89,23 @@ async def run_rag(
         lang = _detect_lang(question)
         i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
         if lat is None or lng is None:
-            return {"answer": i18n_t["no_gps"], "sources": [], "intent": "rag"}
+            return {"answer": i18n_t["no_gps"], "sources": [], "intent": "taxi"}
         dest_text = _extract_dest_text(question)
         dest_coords = await _geocode_place(dest_text)
         if dest_coords:
             route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
             result = _calc_taxi_fare(*route)
-            return {"answer": _format_taxi_result(dest_text, result, lang), "sources": [], "intent": "rag"}
-        return {"answer": i18n_t["no_dest"], "sources": [], "intent": "rag"}
+            return {"answer": _format_taxi_result(dest_text, result, lang), "sources": [], "intent": "taxi"}
+        return {"answer": i18n_t["no_dest"], "sources": [], "intent": "taxi"}
 
     if _is_transit_fare_query(question):
         lang = _detect_lang(question)
-        return {"answer": _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"]), "sources": [], "intent": "rag"}
+        return {"answer": _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"]), "sources": [], "intent": "transit"}
 
     if _is_navigation_query(question):
         lang = _detect_lang(question)
         answer = await _build_nav_response(question, lat, lng, lang)
-        return {"answer": answer, "sources": [], "intent": "rag"}
+        return {"answer": answer, "sources": [], "intent": "navigation"}
 
     if _is_weather_query(question):
         lang = _detect_lang(question)
@@ -113,8 +113,8 @@ async def run_rag(
         if lat is not None and lng is not None:
             weather = await _get_weather(lat, lng, lang=lang)
             if weather:
-                return {"answer": f"{i18n['title']}\n\n{weather}", "sources": [], "intent": "rag"}
-        return {"answer": i18n["no_gps"], "sources": [], "intent": "rag"}
+                return {"answer": f"{i18n['title']}\n\n{weather}", "sources": [], "intent": "weather"}
+        return {"answer": i18n["no_gps"], "sources": [], "intent": "weather"}
 
     if lat is not None and lng is not None and _is_location_query(question):
         nearby_place = _extract_nearby_place(question)
@@ -336,12 +336,12 @@ async def run_rag_stream(
             documents = []
 
     if _is_location_query(question) and lat is not None and lng is not None:
-        kakao_results = await _search_kakao_places(search_query, lat=lat, lng=lng)
+        kakao_query = _clean_kakao_query(search_query)
+        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
-            documents = [Document(
-                page_content=f"[실시간 장소 검색 결과 - 카카오맵]\n{kakao_results}",
-                metadata={"source": "kakao_local_api"}
-            )] + documents
+            yield f"**{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            yield {"__intent__": intent}
+            return
 
     if await _is_high_risk(question):
         answer = await generate_answer(working_q, documents, company_code, conversation_history)

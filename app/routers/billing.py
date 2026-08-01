@@ -94,14 +94,15 @@ async def billing_status(
     request: Request,
     db: AsyncSession = Depends(get_db),
     x_hb_token: str | None = Header(default=None),
+    x_hb_device: str | None = Header(default=None),
 ):
     if x_hb_token and await _verify_token(x_hb_token, db):
         return {"count": 0, "limit": FREE_DAILY_LIMIT, "remaining": FREE_DAILY_LIMIT, "paid": True}
 
-    ip = _get_ip(request)
+    identity = (x_hb_device[:64] if x_hb_device else None) or _get_ip(request)
     result = await db.execute(
         select(UsageLog).where(
-            and_(UsageLog.ip_address == ip, UsageLog.usage_date == date.today())
+            and_(UsageLog.ip_address == identity, UsageLog.usage_date == date.today())
         )
     )
     log = result.scalar_one_or_none()
@@ -200,6 +201,7 @@ async def paddle_webhook(request: Request, db: AsyncSession = Depends(get_db)):
                     sub.stripe_customer_id = customer_id
                     sub.stripe_subscription_id = subscription_id
                     sub.status = "active"
+                    sub.access_token = secrets.token_urlsafe(32)
                 await db.commit()
 
         elif event_type == "subscription.canceled":

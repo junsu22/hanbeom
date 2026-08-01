@@ -133,7 +133,7 @@ async def _get_route(lat1: float, lng1: float, lat2: float, lng2: float) -> tupl
         if resp.status_code == 200:
             routes = resp.json().get("routes", [])
             if routes:
-                return int(routes[0]["distance"]), int(routes[0]["duration"] * 1.8)
+                return int(routes[0]["distance"]), int(routes[0]["duration"] * 1.3)
     except Exception:
         pass
     φ1, φ2 = math.radians(lat1), math.radians(lat2)

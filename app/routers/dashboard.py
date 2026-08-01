@@ -98,7 +98,8 @@ async def get_no_result_top(
     """미답변 TOP5 질문 (최근 N일)."""
     company_code = _check_company_code(company_code)
 
-    since = datetime.now() - timedelta(days=days)
+    _KST = timezone(timedelta(hours=9))
+    since = datetime.now(_KST) - timedelta(days=days)
 
     stmt = (
         select(
