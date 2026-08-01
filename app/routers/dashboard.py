@@ -2,7 +2,7 @@
 
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
@@ -56,8 +56,9 @@ async def get_stats(
     # 미답변 비율
     no_result_rate = round((no_result_count / total_questions * 100), 1) if total_questions else 0.0
 
-    # 오늘 질문 수
-    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+    # 오늘 질문 수 (KST 기준)
+    _KST = timezone(timedelta(hours=9))
+    today_start = datetime.now(_KST).replace(hour=0, minute=0, second=0, microsecond=0)
     today_q = await db.execute(
         select(func.count(ChatLog.id)).where(
             ChatLog.company_code == company_code,

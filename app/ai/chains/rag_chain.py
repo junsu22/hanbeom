@@ -310,15 +310,18 @@ async def run_rag_stream(
     if intent == "communication":
         result = await run_communication_agent(question)
         yield format_communication_answer(result)
+        yield {"__intent__": intent}
         return
 
     if intent == "chitchat":
         answer = await generate_chitchat(question)
         yield answer
+        yield {"__intent__": intent}
         return
 
     if intent in FIXED_RESPONSES:
         yield get_msg(intent, question)
+        yield {"__intent__": intent}
         return
 
     search_query = question
@@ -347,6 +350,7 @@ async def run_rag_stream(
             yield JUDGE_UNSAFE_MSG
         else:
             yield answer
+        yield {"__intent__": intent}
         return
 
     full_answer = ""
@@ -357,3 +361,5 @@ async def run_rag_stream(
     is_safe = await llm_judge(question, full_answer, documents)
     if not is_safe:
         yield JUDGE_WARNING_MSG
+
+    yield {"__intent__": intent}

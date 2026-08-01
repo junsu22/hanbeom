@@ -24,6 +24,14 @@ from app.services.slack_notifier import notify_no_result
 _KAKAO_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 _KAKAO_RGEO = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
 
+_LANG_INSTRUCTIONS = {
+    "en": "Respond entirely in English. Do not use Korean characters (한글). Write Korean food/place names in romanization only (e.g. 'gukbap' not '국밥'). Use 'won' instead of '원'.",
+    "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
+    "zh": "请完全用中文回答。不要使用韩文字符（한글）。",
+    "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล)",
+    "vi": "Vui lòng trả lời hoàn toàn bằng tiếng Việt. Không sử dụng ký tự tiếng Hàn (한글).",
+}
+
 
 def _now_kst() -> datetime:
     return datetime.now(_KST)
@@ -84,13 +92,6 @@ async def chat(
     location_context = f"Today is {_date_context(_now)}, local time {_now.strftime('%H:%M')} KST (Seoul)."
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
-    _LANG_INSTRUCTIONS = {
-        "en": "Respond entirely in English. Do not use Korean characters (한글). Write Korean food/place names in romanization only (e.g. 'gukbap' not '국밥'). Use 'won' instead of '원'.",
-        "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
-        "zh": "请完全用中文回答。不要使用韩文字符（한글）。",
-        "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล)",
-        "vi": "Vui lòng trả lời hoàn toàn bằng tiếng Việt. Không sử dụng ký tự tiếng Hàn (한글).",
-    }
     question = request.question
     if request.language in _LANG_INSTRUCTIONS:
         question = f"{question}\n\n[{_LANG_INSTRUCTIONS[request.language]}]"
@@ -147,20 +148,14 @@ async def chat_stream(
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
 
-    _STREAM_LANG_INSTRUCTIONS = {
-        "en": "Respond entirely in English. Do not use Korean characters (한글). Write Korean food/place names in romanization only (e.g. 'gukbap' not '국밥'). Use 'won' instead of '원'.",
-        "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
-        "zh": "请完全用中文回答。不要使用韩文字符（한글）。",
-        "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล)",
-        "vi": "Vui lòng trả lời hoàn toàn bằng tiếng Việt. Không sử dụng ký tự tiếng Hàn (한글).",
-    }
     stream_question = request.question
-    if request.language in _STREAM_LANG_INSTRUCTIONS:
-        stream_question = f"{stream_question}\n\n[{_STREAM_LANG_INSTRUCTIONS[request.language]}]"
+    if request.language in _LANG_INSTRUCTIONS:
+        stream_question = f"{stream_question}\n\n[{_LANG_INSTRUCTIONS[request.language]}]"
 
     async def generate():
         try:
             answer_only = ""
+            detected_intent = "rag"
             async for chunk in run_rag_stream(
                 question=stream_question,
                 company_code=request.company_code,
@@ -169,6 +164,10 @@ async def chat_stream(
                 lat=request.lat,
                 lng=request.lng,
             ):
+                # intent 메타데이터 수신
+                if isinstance(chunk, dict) and "__intent__" in chunk:
+                    detected_intent = chunk["__intent__"]
+                    continue
                 # 사후 경고 메시지는 답변 축적에서 제외 (no_result 오탐 방지)
                 if not chunk.startswith(_JUDGE_WARNING_PREFIX):
                     answer_only += chunk
@@ -188,7 +187,7 @@ async def chat_stream(
                     chat_log = ChatLog(
                         question=request.question,
                         answer=answer_only,
-                        intent="rag",
+                        intent=detected_intent,
                         company_code=request.company_code,
                         is_no_result=is_no_result,
                         user_id=user_id,
