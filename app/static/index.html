@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="한범이">
 <link rel="apple-touch-icon" href="/static/icon-512.svg">
 <link rel="icon" href="/static/character.png">
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
 
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1024,7 +1025,7 @@ function addMsg(text, isUser) {
   bw.className = 'bubble-wrap';
   const b = document.createElement('div');
   b.className = 'bubble';
-  if (isUser) { b.textContent = text; } else { b.innerHTML = renderMarkdown(text); }
+  if (isUser) { b.textContent = text; } else { b.innerHTML = DOMPurify.sanitize(renderMarkdown(text), { ADD_ATTR: ['onclick', 'onmouseover', 'onmouseout'] }); }
   if (!isUser && !greetBubbleEl) greetBubbleEl = b;
   const t = document.createElement('div');
   t.className = 'msg-time';
