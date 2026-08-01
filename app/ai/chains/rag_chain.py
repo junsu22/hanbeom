@@ -358,8 +358,9 @@ async def run_rag_stream(
         full_answer += chunk
         yield chunk
 
-    is_safe = await llm_judge(question, full_answer, documents)
-    if not is_safe:
-        yield JUDGE_WARNING_MSG
+    if await _is_high_risk(question):
+        is_safe = await llm_judge(question, full_answer, documents)
+        if not is_safe:
+            yield JUDGE_WARNING_MSG
 
     yield {"__intent__": intent}

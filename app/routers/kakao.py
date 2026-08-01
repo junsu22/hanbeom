@@ -13,7 +13,7 @@ from app.ai.agents.orchestrator import classify_intent
 from app.ai.chains.chitchat import generate_chitchat
 from app.ai.chains.generator import generate_answer
 from app.ai.chains.retriever import hybrid_search
-from app.ai.chains.messages import FIXED_RESPONSES, NO_RESULT_MSG
+from app.ai.chains.messages import FIXED_RESPONSES, NO_RESULT_MSG, get_msg
 from app.config import settings
 from app.database import async_session
 from app.models.chat_log import ChatLog
@@ -51,13 +51,13 @@ async def kakao_webhook(request: Request, secret: str = ""):
         if intent == "chitchat":
             answer = await generate_chitchat(utterance)
         elif intent == "sensitive":
-            answer = FIXED_RESPONSES["sensitive"]
+            answer = get_msg("sensitive", utterance)
         elif documents:
             # RAG 결과가 있으면 out_of_scope/communication 무시하고 RAG 우선
             intent = "rag"
             answer = await generate_answer(utterance, documents, company_code, [])
         elif intent in FIXED_RESPONSES:
-            answer = FIXED_RESPONSES[intent]
+            answer = get_msg(intent, utterance)
         else:
             answer = NO_RESULT_MSG
 

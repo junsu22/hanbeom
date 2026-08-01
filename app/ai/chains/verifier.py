@@ -71,8 +71,8 @@ async def self_verify(
         if "NO" in result:
             no_count += 1
 
-    # 2회 연속 NO일 때만 차단
-    return no_count < max_retries
+    # YES 응답이 한 번도 없으면 관련 없음으로 판정
+    return no_count == 0
 
 
 async def llm_judge(

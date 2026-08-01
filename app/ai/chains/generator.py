@@ -40,7 +40,7 @@ async def _build_messages(
         lang_instruction = ""
     else:
         korean_chars = sum(1 for c in question if '가' <= c <= '힣')
-        is_english = korean_chars == 0 and any(c.isalpha() for c in question)
+        is_english = korean_chars == 0 and any('a' <= c.lower() <= 'z' for c in question)
         lang_instruction = "IMPORTANT: Respond ENTIRELY in English." if is_english else "IMPORTANT: 반드시 한국어로만 답변하세요."
 
     lang_block = f"{lang_instruction}\n" if lang_instruction else ""

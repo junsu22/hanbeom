@@ -45,7 +45,7 @@ async def find_contact_by_keyword(company_code: str, question: str) -> Contact |
     """질문에 매칭되는 담당자를 키워드 기반으로 찾는다."""
     contacts = await get_contacts(company_code)
     for contact in contacts:
-        keywords = [kw.strip() for kw in contact.keywords.split(",") if kw.strip()]
+        keywords = [kw.strip() for kw in (contact.keywords or "").split(",") if kw.strip()]
         if any(kw in question for kw in keywords):
             return contact
     return None
