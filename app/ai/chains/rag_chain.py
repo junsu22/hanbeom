@@ -161,8 +161,8 @@ async def run_rag(
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
 
-    # 장소 검색 쿼리 → 카카오 API 직접 반환 (LLM URL 드랍 우회)
-    if _is_location_query(question):
+    # 장소 검색 쿼리 → GPS 있을 때만 카카오 API 직접 반환 (LLM URL 드랍 우회)
+    if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
         kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
         if kakao_results:
@@ -324,8 +324,8 @@ async def run_rag_stream(
         if not is_relevant:
             documents = []
 
-    # Self-Verifier 통과 후 카카오 실시간 장소 결과 주입
-    if _is_location_query(question):
+    # Self-Verifier 통과 후 카카오 실시간 장소 결과 주입 (GPS 있을 때만)
+    if _is_location_query(question) and lat is not None and lng is not None:
         kakao_results = await _search_kakao_places(search_query, lat=lat, lng=lng)
         if kakao_results:
             documents = [Document(
