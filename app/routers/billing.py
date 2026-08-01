@@ -131,7 +131,8 @@ async def create_checkout(request: Request):
         )
 
     if resp.status_code not in (200, 201):
-        raise HTTPException(status_code=502, detail=f"Paddle error {resp.status_code}: {resp.text[:300]}")
+        logger.error("Paddle API error %s: %s", resp.status_code, resp.text[:500])
+        raise HTTPException(status_code=502, detail="Payment service temporarily unavailable")
 
     checkout_url = resp.json().get("data", {}).get("checkout", {}).get("url")
     if not checkout_url:

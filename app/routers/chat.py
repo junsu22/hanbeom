@@ -125,6 +125,7 @@ async def chat(
         db.add(chat_log)
         await db.commit()
     except Exception as e:
+        await db.rollback()
         logger.error("ChatLog 저장 실패: %s", e)
 
     return ChatResponse(**result)

@@ -1,6 +1,7 @@
 """데모용 시드 데이터 — 앱 시작 시 테스트 회사/담당자가 없으면 자동 생성."""
 
 import logging
+import os
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +15,9 @@ logger = logging.getLogger(__name__)
 
 
 async def seed_demo_data(db: AsyncSession) -> None:
-    """데모 데이터가 없으면 생성한다."""
+    """데모 데이터가 없으면 생성한다. SEED_DEMO_DATA=true 일 때만 실행."""
+    if os.getenv("SEED_DEMO_DATA", "false").lower() != "true":
+        return
 
     # 이미 시드 데이터가 있으면 스킵
     result = await db.execute(select(Company).where(Company.code == "demo"))
