@@ -1,8 +1,11 @@
 import hashlib
 import hmac
 import json
+import logging
 import secrets
 from datetime import date
+
+logger = logging.getLogger(__name__)
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -164,48 +167,53 @@ async def paddle_webhook(request: Request, db: AsyncSession = Depends(get_db)):
     event_type = body.get("event_type", "")
     data = body.get("data", {})
 
-    if event_type == "transaction.completed":
-        customer_id = data.get("customer_id")
-        subscription_id = data.get("subscription_id")
-        email = (data.get("customer") or {}).get("email")
+    try:
+        if event_type == "transaction.completed":
+            customer_id = data.get("customer_id")
+            subscription_id = data.get("subscription_id")
+            email = (data.get("customer") or {}).get("email")
 
-        if not email and customer_id:
-            async with httpx.AsyncClient() as client:
-                cust = await client.get(
-                    f"{_paddle_base()}/customers/{customer_id}",
-                    headers={"Authorization": f"Bearer {settings.PADDLE_API_KEY}"},
-                    timeout=10.0,
-                )
-            if cust.status_code == 200:
-                email = cust.json().get("data", {}).get("email")
+            if not email and customer_id:
+                async with httpx.AsyncClient() as client:
+                    cust = await client.get(
+                        f"{_paddle_base()}/customers/{customer_id}",
+                        headers={"Authorization": f"Bearer {settings.PADDLE_API_KEY}"},
+                        timeout=10.0,
+                    )
+                if cust.status_code == 200:
+                    email = cust.json().get("data", {}).get("email")
 
-        if email:
-            result = await db.execute(select(Subscription).where(Subscription.email == email))
+            if email:
+                result = await db.execute(select(Subscription).where(Subscription.email == email))
+                sub = result.scalar_one_or_none()
+                if sub is None:
+                    sub = Subscription(
+                        email=email,
+                        stripe_customer_id=customer_id,
+                        stripe_subscription_id=subscription_id,
+                        status="active",
+                        access_token=secrets.token_urlsafe(32),
+                    )
+                    db.add(sub)
+                else:
+                    sub.stripe_customer_id = customer_id
+                    sub.stripe_subscription_id = subscription_id
+                    sub.status = "active"
+                await db.commit()
+
+        elif event_type == "subscription.canceled":
+            sub_id = data.get("id")
+            result = await db.execute(
+                select(Subscription).where(Subscription.stripe_subscription_id == sub_id)
+            )
             sub = result.scalar_one_or_none()
-            if sub is None:
-                sub = Subscription(
-                    email=email,
-                    stripe_customer_id=customer_id,
-                    stripe_subscription_id=subscription_id,
-                    status="active",
-                    access_token=secrets.token_urlsafe(32),
-                )
-                db.add(sub)
-            else:
-                sub.stripe_customer_id = customer_id
-                sub.stripe_subscription_id = subscription_id
-                sub.status = "active"
-            await db.commit()
+            if sub:
+                sub.status = "canceled"
+                await db.commit()
 
-    elif event_type == "subscription.canceled":
-        sub_id = data.get("id")
-        result = await db.execute(
-            select(Subscription).where(Subscription.stripe_subscription_id == sub_id)
-        )
-        sub = result.scalar_one_or_none()
-        if sub:
-            sub.status = "canceled"
-            await db.commit()
+    except Exception as e:
+        await db.rollback()
+        logger.error("webhook DB 오류: %s", e)
 
     return {"received": True}
 

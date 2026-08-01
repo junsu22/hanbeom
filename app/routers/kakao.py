@@ -1,9 +1,13 @@
 """카카오 오픈빌더 스킬 서버 — 학원/소상공인 고객 질문에 RAG 답변."""
 
 import asyncio
+import hmac
 import logging
+import os
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
+
+_WEBHOOK_SECRET = os.getenv("KAKAO_WEBHOOK_SECRET", "")
 
 from app.ai.agents.orchestrator import classify_intent
 from app.ai.chains.chitchat import generate_chitchat
@@ -22,8 +26,10 @@ router = APIRouter(prefix="/kakao", tags=["Kakao Bot"])
 
 
 @router.post("/webhook")
-async def kakao_webhook(request: Request):
+async def kakao_webhook(request: Request, secret: str = ""):
     """카카오 오픈빌더 스킬 서버 엔드포인트."""
+    if _WEBHOOK_SECRET and not hmac.compare_digest(secret, _WEBHOOK_SECRET):
+        raise HTTPException(status_code=403, detail="Invalid webhook secret")
     body = await request.json()
 
     utterance = body["userRequest"]["utterance"]

@@ -1,7 +1,7 @@
 import re
 from typing import Literal
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 _COMPANY_CODE_RE = re.compile(r"^[a-zA-Z0-9_-]{1,50}$")
 
@@ -12,7 +12,7 @@ class ConversationTurn(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    question: str
+    question: str = Field(..., min_length=1, max_length=2000)
     company_code: str
 
     @field_validator("company_code")

@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.chains.rag_chain import run_rag, run_rag_stream
 from app.auth import get_current_user, get_optional_user, verify_api_key
 from app.database import async_session, get_db
+from app.rate_limit import rate_limit_chat
 from app.models.chat_log import ChatLog
 from app.models.user import User
 from app.routers.billing import check_chat_access
@@ -75,6 +76,7 @@ async def chat(
     db: AsyncSession = Depends(get_db),
     user: User | None = Depends(get_optional_user),
     _access: None = Depends(check_chat_access),
+    _rl: None = Depends(rate_limit_chat),
 ):
     """동기 답변 엔드포인트."""
     history = [t.model_dump() for t in request.conversation_history]
@@ -133,6 +135,7 @@ async def chat_stream(
     request: ChatRequest,
     user: User | None = Depends(get_optional_user),
     _access: None = Depends(check_chat_access),
+    _rl: None = Depends(rate_limit_chat),
 ):
     """SSE 스트리밍 답변 엔드포인트."""
 
@@ -155,43 +158,48 @@ async def chat_stream(
         stream_question = f"{stream_question}\n\n[{_STREAM_LANG_INSTRUCTIONS[request.language]}]"
 
     async def generate():
-        answer_only = ""
-        async for chunk in run_rag_stream(
-            question=stream_question,
-            company_code=request.company_code,
-            conversation_history=history,
-            location_context=location_context,
-            lat=request.lat,
-            lng=request.lng,
-        ):
-            # 사후 경고 메시지는 답변 축적에서 제외 (no_result 오탐 방지)
-            if not chunk.startswith(_JUDGE_WARNING_PREFIX):
-                answer_only += chunk
-            yield {"data": chunk}
-
-        # 스트리밍 완료 후 미답변 감지 — 별도 DB 세션 + Slack 알림
-        is_no_result = detect_no_result(answer_only)
-        if is_no_result:
-            async with async_session() as db:
-                await save_no_result(db, request.question, request.company_code,
-                                     user_id=user_id)
-            await notify_no_result(request.question, request.company_code)
-
-        # ChatLog 저장
         try:
-            async with async_session() as db:
-                chat_log = ChatLog(
-                    question=request.question,
-                    answer=answer_only,
-                    intent="rag",
-                    company_code=request.company_code,
-                    is_no_result=is_no_result,
-                    user_id=user_id,
-                )
-                db.add(chat_log)
-                await db.commit()
+            answer_only = ""
+            async for chunk in run_rag_stream(
+                question=stream_question,
+                company_code=request.company_code,
+                conversation_history=history,
+                location_context=location_context,
+                lat=request.lat,
+                lng=request.lng,
+            ):
+                # 사후 경고 메시지는 답변 축적에서 제외 (no_result 오탐 방지)
+                if not chunk.startswith(_JUDGE_WARNING_PREFIX):
+                    answer_only += chunk
+                yield {"data": chunk}
+
+            # 스트리밍 완료 후 미답변 감지 — 별도 DB 세션 + Slack 알림
+            is_no_result = detect_no_result(answer_only)
+            if is_no_result:
+                async with async_session() as db:
+                    await save_no_result(db, request.question, request.company_code,
+                                         user_id=user_id)
+                await notify_no_result(request.question, request.company_code)
+
+            # ChatLog 저장
+            try:
+                async with async_session() as db:
+                    chat_log = ChatLog(
+                        question=request.question,
+                        answer=answer_only,
+                        intent="rag",
+                        company_code=request.company_code,
+                        is_no_result=is_no_result,
+                        user_id=user_id,
+                    )
+                    db.add(chat_log)
+                    await db.commit()
+            except Exception as e:
+                logger.error("ChatLog 저장 실패 (stream): %s", e)
+
         except Exception as e:
-            logger.error("ChatLog 저장 실패 (stream): %s", e)
+            logger.error("스트리밍 오류: %s", e)
+            yield {"data": "[오류가 발생했습니다. 다시 시도해주세요.]"}
 
     return EventSourceResponse(generate())
 
