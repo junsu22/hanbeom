@@ -1,0 +1,217 @@
+"""카카오 로컬 API 기반 장소 검색 + 위치 쿼리 유틸리티."""
+
+import os
+import re
+
+import httpx
+
+
+def _detect_lang(text: str) -> str:
+    if any('฀' <= c <= '๿' for c in text):
+        return "th"
+    if any('぀' <= c <= 'ヿ' for c in text):
+        return "ja"
+    if any('가' <= c <= '힣' for c in text):
+        return "ko"
+    if any('一' <= c <= '龯' for c in text):
+        return "zh"
+    return "en"
+
+
+_LOCATION_KEYWORDS = [
+    "맛집", "카페", "음식점", "술집", "근처",
+    "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
+]
+_INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명", "what is", "how to", "why"]
+
+_KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
+_KAKAO_ADDRESS_API_URL = "https://dapi.kakao.com/v2/local/search/address.json"
+_KAKAO_CATEGORY_API_URL = "https://dapi.kakao.com/v2/local/search/category.json"
+_KAKAO_REST_API_KEY = os.getenv("KAKAO_REST_API_KEY", "")
+
+_REQUEST_VERBS = [
+    "알려줘요", "알려줘", "알려주세요",
+    "추천해줘요", "추천해줘", "추천해주세요",
+    "찾아줘요", "찾아줘", "찾아주세요",
+    "어디야", "어디 있어", "있어?", "있나요", "알려줄래",
+]
+_LOCATION_MODIFIERS = ["근처", "주변", "인근", "가까운", "nearby", "near me"]
+
+_KAKAO_CATEGORY_MAP = {
+    "맛집": "FD6", "식당": "FD6", "음식점": "FD6", "레스토랑": "FD6",
+    "술집": "FD6", "포장마차": "FD6", "치킨": "FD6", "피자": "FD6",
+    "카페": "CE7", "커피": "CE7", "coffee": "CE7", "cafe": "CE7",
+    "restaurant": "FD6", "food": "FD6",
+}
+
+_PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요",
+                          "놀러가려는데", "놀러가는데", "가려는데", "가는데", "갈건데", "갈거야"]
+_NON_PLACE_ROOTS = {"어디", "여기", "거기", "저기", "이곳", "저곳", "where", "here", "there"}
+_KO_JOSA = re.compile(r"[은는이가을를에서도만으로]$")
+_DESTINATION_VERB_RE = re.compile(
+    r'(\S{2,8}?)\s*(?:놀러가려는데|놀러가는데|여행가려는데|방문하려는데|가려는데|갈건데|갈거야|갈거에요|갈예정인데)'
+)
+
+
+def _get_category_code(query: str) -> str | None:
+    lower = query.lower()
+    for kw, code in _KAKAO_CATEGORY_MAP.items():
+        if kw in lower:
+            return code
+    return None
+
+
+def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> str:
+    for verb in _REQUEST_VERBS:
+        query = query.replace(verb, "")
+    if strip_location_modifiers:
+        for mod in _LOCATION_MODIFIERS:
+            query = query.replace(mod, "")
+    return query.strip()
+
+
+def _is_location_query(question: str) -> bool:
+    if not any(kw in question for kw in _LOCATION_KEYWORDS):
+        return False
+    if any(kw in question for kw in _INFO_KEYWORDS):
+        return False
+    return True
+
+
+def _extract_header_keyword(question: str) -> str:
+    lower = question.lower()
+    for kw in _KAKAO_CATEGORY_MAP:
+        if kw in lower:
+            return kw
+    cleaned = _clean_kakao_query(question, strip_location_modifiers=True)
+    return cleaned if cleaned else "맛집"
+
+
+def _extract_nearby_place(question: str) -> str | None:
+    dest_match = _DESTINATION_VERB_RE.search(question)
+    if dest_match:
+        dest = dest_match.group(1).strip()
+        root = _KO_JOSA.sub("", dest)
+        if root not in _NON_PLACE_ROOTS and len(root) >= 2:
+            return dest
+
+    text = question
+    for verb in _REQUEST_VERBS:
+        text = text.replace(verb, " ")
+    for kw in _LOCATION_KEYWORDS:
+        text = text.replace(kw, " ")
+    for mod in _LOCATION_MODIFIERS:
+        text = text.replace(mod, " ")
+    for particle in _PLACE_STRIP_PARTICLES:
+        text = text.replace(particle, " ")
+    text = re.sub(r"[?!.,]", " ", text).strip()
+    words = []
+    for w in text.split():
+        if len(w) < 2:
+            continue
+        root = _KO_JOSA.sub("", w)
+        if root in _NON_PLACE_ROOTS or w in _NON_PLACE_ROOTS:
+            continue
+        if re.search(r"(?:줘|해|주세|세요)$", root):
+            continue
+        words.append(w)
+    return words[0] if words else None
+
+
+async def _geocode_place(place: str) -> tuple[float, float] | None:
+    if not _KAKAO_REST_API_KEY or not place.strip():
+        return None
+    headers = {"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"}
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(
+                _KAKAO_ADDRESS_API_URL,
+                params={"query": place, "size": 1},
+                headers=headers,
+            )
+            docs = resp.json().get("documents", [])
+            if docs:
+                return float(docs[0]["y"]), float(docs[0]["x"])
+            resp = await client.get(
+                _KAKAO_API_URL,
+                params={"query": place, "size": 1},
+                headers=headers,
+            )
+            docs = resp.json().get("documents", [])
+            if docs:
+                return float(docs[0]["y"]), float(docs[0]["x"])
+    except Exception:
+        pass
+    return None
+
+
+async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None) -> str:
+    if not _KAKAO_REST_API_KEY:
+        return ""
+    try:
+        cat_code = _get_category_code(query)
+        docs: list = []
+
+        if lat is not None and lng is not None and cat_code:
+            for radius in (1000, 2000):
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.get(
+                        _KAKAO_CATEGORY_API_URL,
+                        params={
+                            "category_group_code": cat_code,
+                            "x": lng, "y": lat,
+                            "radius": radius, "size": 5, "sort": "distance",
+                        },
+                        headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+                    )
+                docs = resp.json().get("documents", [])
+                if docs:
+                    break
+        else:
+            params: dict = {"query": query, "size": 5}
+            if lat is not None and lng is not None:
+                params["x"] = lng
+                params["y"] = lat
+                params["radius"] = 2000
+                params["sort"] = "distance"
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(
+                    _KAKAO_API_URL,
+                    params=params,
+                    headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+                )
+            docs = resp.json().get("documents", [])
+
+        if not docs:
+            return ""
+        docs = [d for d in docs if "배달" not in d.get("place_name", "") and "배달" not in d.get("category_name", "")]
+        if not docs:
+            return ""
+
+        import json as _json
+        lines = []
+        place_data = []
+        for d in docs:
+            name = d.get("place_name", "")
+            addr = d.get("road_address_name") or d.get("address_name", "")
+            cat = d.get("category_group_name", "")
+            phone = d.get("phone", "")
+            url = d.get("place_url", "").replace("http://", "https://")
+            dist = d.get("distance", "")
+            dist_str = f" — {dist}m" if dist else ""
+            line = f"- {name}{dist_str} ({cat})\n  주소: {addr}\n  전화: {phone}"
+            if url:
+                line += f"\n  카카오맵: {url}"
+            lines.append(line)
+            if d.get("y") and d.get("x"):
+                place_data.append({
+                    "name": name, "addr": addr,
+                    "lat": float(d["y"]), "lng": float(d["x"]),
+                    "url": url, "dist": dist,
+                })
+        text = "\n".join(lines)
+        if place_data:
+            text += f"\n<!--PLACES:{_json.dumps(place_data, ensure_ascii=False)}-->"
+        return text
+    except Exception:
+        return ""
