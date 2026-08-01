@@ -532,6 +532,7 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         if not docs:
             return ""
         lines = []
+        place_data = []
         for d in docs:
             name = d.get("place_name", "")
             addr = d.get("road_address_name") or d.get("address_name", "")
@@ -544,7 +545,17 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             if url:
                 line += f"\n  카카오맵: {url}"
             lines.append(line)
-        return "\n".join(lines)
+            if d.get("y") and d.get("x"):
+                place_data.append({
+                    "name": name, "addr": addr,
+                    "lat": float(d["y"]), "lng": float(d["x"]),
+                    "url": url, "dist": dist,
+                })
+        text = "\n".join(lines)
+        if place_data:
+            import json as _json
+            text += f"\n<!--PLACES:{_json.dumps(place_data, ensure_ascii=False)}-->"
+        return text
     except Exception:
         return ""
 

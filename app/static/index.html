@@ -265,6 +265,15 @@ body {
 }
 .drawer-section-card:active,.drawer-section-card:hover{background:var(--sfc);}
 .drawer-section-desc{font-size:11.5px;font-weight:400;color:var(--txt-2);margin-top:2px;}
+/* Map modal */
+.map-btn{margin-top:8px;background:var(--or);color:#fff;border:none;border-radius:20px;padding:7px 16px;font-size:13px;cursor:pointer;width:100%;font-family:inherit;}
+.map-btn:active{opacity:.85;}
+.map-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:800;display:none;align-items:flex-end;justify-content:center;}
+.map-overlay.open{display:flex;}
+.map-sheet{background:var(--sfc);border-radius:20px 20px 0 0;width:100%;max-width:520px;overflow:hidden;max-height:80vh;}
+.map-sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;font-weight:600;font-size:15px;border-bottom:1px solid var(--bdr);}
+.map-sheet-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--txt-2);line-height:1;}
+#mapContainer{height:360px;width:100%;}
 </style>
 
 <div class="phone" id="phone">
@@ -344,6 +353,15 @@ body {
 </div>
 
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<div class="map-overlay" id="mapOverlay" onclick="closeMapModal()">
+  <div class="map-sheet" onclick="event.stopPropagation()">
+    <div class="map-sheet-hdr">
+      <span>📍 지도로 보기</span>
+      <button class="map-sheet-close" onclick="closeMapModal()">✕</button>
+    </div>
+    <div id="mapContainer"></div>
+  </div>
+</div>
 <script>
 const Q = id => document.getElementById(id);
 
@@ -993,6 +1011,12 @@ function renderMarkdown(text) {
 }
 
 function addMsg(text, isUser) {
+  let placesData = null;
+  if (!isUser) {
+    const pm = text.match(/<!--PLACES:(.+?)-->/s);
+    if (pm) { try { placesData = JSON.parse(pm[1]); } catch(e) {} }
+    text = text.replace(/<!--PLACES:.+?-->/s, '').trimEnd();
+  }
   const wrap = Q('msgs');
   const row = document.createElement('div');
   row.className = 'msg-row ' + (isUser ? 'user' : 'bot');
@@ -1005,7 +1029,16 @@ function addMsg(text, isUser) {
   const t = document.createElement('div');
   t.className = 'msg-time';
   t.textContent = now();
-  bw.appendChild(b); bw.appendChild(t);
+  bw.appendChild(b);
+  if (placesData && placesData.length > 0) {
+    const mapBtn = document.createElement('button');
+    mapBtn.className = 'map-btn';
+    mapBtn.textContent = '🗺️ 지도로 보기';
+    const pd = placesData;
+    mapBtn.onclick = function() { openMapModal(pd); };
+    bw.appendChild(mapBtn);
+  }
+  bw.appendChild(t);
   if (!isUser) {
     const av = document.createElement('div');
     av.className = 'msg-av'; av.innerHTML = '<img src="/static/character.png" alt="한범이" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
@@ -1574,4 +1607,41 @@ if ('serviceWorker' in navigator) {
     }
   });
 })();
+
+let _leafletLoaded = false, _leafletMap = null, _leafletMarkers = [];
+
+function openMapModal(places) {
+  Q('mapOverlay').classList.add('open');
+  if (_leafletLoaded) { renderMap(places); return; }
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(link);
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  script.onload = function() { _leafletLoaded = true; renderMap(places); };
+  document.head.appendChild(script);
+}
+
+function renderMap(places) {
+  const container = document.getElementById('mapContainer');
+  if (_leafletMap) { _leafletMap.remove(); _leafletMap = null; }
+  container.innerHTML = '';
+  const map = L.map(container);
+  _leafletMap = map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors', maxZoom: 19
+  }).addTo(map);
+  const bounds = [];
+  places.forEach(function(p) {
+    const marker = L.marker([p.lat, p.lng]).addTo(map);
+    const popup = '<b>' + p.name + '</b><br>' + (p.addr || '') + (p.dist ? '<br>' + p.dist : '') + (p.url ? '<br><a href="' + p.url + '" target="_blank">카카오맵 보기</a>' : '');
+    marker.bindPopup(popup);
+    bounds.push([p.lat, p.lng]);
+  });
+  if (bounds.length === 1) { map.setView(bounds[0], 16); }
+  else if (bounds.length > 1) { map.fitBounds(bounds, {padding: [30, 30]}); }
+}
+
+function closeMapModal() { Q('mapOverlay').classList.remove('open'); }
 </script>
