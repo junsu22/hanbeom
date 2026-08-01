@@ -23,7 +23,13 @@ jobs:
         run: pip install -r requirements.txt pytest pytest-anyio httpx
 
       - name: Run tests
+        env:
+          JWT_SECRET_KEY: ci-test-secret-key-not-for-production
+          DATABASE_URL: sqlite+aiosqlite:///./test.db
         run: pytest tests/ -v
 
       - name: Verify app loads
+        env:
+          JWT_SECRET_KEY: ci-test-secret-key-not-for-production
+          DATABASE_URL: sqlite+aiosqlite:///./test.db
         run: python -c "from app.main import app; print('OK')"
