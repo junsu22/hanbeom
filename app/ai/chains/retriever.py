@@ -26,12 +26,12 @@ async def hybrid_search(
     sub_queries = await decompose_question(query)
 
     if len(sub_queries) == 1:
-        return _search_single(sub_queries[0], company_code, top_k)
+        return await asyncio.to_thread(_search_single, sub_queries[0], company_code, top_k)
 
     seen_hashes: set[str] = set()
     merged: list[Document] = []
     for sq in sub_queries:
-        for doc in _search_single(sq, company_code, top_k):
+        for doc in await asyncio.to_thread(_search_single, sq, company_code, top_k):
             h = doc.metadata.get("content_hash", doc.page_content[:100])
             if h not in seen_hashes:
                 seen_hashes.add(h)

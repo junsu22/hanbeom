@@ -19,8 +19,10 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/slack", tags=["Slack Bot"])
 
-# 이미 처리한 이벤트 중복 방지 (Slack은 재전송할 수 있음)
-_processed_events: set[str] = set()
+# 이미 처리한 이벤트 중복 방지 (Slack은 재전송할 수 있음) — LRU 방식
+from collections import OrderedDict
+
+_processed_events: OrderedDict[str, None] = OrderedDict()
 _MAX_PROCESSED = 1000
 
 
@@ -57,12 +59,12 @@ async def slack_events(request: Request):
     event = payload.get("event", {})
     event_id = payload.get("event_id", "")
 
-    # 중복 방지
+    # 중복 방지 (LRU: 오래된 것부터 제거하여 재처리 위험 방지)
     if event_id in _processed_events:
         return {"ok": True}
-    _processed_events.add(event_id)
-    if len(_processed_events) > _MAX_PROCESSED:
-        _processed_events.clear()
+    _processed_events[event_id] = None
+    while len(_processed_events) > _MAX_PROCESSED:
+        _processed_events.popitem(last=False)
 
     # 봇 메시지 무시 (무한루프 방지)
     if event.get("bot_id") or event.get("subtype") == "bot_message":

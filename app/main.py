@@ -48,7 +48,13 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning("콘텐츠 자동 인덱싱 실패: %s", e)
 
+    # 공유 httpx 클라이언트 (TCP 커넥션풀 재사용)
+    import httpx
+    app.state.http_client = httpx.AsyncClient(timeout=15.0)
+
     yield
+
+    await app.state.http_client.aclose()
     await engine.dispose()
 
 

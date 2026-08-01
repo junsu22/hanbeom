@@ -35,4 +35,4 @@ async def notify_no_result(question: str, company_code: str):
             text=text,
         )
     except SlackApiError as e:
-        logger.error(f"Slack notification failed: {e.response['error']}")
+        logger.error("Slack notification failed: %s", e)
