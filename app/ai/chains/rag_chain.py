@@ -99,6 +99,8 @@ async def run_rag(
         else:
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+        if not kakao_query or len(kakao_query) <= 2:
+            kakao_query = "맛집"
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
@@ -255,6 +257,8 @@ async def run_rag_stream(
         else:
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+        if not kakao_query or len(kakao_query) <= 2:
+            kakao_query = "맛집"
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
