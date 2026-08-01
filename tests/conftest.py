@@ -34,3 +34,17 @@ async def client(db_setup):
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
+
+
+@pytest.fixture
+async def admin_client(db_setup):
+    """API Key 인증이 포함된 관리자 클라이언트."""
+    import os
+    api_key = os.getenv("ADMIN_API_KEY", "ci-test-api-key")
+    transport = ASGITransport(app=app)
+    async with AsyncClient(
+        transport=transport,
+        base_url="http://test",
+        headers={"Authorization": f"Bearer {api_key}"},
+    ) as ac:
+        yield ac

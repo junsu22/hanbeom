@@ -25,11 +25,13 @@ jobs:
       - name: Run tests
         env:
           JWT_SECRET_KEY: ci-test-secret-key-not-for-production
+          ADMIN_API_KEY: ci-test-api-key
           DATABASE_URL: sqlite+aiosqlite:///./test.db
         run: pytest tests/ -v
 
       - name: Verify app loads
         env:
           JWT_SECRET_KEY: ci-test-secret-key-not-for-production
+          ADMIN_API_KEY: ci-test-api-key
           DATABASE_URL: sqlite+aiosqlite:///./test.db
         run: python -c "from app.main import app; print('OK')"
