@@ -4,6 +4,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+def _require_env(key: str) -> str:
+    val = os.getenv(key, "")
+    if not val:
+        raise ValueError(f"{key} 환경변수가 설정되지 않았습니다. 서버를 시작할 수 없습니다.")
+    return val
+
+
 class Settings:
     # LLM
     ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
@@ -32,7 +39,7 @@ class Settings:
 
     # Auth
     API_KEY: str = os.getenv("ADMIN_API_KEY", "")
-    JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "dev-secret-change-me")
+    JWT_SECRET_KEY: str = _require_env("JWT_SECRET_KEY")
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "1440"))
 
