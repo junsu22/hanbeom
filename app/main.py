@@ -62,7 +62,7 @@ _cors_origins = os.getenv(
     "CORS_ORIGINS",
     "http://localhost:3000,http://127.0.0.1:3000,https://hanbeom.up.railway.app,https://frontend-five-wine-1dp79w82y8.vercel.app",
 ).split(",")
-_cors_origins_final = [o.strip() for o in _cors_origins] + ["null"]  # allow file:// prototype
+_cors_origins_final = [o.strip() for o in _cors_origins]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_cors_origins_final,

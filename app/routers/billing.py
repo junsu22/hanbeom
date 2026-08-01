@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import verify_api_key
 from app.config import settings
 from app.database import get_db
 from app.models.billing import Subscription, UsageLog
@@ -210,7 +211,7 @@ async def paddle_webhook(request: Request, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/recover")
-async def recover_token(email: str, db: AsyncSession = Depends(get_db)):
+async def recover_token(email: str, db: AsyncSession = Depends(get_db), _: None = Depends(verify_api_key)):
     """Return access token for a paid subscriber by email."""
     result = await db.execute(
         select(Subscription).where(
