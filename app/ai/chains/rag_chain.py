@@ -403,8 +403,14 @@ def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> st
     return query.strip()
 
 
+_INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명", "what is", "how to", "why"]
+
 def _is_location_query(question: str) -> bool:
-    return any(kw in question for kw in _LOCATION_KEYWORDS)
+    if not any(kw in question for kw in _LOCATION_KEYWORDS):
+        return False
+    if any(kw in question for kw in _INFO_KEYWORDS):
+        return False
+    return True
 
 
 def _extract_header_keyword(question: str) -> str:
