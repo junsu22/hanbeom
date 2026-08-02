@@ -23,7 +23,7 @@ _TAXI_KEYWORDS = [
 _TAXI_COST_KEYWORDS = [
     "요금", "얼마", "fare", "cost", "how much", "料金", "いくら", "费用", "多少", "ค่า",
 ]
-_TAXI_DEST_MARKERS = ["까지", "to ", "まで", "到", "去", "ไป"]
+_TAXI_DEST_MARKERS = ["까지", " to ", "まで", "到", "去", "ไป"]
 
 _TAXI_I18N: dict[str, dict] = {
     "en": {
@@ -81,8 +81,12 @@ _TAXI_I18N: dict[str, dict] = {
 _OSRM_URL = "http://router.project-osrm.org/route/v1/driving"
 
 
+_TAXI_INFO_KEYWORDS = ["scam", "avoid", "tip", "safe", "cheat", "how to use", "사기", "주의", "팁", "이용법"]
+
 def _is_taxi_query(question: str) -> bool:
     q = question.lower()
+    if any(kw in q for kw in _TAXI_INFO_KEYWORDS):
+        return False
     has_taxi = any(kw in q for kw in _TAXI_KEYWORDS)
     has_dest = any(d in q for d in _TAXI_DEST_MARKERS)
     if has_taxi and has_dest:
@@ -276,7 +280,7 @@ def _is_transit_fare_query(question: str) -> bool:
 _NAV_KEYWORDS = [
     "어떻게 가요", "어떻게 가", "어떻게 갈", "가는 법", "가는 방법", "가려면",
     "대중교통으로", "지하철로 가", "길찾기",
-    "how to get to", "how do i get", "directions to", "transit to",
+    "how to get to", "how do i get to", "directions to", "transit to",
     "take the subway to", "take the bus to",
     "行き方", "どうやって行", "電車で行",
     "怎么去", "如何去", "坐地铁",
