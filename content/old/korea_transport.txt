@@ -1,0 +1,71 @@
+Korea Transport Guide — 한국 교통 가이드 (Local Level)
+
+=== AIRPORT TO SEOUL / 인천공항에서 서울로 ===
+
+Q: How do I get from Incheon Airport to Seoul? What's the best option?
+A: Three good options — each for a different situation. (1) Airport limousine bus (공항버스): 15,000-18,000 won, departs from outside the arrivals hall (numbered bays, clear English signs), takes 60-90 minutes depending on traffic. There are direct routes to Hongdae, Gangnam, Myeongdong, and many major areas — check the digital boards or the Airportbus app. Best option if you have luggage and your destination is on a direct route. (2) AREX (Airport Railroad Express): 9,500 won direct to Seoul Station, 43 minutes. Then transfer to the subway. Fastest if you're heading near Seoul Station (신촌, 홍대, 시청). (3) Taxi: 70,000-100,000+ won to central Seoul depending on traffic — only worth it for heavy luggage and door-to-door convenience. Never accept offers from unofficial drivers at the arrivals exit — licensed taxis have a clear metered system.
+
+인천공항→서울: 공항버스(15,000-18,000원, 홍대/강남/명동 직행, 60-90분)가 짐 있을 때 가장 편해요. 빠른 건 AREX 직통(9,500원, 43분, 서울역 도착). 택시는 7-10만원 이상으로 비싸요. 공항 출구에서 "택시 싸게"하는 사람은 무조건 무시하세요.
+
+=== T-MONEY CARD / 티머니 카드 ===
+
+Q: How do I use T-money? Tips for getting the most from it?
+A: The basics: buy at any convenience store (GS25, CU, 7-Eleven, Emart24) for 2,500 won. Charge at the convenience store counter — say "티머니 충전해주세요" and hand over cash, or use charging machines at subway stations (look for the T-money logo). Tap the yellow reader when entering the subway or bus, and tap again when exiting — this is how transfer discounts are calculated. What most tourists don't know: (1) T-money works at convenience stores, vending machines, some parking lots — not just transit. (2) Transfer discount: if you transfer between subway and bus (or bus to bus) within 30 minutes and within distance limits, it's discounted or free. This adds up quickly. (3) If you have leftover balance when you leave Korea, you can refund the unused amount at a convenience store — small fee applies. (4) Recommended top-up amount: 20,000-30,000 won for a few days of heavy transit use in Seoul.
+
+T-머니 꿀팁: 환승 할인 — 30분 내 지하철↔버스 환승 시 요금 할인. 편의점, 자판기에서도 사용 가능. 귀국 전 잔액은 편의점에서 환불 가능(소액 수수료). 며칠 여행 기준 2-3만원 충전이 적당해요.
+
+=== SUBWAY SYSTEM / 서울 지하철 ===
+
+Q: Tips for using the Seoul subway? What do locals know that tourists don't?
+A: The subway is genuinely one of the best in the world — clean, on-time, extensive. Things that take locals time to figure out: (1) The front car (1번 칸) and last car are usually less crowded than middle cars, especially on busy lines. (2) Priority seats (노약자석) at the very end of each car are always reserved — even if the car is completely empty, Koreans don't sit there. This is a strong unspoken rule. (3) Transfer discount window is 30 minutes — tap in on the bus after the subway within 30 minutes for the discount. (4) Free WiFi on all subway cars and stations. (5) Line 2 (green, circular) is the most useful tourist line — connects Hongdae, Sinchon, Ewha, City Hall, Euljiro, Jamsil, Seongsu. (6) Navigation: use Naver Map or KakaoMap — they show exactly which car to board for the closest exit, platform number, and real-time delays.
+
+지하철 꿀팁: 앞 칸(1번)/뒷 칸이 덜 붐벼요. 노약자석은 비어있어도 앉지 않는 게 예의. 환승 할인은 30분 내. 전 노선 와이파이 무료. 2호선(초록, 순환선)이 관광 동선에 가장 유용해요.
+
+=== MAP APPS / 지도 앱 선택 ===
+
+Q: What map app should I use in Korea? Naver Map vs KakaoMap vs Google Maps?
+A: Both Naver Map (네이버 지도) and KakaoMap (카카오맵) are excellent — far better than Google Maps in Korea. Google Maps has limited real-time transit data here due to Korean government map data restrictions. Naver Map is generally the go-to for walking directions, restaurant searches, and detailed subway exit info. KakaoMap is strong for driving and taxi routes. Both show: which subway exit to use, real-time bus arrivals, walking time between transfers, fare estimates. Download one before arriving — don't rely on Google Maps for navigation. For finding restaurants and places specifically, Naver Map shows reviews and ratings that Google doesn't have.
+
+네이버 지도와 카카오맵 둘 다 구글맵보다 훨씬 좋아요. 구글맵은 한국에서 실시간 데이터가 약해요. 네이버 지도는 도보 안내와 맛집 검색, 카카오맵은 드라이브 모드가 강점. 출발 전에 미리 설치해 두세요.
+
+=== BUS SYSTEM / 버스 종류와 사용법 ===
+
+Q: How do I take the bus in Korea? What do the bus colors mean?
+A: Seoul buses are color-coded: Blue (파란색, 간선버스) = trunk routes, main city corridors — most reliable for cross-city travel. Green (초록색, 지선버스) = local feeder routes, shorter distances between neighborhoods. Red (빨간색, 광역버스) = express buses between Seoul and suburbs, longer distances, seats are not reserved but buses are comfortable. Yellow (노란색, 순환버스) = inner-city loop routes, great for sightseeing without subway transfers. Critical: always tap your T-money card both when boarding AND when exiting — if you don't tap out, you lose the transfer discount and get charged more. Real-time bus arrivals are shown on digital displays at bus stops and in Naver/Kakao map.
+
+서울 버스 색상: 파란색(간선, 주요 도심 노선), 초록색(지선, 동네 이동), 빨간색(광역, 수도권 외곽), 노란색(순환, 도심 루프). 탈 때와 내릴 때 모두 T-머니 태깅 필수 — 안 하면 환승 할인 없어요.
+
+=== KAKAO T TAXI / 카카오T 택시 앱 ===
+
+Q: How do I use Kakao T to order a taxi in Korea? Step by step?
+A: Download KakaoT (카카오T) from App Store or Google Play. Setup requires a phone number for SMS verification — use your Korean SIM. To order: open app → tap the taxi icon → enter your destination (English works) → select 일반택시 (regular taxi) → your location is auto-detected → see the fare estimate → confirm. Payment: add a credit card in the app for fully cashless rides. Tips: during rush hour (7-9am, 6-8pm) and late night (after 11pm), regular taxis are hard to get. Try 카카오블랙 (Kakao Black, premium) which is more available. The app shows your driver's name, license plate, and real-time car location on the map. Kakao T is far easier than hailing a street taxi, especially with language barriers.
+
+카카오T 앱 사용법: 설치 후 한국 전화번호로 인증. 목적지 영어 입력 가능. 신용카드 등록해두면 자동결제. 출퇴근·심야에는 일반택시 잡기 어려우니 카카오블랙 선택. 기사 이름, 번호판, 실시간 위치 확인 가능해요.
+
+=== KTX — TRAVEL BETWEEN CITIES / 도시 간 이동 ===
+
+Q: How do I travel between cities in Korea? Train or bus?
+A: KTX (Korea Train Express, 고속철도) is the best way to travel between major cities. Seoul to Busan: 2 hours 30 minutes, from 59,800 won. Seoul to Gyeongju: about 2 hours. Seoul to Jeonju: 1 hour 50 min. Seoul to Daejeon: 50 minutes. Book on the Korail website (letskorail.com) or the Korail app — both have English. SRT (Super Rapid Train) is slightly cheaper and departs from Suseo Station (수서역, Line 3) instead of Seoul Station. For popular routes: book in advance for weekends. During major Korean holidays (추석, 설날), trains sell out weeks ahead — don't leave this to chance. For budget travel: express buses (고속버스) from Seoul Express Bus Terminal (강남터미널) or Dong Seoul Terminal are about half the KTX price, take about 1.5-2x longer.
+
+KTX 예약: letskorail.com에서 영어로 예매 가능. SRT는 수서역 출발, 조금 더 저렴해요. 주말이나 명절 전후는 미리 예매해야 해요. 버스는 KTX 절반 가격에 1.5-2배 시간 소요.
+
+=== SIM CARD / 유심 구입 ===
+
+Q: How do I get a Korean SIM card? Best options for foreigners?
+A: At Incheon Airport arrivals hall: booths for KT, SKT, and LG U+ are clearly visible — buy here immediately on arrival. Also available at convenience stores throughout Seoul. Bring your passport — required for registration. For short stays (under 1 month): prepaid unlimited data SIM is the easiest choice, 10,000-30,000 won for 7-30 days. eSIM: available for compatible phones from KT and SKT websites — you can buy and activate before you even land. Important: a Korean phone number is required to set up KakaoTalk, Naver, and mobile banking apps — it's worth getting a SIM immediately, not waiting. Roaming from your home carrier is usually far more expensive and has data speed limits.
+
+공항 도착홀에서 유심 바로 구매 추천 — KT, SKT, LG U+ 부스 있어요. 여권 필요. 단기용 데이터 무제한 유심이 가장 편해요. 한국 전화번호 없으면 카카오톡, 네이버, 은행 앱 가입 안 돼요 — 도착하자마자 개통하세요.
+
+=== SUBWAY RUSH HOUR / 출퇴근 시간대 지하철 ===
+
+Q: When should I avoid the subway in Seoul? Busiest times?
+A: Rush hours are brutal: 7:30-9:00 AM and 6:00-8:00 PM on weekdays — especially on Line 2 (green), Line 9 (brown, express), and any line going through Gangnam. If you can, shift sightseeing to avoid these windows. Signs that you're hitting rush hour: the platform is completely packed before the train arrives, people push to get in before others get off. The late-night situation: last subways run around midnight — check the exact last departure at your station (displayed at the platform). The first trains start around 5:30 AM. If you miss the last subway, Kakao T for a taxi, or walk to a nearby 24-hour café (찜질방 works too).
+
+출퇴근 피크: 평일 오전 7:30-9:00, 오후 6:00-8:00. 특히 2호선, 9호선이 심해요. 막차는 자정 무렵이라 플랫폼에 표시된 막차 시간 확인해두세요. 첫차는 오전 5:30 전후.
+
+=== HAN RIVER BIKING / 한강 자전거 ===
+
+Q: How do I rent a bike at the Han River? Cycling in Seoul?
+A: The Han River (한강) has excellent dedicated bike paths running along both banks. Rent via Ttareungi (따릉이) — Seoul's public bike share app. Download the app (English available), register, and unlock bikes for 1,000 won per hour. Bikes are docked at stations throughout the city, not just the riverside. Helmet is provided but optional. The riverside path is flat and smooth — suitable for all fitness levels. Best route for visitors: Mangwon Park → Banpo Bridge → back, about 1-1.5 hours at a casual pace. The Banpo Bridge (반포대교) has a rainbow fountain show at certain times — check the schedule.
+
+한강 자전거: 따릉이 앱으로 대여(1,000원/시간). 한강변 자전거 도로는 평탄해서 누구나 탈 수 있어요. 망원→반포 코스가 경치 좋아요. 반포대교 무지개 분수 시간 확인해보세요.

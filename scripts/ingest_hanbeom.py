@@ -11,7 +11,7 @@ from pathlib import Path
 # 프로젝트 루트를 path에 추가
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-CONTENT_DIR = Path(__file__).parent.parent / "content"
+CONTENT_DIR = Path(__file__).parent.parent / "data" / "content"
 COMPANY_CODE = "hanbeom"
 
 CONTENT_FILES = [
