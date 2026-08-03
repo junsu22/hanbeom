@@ -255,7 +255,9 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             dist = d.get("distance", "")
             dist_str = f" — {dist}m" if dist else ""
             labels = _LABEL_I18N.get(lang, _LABEL_I18N["en"])
-            line = f"- {name}{dist_str} ({cat})\n  {labels['addr']}: {addr}\n  {labels['phone']}: {phone}"
+            line = f"- {name}{dist_str} ({cat})\n  {labels['addr']}: {addr}"
+            if phone:
+                line += f"\n  {labels['phone']}: {phone}"
             if url:
                 line += f"\n  {labels['map']}: {url}"
             lines.append(line)
