@@ -90,6 +90,15 @@ _LOCATION_I18N: dict[str, dict] = {
     },
 }
 
+_LABEL_I18N: dict[str, dict] = {
+    "ko": {"addr": "주소", "phone": "전화", "map": "카카오맵"},
+    "en": {"addr": "Address", "phone": "Phone", "map": "KakaoMap"},
+    "ja": {"addr": "住所", "phone": "電話", "map": "KakaoMap"},
+    "zh": {"addr": "地址", "phone": "电话", "map": "KakaoMap"},
+    "th": {"addr": "ที่อยู่", "phone": "โทร", "map": "KakaoMap"},
+    "vi": {"addr": "Địa chỉ", "phone": "SĐT", "map": "KakaoMap"},
+}
+
 _PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요",
                           "놀러가려는데", "놀러가는데", "가려는데", "가는데", "갈건데", "갈거야"]
 _NON_PLACE_ROOTS = {"어디", "여기", "거기", "저기", "이곳", "저곳", "where", "here", "there"}
@@ -191,7 +200,7 @@ async def _geocode_place(place: str) -> tuple[float, float] | None:
     return None
 
 
-async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None) -> str:
+async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None, lang: str = "ko") -> str:
     if not _KAKAO_REST_API_KEY:
         return ""
     try:
@@ -245,9 +254,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             url = d.get("place_url", "").replace("http://", "https://")
             dist = d.get("distance", "")
             dist_str = f" — {dist}m" if dist else ""
-            line = f"- {name}{dist_str} ({cat})\n  주소: {addr}\n  전화: {phone}"
+            labels = _LABEL_I18N.get(lang, _LABEL_I18N["en"])
+            line = f"- {name}{dist_str} ({cat})\n  {labels['addr']}: {addr}\n  {labels['phone']}: {phone}"
             if url:
-                line += f"\n  카카오맵: {url}"
+                line += f"\n  {labels['map']}: {url}"
             lines.append(line)
             if d.get("y") and d.get("x"):
                 place_data.append({

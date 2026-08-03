@@ -129,7 +129,7 @@ async def run_rag(
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         if not kakao_query or len(kakao_query) <= 2:
             kakao_query = i18n_loc["fallback_kw"]
-        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
+        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
             if nearby_place:
@@ -152,7 +152,7 @@ async def run_rag(
             coords = await _geocode_place(place)
             if coords:
                 kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
-                kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1])
+                kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1], lang=lang)
                 if kakao_results:
                     header_kw = _extract_header_keyword(question)
                     display = f"{place} {i18n_loc['near']} {header_kw}"
@@ -187,10 +187,13 @@ async def run_rag(
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
-        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
+        lang = _detect_lang(question)
+        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng, lang=lang)
         if kakao_results:
+            i18n = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
+            header = f"**{kakao_query}** {i18n['result']}\n\n"
             return {
-                "answer": f"**{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results,
+                "answer": header + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": intent,
             }
@@ -277,7 +280,7 @@ async def run_rag_stream(
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         if not kakao_query or len(kakao_query) <= 2:
             kakao_query = i18n_loc["fallback_kw"]
-        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
+        kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
             if nearby_place:
@@ -297,7 +300,7 @@ async def run_rag_stream(
             coords = await _geocode_place(place)
             if coords:
                 kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
-                kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1])
+                kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1], lang=lang)
                 if kakao_results:
                     header_kw = _extract_header_keyword(question)
                     display = f"{place} {i18n_loc['near']} {header_kw}"
@@ -343,9 +346,11 @@ async def run_rag_stream(
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
-        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng)
+        lang = _detect_lang(question)
+        kakao_results = await _search_kakao_places(kakao_query, lat=lat, lng=lng, lang=lang)
         if kakao_results:
-            yield f"**{kakao_query}** 검색 결과예요! 🗺️\n\n" + kakao_results
+            i18n = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
+            yield f"**{kakao_query}** {i18n['result']}\n\n" + kakao_results
             yield {"__intent__": intent}
             return
 
