@@ -17,6 +17,7 @@ from app.ai.chains.location_handler import (
     _clean_kakao_query,
     _geocode_place,
     _search_kakao_places,
+    _LOCATION_I18N,
 )
 from app.ai.chains.query_processor import rewrite_with_context
 from app.ai.chains.retriever import hybrid_search
@@ -117,7 +118,9 @@ async def run_rag(
         return {"answer": i18n["no_gps"], "sources": [], "intent": "weather"}
 
     if lat is not None and lng is not None and _is_location_query(question):
-        nearby_place = _extract_nearby_place(question)
+        lang = _detect_lang(question)
+        i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
+        nearby_place = _extract_nearby_place(question) if lang == "ko" else None
         if nearby_place:
             coords = await _geocode_place(nearby_place)
             search_lat, search_lng = coords if coords else (lat, lng)
@@ -125,24 +128,26 @@ async def run_rag(
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         if not kakao_query or len(kakao_query) <= 2:
-            kakao_query = "맛집"
+            kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
             if nearby_place:
-                display = f"{nearby_place} 근처 {header_kw}"
-                note = f"_(거리는 {nearby_place} 기준이에요)_\n\n"
+                display = f"{nearby_place} {i18n_loc['near']} {header_kw}"
+                note = f"_({i18n_loc['dist_note'].format(place=nearby_place)})_\n\n"
             else:
                 display = header_kw
                 note = ""
             return {
-                "answer": f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results,
+                "answer": f"📍 **{display}** {i18n_loc['result']}\n{note}" + kakao_results,
                 "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                 "intent": "rag",
             }
 
     if _is_location_query(question):
-        place = _extract_nearby_place(question)
+        lang = _detect_lang(question)
+        i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
+        place = _extract_nearby_place(question) if lang == "ko" else None
         if place:
             coords = await _geocode_place(place)
             if coords:
@@ -150,18 +155,16 @@ async def run_rag(
                 kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1])
                 if kakao_results:
                     header_kw = _extract_header_keyword(question)
+                    display = f"{place} {i18n_loc['near']} {header_kw}"
+                    note = f"_({i18n_loc['dist_note'].format(place=place)})_\n\n"
                     return {
-                        "answer": f"📍 **{place} 근처 {header_kw}** 검색 결과예요! 🗺️\n_(거리는 {place} 기준이에요)_\n\n" + kakao_results,
+                        "answer": f"📍 **{display}** {i18n_loc['result']}\n{note}" + kakao_results,
                         "sources": [{"content": kakao_results[:200], "source": "kakao_local_api"}],
                         "intent": "rag",
                     }
         else:
             header_kw = _extract_header_keyword(question)
-            lang = _detect_lang(question)
-            if lang == "ko":
-                ask = f"어느 동네 근처인지 알려주시면 바로 찾아드릴게요! 😊\n예) **홍대 {header_kw}**, **강남 {header_kw}**"
-            else:
-                ask = f"Which neighborhood? Tell me and I'll search right away! 😊\nTry: **Hongdae {header_kw}**, **Gangnam {header_kw}**"
+            ask = i18n_loc["ask"].format(kw=header_kw)
             return {"answer": ask, "sources": [], "intent": "rag"}
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question
@@ -263,7 +266,9 @@ async def run_rag_stream(
         return
 
     if lat is not None and lng is not None and _is_location_query(question):
-        nearby_place = _extract_nearby_place(question)
+        lang = _detect_lang(question)
+        i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
+        nearby_place = _extract_nearby_place(question) if lang == "ko" else None
         if nearby_place:
             coords = await _geocode_place(nearby_place)
             search_lat, search_lng = coords if coords else (lat, lng)
@@ -271,21 +276,23 @@ async def run_rag_stream(
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
         if not kakao_query or len(kakao_query) <= 2:
-            kakao_query = "맛집"
+            kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng)
         if kakao_results:
             header_kw = _extract_header_keyword(question)
             if nearby_place:
-                display = f"{nearby_place} 근처 {header_kw}"
-                note = f"_(거리는 {nearby_place} 기준이에요)_\n\n"
+                display = f"{nearby_place} {i18n_loc['near']} {header_kw}"
+                note = f"_({i18n_loc['dist_note'].format(place=nearby_place)})_\n\n"
             else:
                 display = header_kw
                 note = ""
-            yield f"📍 **{display}** 검색 결과예요! 🗺️\n{note}" + kakao_results
+            yield f"📍 **{display}** {i18n_loc['result']}\n{note}" + kakao_results
             return
 
     if _is_location_query(question):
-        place = _extract_nearby_place(question)
+        lang = _detect_lang(question)
+        i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
+        place = _extract_nearby_place(question) if lang == "ko" else None
         if place:
             coords = await _geocode_place(place)
             if coords:
@@ -293,15 +300,14 @@ async def run_rag_stream(
                 kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1])
                 if kakao_results:
                     header_kw = _extract_header_keyword(question)
-                    yield f"📍 **{place} 근처 {header_kw}** 검색 결과예요! 🗺️\n_(거리는 {place} 기준이에요)_\n\n" + kakao_results
+                    display = f"{place} {i18n_loc['near']} {header_kw}"
+                    note = f"_({i18n_loc['dist_note'].format(place=place)})_\n\n"
+                    yield f"📍 **{display}** {i18n_loc['result']}\n{note}" + kakao_results
                     return
         else:
             header_kw = _extract_header_keyword(question)
-            lang = _detect_lang(question)
-            if lang == "ko":
-                yield f"어느 동네 근처인지 알려주시면 바로 찾아드릴게요! 😊\n예) **홍대 {header_kw}**, **강남 {header_kw}**"
-            else:
-                yield f"Which neighborhood? Tell me and I'll search right away! 😊\nTry: **Hongdae {header_kw}**, **Gangnam {header_kw}**"
+            ask = i18n_loc["ask"].format(kw=header_kw)
+            yield ask
             return
 
     working_q = f"[User context: {location_context}]\n\n{question}" if location_context else question

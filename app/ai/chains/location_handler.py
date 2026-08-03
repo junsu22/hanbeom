@@ -45,6 +45,51 @@ _KAKAO_CATEGORY_MAP = {
     "restaurant": "FD6", "food": "FD6",
 }
 
+_LOCATION_I18N: dict[str, dict] = {
+    "ko": {
+        "result": "검색 결과예요! 🗺️",
+        "near": "근처",
+        "dist_note": "거리는 {place} 기준이에요",
+        "ask": "어느 동네 근처인지 알려주시면 바로 찾아드릴게요! 😊\n예) **홍대 {kw}**, **강남 {kw}**",
+        "fallback_kw": "맛집",
+    },
+    "en": {
+        "result": "search results near you! 🗺️",
+        "near": "near",
+        "dist_note": "distance measured from {place}",
+        "ask": "Which neighborhood? Tell me and I'll search right away! 😊\nTry: **Hongdae {kw}**, **Gangnam {kw}**",
+        "fallback_kw": "restaurant",
+    },
+    "ja": {
+        "result": "の検索結果です！🗺️",
+        "near": "付近",
+        "dist_note": "{place}からの距離です",
+        "ask": "どのエリアをお探しですか？😊\n例: **弘大{kw}**、**江南{kw}**",
+        "fallback_kw": "レストラン",
+    },
+    "zh": {
+        "result": "附近搜索结果！🗺️",
+        "near": "附近",
+        "dist_note": "距离以{place}为基准",
+        "ask": "您想在哪个地区搜索？😊\n例: **弘大{kw}**、**江南{kw}**",
+        "fallback_kw": "餐厅",
+    },
+    "th": {
+        "result": "ผลการค้นหาใกล้เคียง! 🗺️",
+        "near": "ใกล้",
+        "dist_note": "ระยะทางวัดจาก {place}",
+        "ask": "คุณต้องการค้นหาในพื้นที่ไหน? 😊\nลอง: **ฮงแด{kw}**, **กังนัม{kw}**",
+        "fallback_kw": "ร้านอาหาร",
+    },
+    "vi": {
+        "result": "kết quả tìm kiếm gần đây! 🗺️",
+        "near": "gần",
+        "dist_note": "khoảng cách tính từ {place}",
+        "ask": "Bạn muốn tìm ở khu vực nào? 😊\nVí dụ: **Hongdae {kw}**, **Gangnam {kw}**",
+        "fallback_kw": "nhà hàng",
+    },
+}
+
 _PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요",
                           "놀러가려는데", "놀러가는데", "가려는데", "가는데", "갈건데", "갈거야"]
 _NON_PLACE_ROOTS = {"어디", "여기", "거기", "저기", "이곳", "저곳", "where", "here", "there"}
