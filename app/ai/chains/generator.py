@@ -14,6 +14,36 @@ from app.services.no_result import NO_RESULT_KEYWORDS
 PREFETCH_BUFFER_SIZE = 120
 
 
+def _detect_lang_instruction(question: str) -> str:
+    """질문 언어를 감지하여 해당 언어로 응답하도록 지시를 반환한다."""
+    korean_chars = sum(1 for c in question if '\uac00' <= c <= '\ud7a3')
+    latin_chars = sum(1 for c in question if 'a' <= c.lower() <= 'z')
+    cjk_chars = sum(1 for c in question if '\u4e00' <= c <= '\u9fff')  # 중국어
+    jp_chars = sum(1 for c in question if '\u3040' <= c <= '\u30ff' or '\u31f0' <= c <= '\u31ff')  # 일본어
+    thai_chars = sum(1 for c in question if '\u0e01' <= c <= '\u0e5b')  # 태국어
+    # 베트남어·스페인어 등 라틴계는 diacritics로 감지
+    vn_diacritics = sum(1 for c in question if c in 'ăắằẵặâấầẩẫậđêếềểễệôốồổỗộơớờởỡợưứừửữựýỳỷỹỵ')
+
+    total = len(question.strip())
+    if total == 0:
+        return ""
+
+    if korean_chars > 0 and korean_chars >= max(latin_chars, cjk_chars, jp_chars):
+        return "IMPORTANT: 반드시 한국어로만 답변하세요."
+    if jp_chars > 0:
+        return "IMPORTANT: 必ず日本語のみで回答してください。Respond ENTIRELY in Japanese."
+    if cjk_chars > 0:
+        return "IMPORTANT: 请完全用中文回答。Respond ENTIRELY in Chinese."
+    if thai_chars > 0:
+        return "IMPORTANT: กรุณาตอบเป็นภาษาไทยทั้งหมด Respond ENTIRELY in Thai."
+    if vn_diacritics > 0:
+        return "IMPORTANT: Hãy trả lời hoàn toàn bằng tiếng Việt. Respond ENTIRELY in Vietnamese."
+    if latin_chars > 0:
+        # 라틴계 언어 — 시스템 프롬프트의 "respond in the same language" 룰에 위임
+        return "IMPORTANT: Respond in the SAME language the user wrote in. Do NOT switch to English unless the user wrote in English."
+    return ""
+
+
 async def _build_messages(
     question: str,
     documents: list[Document],
@@ -39,9 +69,7 @@ async def _build_messages(
     if "\n\n[" in question:
         lang_instruction = ""
     else:
-        korean_chars = sum(1 for c in question if '가' <= c <= '힣')
-        is_english = korean_chars == 0 and any('a' <= c.lower() <= 'z' for c in question)
-        lang_instruction = "IMPORTANT: Respond ENTIRELY in English." if is_english else "IMPORTANT: 반드시 한국어로만 답변하세요."
+        lang_instruction = _detect_lang_instruction(question)
 
     lang_block = f"{lang_instruction}\n" if lang_instruction else ""
     messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n{lang_block}[질문]\n{question}"))
