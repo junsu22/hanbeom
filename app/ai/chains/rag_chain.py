@@ -17,6 +17,7 @@ from app.ai.chains.location_handler import (
     _clean_kakao_query,
     _geocode_place,
     _search_kakao_places,
+    _strip_lang_suffix,
     _LOCATION_I18N,
 )
 from app.ai.chains.query_processor import rewrite_with_context
@@ -84,14 +85,16 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
+    # 언어 지시문을 분리: 검색/장소용은 clean_q, LLM용은 원본 question 유지
+    clean_q = _strip_lang_suffix(question)
     question = _resolve_number_answer(question, conversation_history)
 
-    if _is_taxi_query(question):
-        lang = _detect_lang(question)
+    if _is_taxi_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
         if lat is None or lng is None:
             return {"answer": i18n_t["no_gps"], "sources": [], "intent": "taxi"}
-        dest_text = _extract_dest_text(question)
+        dest_text = _extract_dest_text(clean_q)
         dest_coords = await _geocode_place(dest_text)
         if dest_coords:
             route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
@@ -99,17 +102,17 @@ async def run_rag(
             return {"answer": _format_taxi_result(dest_text, result, lang), "sources": [], "intent": "taxi"}
         return {"answer": i18n_t["no_dest"], "sources": [], "intent": "taxi"}
 
-    if _is_transit_fare_query(question):
-        lang = _detect_lang(question)
+    if _is_transit_fare_query(clean_q):
+        lang = _detect_lang(clean_q)
         return {"answer": _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"]), "sources": [], "intent": "transit"}
 
-    if _is_navigation_query(question):
-        lang = _detect_lang(question)
-        answer = await _build_nav_response(question, lat, lng, lang)
+    if _is_navigation_query(clean_q):
+        lang = _detect_lang(clean_q)
+        answer = await _build_nav_response(clean_q, lat, lng, lang)
         return {"answer": answer, "sources": [], "intent": "navigation"}
 
-    if _is_weather_query(question):
-        lang = _detect_lang(question)
+    if _is_weather_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
         if lat is not None and lng is not None:
             weather = await _get_weather(lat, lng, lang=lang)
@@ -117,21 +120,21 @@ async def run_rag(
                 return {"answer": f"{i18n['title']}\n\n{weather}", "sources": [], "intent": "weather"}
         return {"answer": i18n["no_gps"], "sources": [], "intent": "weather"}
 
-    if lat is not None and lng is not None and _is_location_query(question):
-        lang = _detect_lang(question)
+    if lat is not None and lng is not None and _is_location_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
-        nearby_place = _extract_nearby_place(question) if lang == "ko" else None
+        nearby_place = _extract_nearby_place(clean_q) if lang == "ko" else None
         if nearby_place:
             coords = await _geocode_place(nearby_place)
             search_lat, search_lng = coords if coords else (lat, lng)
         else:
             search_lat, search_lng = lat, lng
-        kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+        kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
         if not kakao_query or len(kakao_query) <= 2:
             kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
-            header_kw = _extract_header_keyword(question)
+            header_kw = _extract_header_keyword(clean_q)
             if nearby_place:
                 display = f"{nearby_place} {i18n_loc['near']} {header_kw}"
                 note = f"_({i18n_loc['dist_note'].format(place=nearby_place)})_\n\n"
@@ -144,17 +147,17 @@ async def run_rag(
                 "intent": "rag",
             }
 
-    if _is_location_query(question):
-        lang = _detect_lang(question)
+    if _is_location_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
-        place = _extract_nearby_place(question) if lang == "ko" else None
+        place = _extract_nearby_place(clean_q) if lang == "ko" else None
         if place:
             coords = await _geocode_place(place)
             if coords:
-                kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+                kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
                 kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1], lang=lang)
                 if kakao_results:
-                    header_kw = _extract_header_keyword(question)
+                    header_kw = _extract_header_keyword(clean_q)
                     display = f"{place} {i18n_loc['near']} {header_kw}"
                     note = f"_({i18n_loc['dist_note'].format(place=place)})_\n\n"
                     return {
@@ -163,7 +166,7 @@ async def run_rag(
                         "intent": "rag",
                     }
         else:
-            header_kw = _extract_header_keyword(question)
+            header_kw = _extract_header_keyword(clean_q)
             ask = i18n_loc["ask"].format(kw=header_kw)
             return {"answer": ask, "sources": [], "intent": "rag"}
 
@@ -229,15 +232,16 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    clean_q = _strip_lang_suffix(question)
     question = _resolve_number_answer(question, conversation_history)
 
-    if _is_taxi_query(question):
-        lang = _detect_lang(question)
+    if _is_taxi_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
         if lat is None or lng is None:
             yield i18n_t["no_gps"]
             return
-        dest_text = _extract_dest_text(question)
+        dest_text = _extract_dest_text(clean_q)
         dest_coords = await _geocode_place(dest_text)
         if dest_coords:
             route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
@@ -247,18 +251,18 @@ async def run_rag_stream(
             yield i18n_t["no_dest"]
         return
 
-    if _is_transit_fare_query(question):
-        lang = _detect_lang(question)
+    if _is_transit_fare_query(clean_q):
+        lang = _detect_lang(clean_q)
         yield _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"])
         return
 
-    if _is_navigation_query(question):
-        lang = _detect_lang(question)
-        yield await _build_nav_response(question, lat, lng, lang)
+    if _is_navigation_query(clean_q):
+        lang = _detect_lang(clean_q)
+        yield await _build_nav_response(clean_q, lat, lng, lang)
         return
 
-    if _is_weather_query(question):
-        lang = _detect_lang(question)
+    if _is_weather_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
         if lat is not None and lng is not None:
             weather = await _get_weather(lat, lng, lang=lang)
@@ -268,21 +272,21 @@ async def run_rag_stream(
         yield i18n["no_gps"]
         return
 
-    if lat is not None and lng is not None and _is_location_query(question):
-        lang = _detect_lang(question)
+    if lat is not None and lng is not None and _is_location_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
-        nearby_place = _extract_nearby_place(question) if lang == "ko" else None
+        nearby_place = _extract_nearby_place(clean_q) if lang == "ko" else None
         if nearby_place:
             coords = await _geocode_place(nearby_place)
             search_lat, search_lng = coords if coords else (lat, lng)
         else:
             search_lat, search_lng = lat, lng
-        kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+        kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
         if not kakao_query or len(kakao_query) <= 2:
             kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
-            header_kw = _extract_header_keyword(question)
+            header_kw = _extract_header_keyword(clean_q)
             if nearby_place:
                 display = f"{nearby_place} {i18n_loc['near']} {header_kw}"
                 note = f"_({i18n_loc['dist_note'].format(place=nearby_place)})_\n\n"
@@ -292,23 +296,23 @@ async def run_rag_stream(
             yield f"📍 **{display}** {i18n_loc['result']}\n{note}" + kakao_results
             return
 
-    if _is_location_query(question):
-        lang = _detect_lang(question)
+    if _is_location_query(clean_q):
+        lang = _detect_lang(clean_q)
         i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
-        place = _extract_nearby_place(question) if lang == "ko" else None
+        place = _extract_nearby_place(clean_q) if lang == "ko" else None
         if place:
             coords = await _geocode_place(place)
             if coords:
-                kakao_query = _clean_kakao_query(question, strip_location_modifiers=True)
+                kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
                 kakao_results = await _search_kakao_places(kakao_query, lat=coords[0], lng=coords[1], lang=lang)
                 if kakao_results:
-                    header_kw = _extract_header_keyword(question)
+                    header_kw = _extract_header_keyword(clean_q)
                     display = f"{place} {i18n_loc['near']} {header_kw}"
                     note = f"_({i18n_loc['dist_note'].format(place=place)})_\n\n"
                     yield f"📍 **{display}** {i18n_loc['result']}\n{note}" + kakao_results
                     return
         else:
-            header_kw = _extract_header_keyword(question)
+            header_kw = _extract_header_keyword(clean_q)
             ask = i18n_loc["ask"].format(kw=header_kw)
             yield ask
             return
