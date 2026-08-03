@@ -43,7 +43,7 @@ async def lifespan(app: FastAPI):
             texts = [f.read_text(encoding="utf-8") for f in content_files]
             names = [f.name for f in content_files]
             if texts:
-                result = await ingest_documents(texts=texts, company_code="", source_names=names)
+                result = await ingest_documents(texts=texts, company_code="hanbeom", source_names=names)
                 logger.info("콘텐츠 자동 인덱싱: %s", result)
     except Exception as e:
         logger.warning("콘텐츠 자동 인덱싱 실패: %s", e)
