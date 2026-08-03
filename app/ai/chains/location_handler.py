@@ -120,6 +120,8 @@ def _get_category_code(query: str) -> str | None:
 
 
 def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> str:
+    # 언어 지시문 제거 (chat.py에서 "\n\n[Respond...]" 형태로 추가됨)
+    query = re.sub(r"\n\n\[.*$", "", query, flags=re.DOTALL)
     for verb in _REQUEST_VERBS:
         query = query.replace(verb, "")
     if strip_location_modifiers:
@@ -128,10 +130,16 @@ def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> st
     return query.strip()
 
 
+def _strip_lang_suffix(text: str) -> str:
+    """언어 지시문 접미사 제거."""
+    return re.sub(r"\n\n\[.*$", "", text, flags=re.DOTALL)
+
+
 def _is_location_query(question: str) -> bool:
-    if not any(kw in question for kw in _LOCATION_KEYWORDS):
+    q = _strip_lang_suffix(question).lower()
+    if not any(kw in q for kw in _LOCATION_KEYWORDS):
         return False
-    if any(kw in question for kw in _INFO_KEYWORDS):
+    if any(kw in q for kw in _INFO_KEYWORDS):
         return False
     return True
 
