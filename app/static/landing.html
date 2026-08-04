@@ -202,6 +202,7 @@
     <button class="lang-pill" onclick="setLang('ja')">🇯🇵 日本語</button>
     <button class="lang-pill" onclick="setLang('zh')">🇨🇳 中文</button>
     <button class="lang-pill" onclick="setLang('th')">🇹🇭 ภาษาไทย</button>
+    <button class="lang-pill" onclick="setLang('vi')">🇻🇳 Tiếng Việt</button>
   </div>
 </section>
 
@@ -449,6 +450,37 @@ const T = {
     ctaSub:'ไม่ต้องดาวน์โหลด ไม่ต้องตั้งค่า แค่เปิดแล้วถาม', ctaBtn:'เริ่มฟรี →',
     ftApp:'เปิดแอป', ftPrivacy:'นโยบายความเป็นส่วนตัว', ftTerms:'ข้อกำหนดการใช้งาน',
   },
+  vi: {
+    navCta:'Bắt đầu miễn phí', heroEyebrow:'Người bạn AI ở Hàn Quốc',
+    heroTitle:'Hàn Quốc có thể khó hiểu,<br>nhưng <em>HanBeom</em> luôn ở đây.',
+    heroSub:'Hỏi về nhà hàng gần đây, cước taxi, tàu điện ngầm, visa, văn hóa — bằng ngôn ngữ của bạn, ngay lập tức.',
+    btnPrimary:'Bắt đầu miễn phí →', btnGhost:'Xem tính năng',
+    featEyebrow:'HanBeom có thể làm gì',
+    featTitle:'Như người bạn địa phương, không ngại ngùng.',
+    featSub:'HanBeom hiểu Hàn Quốc như người bản xứ, không phải sách hướng dẫn du lịch.',
+    f1t:'Tìm nhà hàng gần bạn', f1d:'Bật GPS và hỏi về ăn uống xung quanh — HanBeom tìm kiếm trên Kakao Maps và hiển thị kết quả thực trong tầm đi bộ.',
+    f2t:'Tính cước taxi', f2d:'Cho HanBeom biết điểm đến và nó sẽ tính cước thực tế theo giá taxi Seoul — trước khi bạn lên xe.',
+    f3t:'Hướng dẫn tàu điện ngầm & xe buýt', f3d:'Cách mua thẻ T-money, đi tuyến nào, cách chuyển tuyến, giờ tàu cuối — tất cả bằng ngôn ngữ đơn giản.',
+    f4t:'Văn hóa & phép lịch sự Hàn Quốc', f4d:'Tại sao người Hàn hỏi tuổi? Có cần tip không? HanBeom giải thích các quy tắc xã hội như một người bạn địa phương.',
+    f5t:'Hỗ trợ visa & thủ tục hành chính', f5d:'Câu hỏi về visa du lịch, đăng ký ARC, bảo hiểm y tế — hướng dẫn thực tế cho người ở dài hạn.',
+    f6t:'Thời tiết thời gian thực', f6d:'Hỏi thời tiết hôm nay, nhận thông tin thực từ GPS hiện tại, không phải dự báo chung chung.',
+    howEyebrow:'Cách sử dụng', howTitle:'Mở, hỏi, xong.',
+    s1t:'Mở HanBeom', s1d:'Không cần tải app. Dùng ngay trên trình duyệt điện thoại. Cho phép GPS để dùng tính năng định vị.',
+    s2t:'Hỏi bất cứ điều gì', s2d:'Gõ tiếng Việt, tiếng Anh, tiếng Hàn, v.v. — HanBeom trả lời bằng ngôn ngữ của bạn.',
+    s3t:'Nhận câu trả lời thực', s3d:'Kiến thức cấp độ người bản xứ, không phải sách hướng dẫn. Cụ thể, thiết thực, thành thật khi không biết.',
+    prEyebrow:'Giá cả', prTitle:'Bắt đầu miễn phí. Nâng cấp khi cần.', prSub:'Không cần thẻ tín dụng để bắt đầu.',
+    prFreeLabel:'Miễn phí', prFreeDesc:'Dùng thử trước khi quyết định.',
+    pf1:'20 tin nhắn mỗi ngày', pf2:'Tìm nhà hàng bằng GPS', pf3:'Hỏi về văn hóa & phép lịch sự',
+    pf4:'Tin nhắn không giới hạn', pf5:'Tính cước taxi', pf6:'Thời tiết theo vị trí',
+    prFreeCta:'Bắt đầu dùng',
+    prBadge:'Phổ biến nhất', prProLabel:'Pro', prProDesc:'Truy cập không giới hạn. Mọi lúc, mọi nơi.',
+    pp1:'Tin nhắn không giới hạn', pp2:'Tìm nhà hàng bằng GPS', pp3:'Hỏi về văn hóa & phép lịch sự',
+    pp4:'Tính cước taxi', pp5:'Thời tiết theo vị trí', pp6:'Phản hồi ưu tiên',
+    prProCta:'Bắt đầu dùng thử miễn phí',
+    ctaTitle:'Hàn Quốc đang chờ bạn.<br><em>HanBeom</em> đã sẵn sàng.',
+    ctaSub:'Không cần tải xuống. Không cần cài đặt. Mở và dùng ngay.', ctaBtn:'Bắt đầu miễn phí →',
+    ftApp:'Mở ứng dụng', ftPrivacy:'Chính sách bảo mật', ftTerms:'Điều khoản sử dụng',
+  },
 };
 
 function setLang(lang) {
@@ -471,6 +503,7 @@ function setLang(lang) {
   else if (nav.startsWith('ja')) setLang('ja');
   else if (nav.startsWith('zh')) setLang('zh');
   else if (nav.startsWith('th')) setLang('th');
+  else if (nav.startsWith('vi')) setLang('vi');
 })();
 </script>
 </body>
