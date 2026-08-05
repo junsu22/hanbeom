@@ -35,6 +35,7 @@ Keep your response concise and practical — like a local friend explaining thin
 
 _LANG_INSTRUCTIONS = {
     "ko": "Korean (한국어)",
+    "kr": "Korean (한국어)",
     "en": "English",
     "zh": "Chinese (中文)",
     "ja": "Japanese (日本語)",
