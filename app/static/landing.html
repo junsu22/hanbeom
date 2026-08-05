@@ -165,6 +165,46 @@
     footer a:hover { color: var(--warm); }
     .footer-links { display: flex; gap: 1.5rem; justify-content: center; margin-bottom: .6rem; flex-wrap: wrap; }
 
+    /* CHAT DECK */
+    .lang-demo { overflow: visible; }
+    .deck-wrap {
+      position: relative; height: 360px;
+      display: flex; align-items: center; justify-content: center; overflow: visible;
+    }
+    .chat-deck { position: relative; width: 210px; height: 300px; flex-shrink: 0; }
+    .chat-card {
+      position: absolute; top: 0; left: 0; width: 210px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 1.25rem; opacity: 0;
+      transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.34, 1.2, 0.64, 1);
+      transform-origin: bottom center;
+      box-shadow: 0 8px 32px rgba(0,0,0,.35);
+    }
+    .chat-card:nth-child(1) { transform: rotate(-16deg) translateX(-220px) translateY(25px); z-index: 1; }
+    .chat-card:nth-child(2) { transform: rotate(-8deg) translateX(-110px) translateY(8px);  z-index: 2; }
+    .chat-card:nth-child(3) { transform: rotate(0deg)  translateX(0)       translateY(0);   z-index: 5; }
+    .chat-card:nth-child(4) { transform: rotate(8deg)  translateX(110px)   translateY(8px); z-index: 2; }
+    .chat-card:nth-child(5) { transform: rotate(16deg) translateX(220px)   translateY(25px);z-index: 1; }
+    .chat-deck.fanned .chat-card { opacity: 1; }
+    .chat-deck.fanned .chat-card:nth-child(3) { transition-delay: 0s; }
+    .chat-deck.fanned .chat-card:nth-child(2),
+    .chat-deck.fanned .chat-card:nth-child(4) { transition-delay: 0.12s; }
+    .chat-deck.fanned .chat-card:nth-child(1),
+    .chat-deck.fanned .chat-card:nth-child(5) { transition-delay: 0.24s; }
+    .card-lang { font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: .75rem; }
+    .bubble { border-radius: 12px; padding: .5rem .75rem; font-size: .76rem; line-height: 1.45; margin-bottom: .45rem; }
+    .bubble.user { background: var(--orange); color: #fff; margin-left: auto; border-bottom-right-radius: 3px; max-width: 85%; }
+    .bubble.bot { background: rgba(255,255,255,.07); color: var(--warm); border-bottom-left-radius: 3px; }
+    .bot-name { display: block; font-size: .65rem; font-weight: 700; color: var(--orange); margin-bottom: .25rem; }
+
+    @media (max-width: 640px) {
+      .chat-card:nth-child(1) { transform: rotate(-10deg) translateX(-120px) translateY(20px); }
+      .chat-card:nth-child(2) { transform: rotate(-5deg)  translateX(-60px)  translateY(8px); }
+      .chat-card:nth-child(4) { transform: rotate(5deg)   translateX(60px)   translateY(8px); }
+      .chat-card:nth-child(5) { transform: rotate(10deg)  translateX(120px)  translateY(20px); }
+      .deck-wrap { height: 320px; }
+    }
+
     @media (max-width: 480px) {
       .hero-actions { flex-direction: column; align-items: center; }
       .btn-primary, .btn-ghost { width: 100%; max-width: 300px; text-align: center; }
@@ -203,6 +243,43 @@
     <button class="lang-pill" onclick="setLang('zh')">🇨🇳 中文</button>
     <button class="lang-pill" onclick="setLang('th')">🇹🇭 ภาษาไทย</button>
     <button class="lang-pill" onclick="setLang('vi')">🇻🇳 Tiếng Việt</button>
+  </div>
+</section>
+
+<section class="lang-demo">
+  <div class="section-inner" style="text-align:center;overflow:visible">
+    <p class="section-eyebrow">Any language. Instantly.</p>
+    <h2 class="section-title">Same question.<br>5 languages. One friend.</h2>
+    <p class="section-sub" style="margin:0 auto 3.5rem">No matter where you're from, HanBeom speaks your language.</p>
+    <div class="deck-wrap">
+      <div class="chat-deck" id="chatDeck">
+        <div class="chat-card">
+          <div class="card-lang">🇺🇸 English</div>
+          <div class="bubble user">Do I need to tip in Korea?</div>
+          <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>No tipping needed 🙌 Restaurants, cafes, taxis — just pay the exact price. No awkward moments!</div>
+        </div>
+        <div class="chat-card">
+          <div class="card-lang">🇨🇳 中文</div>
+          <div class="bubble user">韩国需要给小费吗？</div>
+          <div class="bubble bot"><span class="bot-name">🐯 한범이</span>不需要给小费 🙌 餐厅、咖啡厅、出租车，按原价付款就好！</div>
+        </div>
+        <div class="chat-card">
+          <div class="card-lang">🇹🇭 ภาษาไทย</div>
+          <div class="bubble user">ต้องทิปในเกาหลีไหม?</div>
+          <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>ไม่ต้องทิปเลย 🙌 ร้านอาหาร คาเฟ่ แท็กซี่ จ่ายตามราคาได้เลย!</div>
+        </div>
+        <div class="chat-card">
+          <div class="card-lang">🇻🇳 Tiếng Việt</div>
+          <div class="bubble user">Hàn Quốc có cần tip không?</div>
+          <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>Không cần tip 🙌 Nhà hàng, quán cà phê, taxi — trả đúng giá là xong!</div>
+        </div>
+        <div class="chat-card">
+          <div class="card-lang">🇯🇵 日本語</div>
+          <div class="bubble user">韓国でチップは必要？</div>
+          <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>チップは不要です 🙌 レストラン・カフェ・タクシー、定価で払えばOK！</div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -482,6 +559,16 @@ const T = {
     ftApp:'Mở ứng dụng', ftPrivacy:'Chính sách bảo mật', ftTerms:'Điều khoản sử dụng',
   },
 };
+
+// Card deck fan on scroll
+(function() {
+  var deck = document.getElementById('chatDeck');
+  if (!deck) return;
+  var io = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting) { deck.classList.add('fanned'); io.disconnect(); }
+  }, { threshold: 0.2 });
+  io.observe(deck);
+})();
 
 function setLang(lang) {
   const t = T[lang];
