@@ -29,8 +29,7 @@ CRITICAL — Korean currency units (read carefully before translating any amount
 - 만(만원) = 10,000 won → 2,000만원 = 20,000,000원 = 20 million won
 - 억(억원) = 100,000,000 won → 1억원 = 100 million won
 - NEVER drop the 만 multiplier: "2,000만원" is NOT "2 million won", it is "20 million won"
-- For non-Korean readers, always show USD equivalent using ~1,500 KRW per 1 USD
-  (e.g., 2,000만원 ≈ $13,300 USD, 5,000만원 ≈ $33,300 USD)
+- When showing amounts, convert to the user's local currency: {currency_hint}
 
 Guidelines by type:
 - Sign/Storefront: Translate the Korean text, explain what the place is, hours or prices if visible
@@ -49,6 +48,17 @@ _LANG_INSTRUCTIONS = {
     "ja": "Japanese (日本語)",
     "vi": "Vietnamese (Tiếng Việt)",
     "th": "Thai (ภาษาไทย)",
+}
+
+# 언어별 현지 통화 환산 힌트 (기준: 1 USD ≈ 1,500 KRW)
+_CURRENCY_HINTS = {
+    "en": "USD — 1 USD ≈ 1,500 KRW (e.g., 2만원 ≈ $13, 10만원 ≈ $67)",
+    "zh": "CNY/人民币 — 1 CNY ≈ 207 KRW (e.g., 2만원 ≈ 97元, 10만원 ≈ 483元)",
+    "ja": "JPY/円 — 1 JPY ≈ 9.7 KRW (e.g., 2만원 ≈ 2,060円, 10만원 ≈ 10,300円)",
+    "th": "THB/บาท — 1 THB ≈ 42 KRW (e.g., 2만원 ≈ 476บาท, 10만원 ≈ 2,381บาท)",
+    "vi": "VND/đồng — 10,000 VND ≈ 600 KRW (e.g., 2만원 ≈ 333,000đ, 10만원 ≈ 1,667,000đ)",
+    "ko": "원화 그대로 표시. USD 병기 불필요.",
+    "kr": "원화 그대로 표시. USD 병기 불필요.",
 }
 
 
@@ -83,7 +93,8 @@ async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg", lang
         max_tokens=1024,
     )
     lang_instruction = _LANG_INSTRUCTIONS.get(lang, "English")
-    general_prompt = _GENERAL_PROMPT_TEMPLATE.format(lang_instruction=lang_instruction)
+    currency_hint = _CURRENCY_HINTS.get(lang, _CURRENCY_HINTS["en"])
+    general_prompt = _GENERAL_PROMPT_TEMPLATE.format(lang_instruction=lang_instruction, currency_hint=currency_hint)
     general_msg = HumanMessage(content=[image_block, {"type": "text", "text": general_prompt}])
     general_resp = await llm_full.ainvoke([general_msg])
     return {"type": "text", "text": general_resp.content.strip()}
