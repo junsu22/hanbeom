@@ -180,17 +180,19 @@
       transform-origin: bottom center;
       box-shadow: 0 8px 32px rgba(0,0,0,.35);
     }
-    .chat-card:nth-child(1) { transform: rotate(-16deg) translateX(-220px) translateY(25px); z-index: 1; }
-    .chat-card:nth-child(2) { transform: rotate(-8deg) translateX(-110px) translateY(8px);  z-index: 2; }
-    .chat-card:nth-child(3) { transform: rotate(0deg)  translateX(0)       translateY(0);   z-index: 5; }
-    .chat-card:nth-child(4) { transform: rotate(8deg)  translateX(110px)   translateY(8px); z-index: 2; }
-    .chat-card:nth-child(5) { transform: rotate(16deg) translateX(220px)   translateY(25px);z-index: 1; }
+    .chat-card:nth-child(1) { transform: rotate(-20deg) translateX(-275px) translateY(40px); z-index: 1; }
+    .chat-card:nth-child(2) { transform: rotate(-12deg) translateX(-160px) translateY(20px); z-index: 2; }
+    .chat-card:nth-child(3) { transform: rotate(-5deg)  translateX(-70px)  translateY(6px);  z-index: 3; }
+    .chat-card:nth-child(4) { transform: rotate(0deg)   translateX(0)      translateY(0);    z-index: 6; }
+    .chat-card:nth-child(5) { transform: rotate(6deg)   translateX(80px)   translateY(6px);  z-index: 3; }
+    .chat-card:nth-child(6) { transform: rotate(14deg)  translateX(170px)  translateY(20px); z-index: 2; }
     .chat-deck.fanned .chat-card { opacity: 1; }
-    .chat-deck.fanned .chat-card:nth-child(3) { transition-delay: 0s; }
+    .chat-deck.fanned .chat-card:nth-child(4) { transition-delay: 0s; }
+    .chat-deck.fanned .chat-card:nth-child(3),
+    .chat-deck.fanned .chat-card:nth-child(5) { transition-delay: 0.1s; }
     .chat-deck.fanned .chat-card:nth-child(2),
-    .chat-deck.fanned .chat-card:nth-child(4) { transition-delay: 0.12s; }
-    .chat-deck.fanned .chat-card:nth-child(1),
-    .chat-deck.fanned .chat-card:nth-child(5) { transition-delay: 0.24s; }
+    .chat-deck.fanned .chat-card:nth-child(6) { transition-delay: 0.2s; }
+    .chat-deck.fanned .chat-card:nth-child(1) { transition-delay: 0.3s; }
     .card-lang { font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: .75rem; }
     .bubble { border-radius: 12px; padding: .5rem .75rem; font-size: .76rem; line-height: 1.45; margin-bottom: .45rem; }
     .bubble.user { background: var(--orange); color: #fff; margin-left: auto; border-bottom-right-radius: 3px; max-width: 85%; }
@@ -198,10 +200,12 @@
     .bot-name { display: block; font-size: .65rem; font-weight: 700; color: var(--orange); margin-bottom: .25rem; }
 
     @media (max-width: 640px) {
-      .chat-card:nth-child(1) { transform: rotate(-10deg) translateX(-120px) translateY(20px); }
-      .chat-card:nth-child(2) { transform: rotate(-5deg)  translateX(-60px)  translateY(8px); }
-      .chat-card:nth-child(4) { transform: rotate(5deg)   translateX(60px)   translateY(8px); }
-      .chat-card:nth-child(5) { transform: rotate(10deg)  translateX(120px)  translateY(20px); }
+      .chat-card:nth-child(1) { transform: rotate(-16deg) translateX(-160px) translateY(30px); }
+      .chat-card:nth-child(2) { transform: rotate(-9deg)  translateX(-95px)  translateY(15px); }
+      .chat-card:nth-child(3) { transform: rotate(-3deg)  translateX(-40px)  translateY(5px); }
+      .chat-card:nth-child(4) { transform: rotate(0deg)   translateX(0)      translateY(0); }
+      .chat-card:nth-child(5) { transform: rotate(4deg)   translateX(45px)   translateY(5px); }
+      .chat-card:nth-child(6) { transform: rotate(10deg)  translateX(100px)  translateY(15px); }
       .deck-wrap { height: 320px; }
     }
 
@@ -254,9 +258,9 @@
     <div class="deck-wrap">
       <div class="chat-deck" id="chatDeck">
         <div class="chat-card">
-          <div class="card-lang">🇺🇸 English</div>
-          <div class="bubble user">Do I need to tip in Korea?</div>
-          <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>No tipping needed 🙌 Restaurants, cafes, taxis — just pay the exact price. No awkward moments!</div>
+          <div class="card-lang">🇰🇷 한국어</div>
+          <div class="bubble user">한국에서 팁 줘야 해요?</div>
+          <div class="bubble bot"><span class="bot-name">🐯 한범이</span>팁 안 줘도 돼요 🙌 식당, 카페, 택시 모두 그냥 가격대로 내면 돼요!</div>
         </div>
         <div class="chat-card">
           <div class="card-lang">🇨🇳 中文</div>
@@ -267,6 +271,11 @@
           <div class="card-lang">🇹🇭 ภาษาไทย</div>
           <div class="bubble user">ต้องทิปในเกาหลีไหม?</div>
           <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>ไม่ต้องทิปเลย 🙌 ร้านอาหาร คาเฟ่ แท็กซี่ จ่ายตามราคาได้เลย!</div>
+        </div>
+        <div class="chat-card">
+          <div class="card-lang">🇺🇸 English</div>
+          <div class="bubble user">Do I need to tip in Korea?</div>
+          <div class="bubble bot"><span class="bot-name">🐯 HanBeom</span>No tipping needed 🙌 Restaurants, cafes, taxis — just pay the exact price. No awkward moments!</div>
         </div>
         <div class="chat-card">
           <div class="card-lang">🇻🇳 Tiếng Việt</div>
