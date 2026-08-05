@@ -180,19 +180,21 @@
       transform-origin: bottom center;
       box-shadow: 0 8px 32px rgba(0,0,0,.35);
     }
-    .chat-card:nth-child(1) { transform: rotate(-20deg) translateX(-275px) translateY(40px); z-index: 1; }
-    .chat-card:nth-child(2) { transform: rotate(-12deg) translateX(-160px) translateY(20px); z-index: 2; }
-    .chat-card:nth-child(3) { transform: rotate(-5deg)  translateX(-70px)  translateY(6px);  z-index: 3; }
-    .chat-card:nth-child(4) { transform: rotate(0deg)   translateX(0)      translateY(0);    z-index: 6; }
-    .chat-card:nth-child(5) { transform: rotate(6deg)   translateX(80px)   translateY(6px);  z-index: 3; }
-    .chat-card:nth-child(6) { transform: rotate(14deg)  translateX(170px)  translateY(20px); z-index: 2; }
-    .chat-deck.fanned .chat-card { opacity: 1; }
-    .chat-deck.fanned .chat-card:nth-child(4) { transition-delay: 0s; }
-    .chat-deck.fanned .chat-card:nth-child(3),
-    .chat-deck.fanned .chat-card:nth-child(5) { transition-delay: 0.1s; }
-    .chat-deck.fanned .chat-card:nth-child(2),
-    .chat-deck.fanned .chat-card:nth-child(6) { transition-delay: 0.2s; }
-    .chat-deck.fanned .chat-card:nth-child(1) { transition-delay: 0.3s; }
+    .chat-card:nth-child(1) { z-index: 1; }
+    .chat-card:nth-child(2) { z-index: 2; }
+    .chat-card:nth-child(3) { z-index: 3; }
+    .chat-card:nth-child(4) { z-index: 6; }
+    .chat-card:nth-child(5) { z-index: 3; }
+    .chat-card:nth-child(6) { z-index: 2; }
+    /* Phase 1: EN card appears at center */
+    .chat-deck.fanned .chat-card:nth-child(4) { opacity: 1; }
+    /* Phase 2: all cards spread to fan positions */
+    .chat-deck.spread .chat-card:nth-child(1) { transform: rotate(-20deg) translateX(-275px) translateY(40px); opacity: 1; transition-delay: 0.3s; }
+    .chat-deck.spread .chat-card:nth-child(2) { transform: rotate(-12deg) translateX(-160px) translateY(20px); opacity: 1; transition-delay: 0.2s; }
+    .chat-deck.spread .chat-card:nth-child(3) { transform: rotate(-5deg)  translateX(-70px)  translateY(6px);  opacity: 1; transition-delay: 0.1s; }
+    .chat-deck.spread .chat-card:nth-child(4) { transform: rotate(0deg)   translateX(0)      translateY(0);    opacity: 1; transition-delay: 0s; }
+    .chat-deck.spread .chat-card:nth-child(5) { transform: rotate(6deg)   translateX(80px)   translateY(6px);  opacity: 1; transition-delay: 0.1s; }
+    .chat-deck.spread .chat-card:nth-child(6) { transform: rotate(14deg)  translateX(170px)  translateY(20px); opacity: 1; transition-delay: 0.2s; }
     .card-lang { font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: .75rem; }
     .bubble { border-radius: 12px; padding: .5rem .75rem; font-size: .76rem; line-height: 1.45; margin-bottom: .45rem; }
     .bubble.user { background: var(--orange); color: #fff; margin-left: auto; border-bottom-right-radius: 3px; max-width: 85%; }
@@ -216,12 +218,12 @@
     .mq-a { font-size: .78rem; color: var(--muted); line-height: 1.4; }
 
     @media (max-width: 640px) {
-      .chat-card:nth-child(1) { transform: rotate(-16deg) translateX(-160px) translateY(30px); }
-      .chat-card:nth-child(2) { transform: rotate(-9deg)  translateX(-95px)  translateY(15px); }
-      .chat-card:nth-child(3) { transform: rotate(-3deg)  translateX(-40px)  translateY(5px); }
-      .chat-card:nth-child(4) { transform: rotate(0deg)   translateX(0)      translateY(0); }
-      .chat-card:nth-child(5) { transform: rotate(4deg)   translateX(45px)   translateY(5px); }
-      .chat-card:nth-child(6) { transform: rotate(10deg)  translateX(100px)  translateY(15px); }
+      .chat-deck.spread .chat-card:nth-child(1) { transform: rotate(-16deg) translateX(-160px) translateY(30px); }
+      .chat-deck.spread .chat-card:nth-child(2) { transform: rotate(-9deg)  translateX(-95px)  translateY(15px); }
+      .chat-deck.spread .chat-card:nth-child(3) { transform: rotate(-3deg)  translateX(-40px)  translateY(5px); }
+      .chat-deck.spread .chat-card:nth-child(4) { transform: rotate(0deg)   translateX(0)      translateY(0); }
+      .chat-deck.spread .chat-card:nth-child(5) { transform: rotate(4deg)   translateX(45px)   translateY(5px); }
+      .chat-deck.spread .chat-card:nth-child(6) { transform: rotate(10deg)  translateX(100px)  translateY(15px); }
       .deck-wrap { height: 320px; }
     }
 
@@ -268,9 +270,9 @@
 
 <section class="lang-demo">
   <div class="section-inner" style="text-align:center;overflow:visible">
-    <p class="section-eyebrow">Any language. Instantly.</p>
-    <h2 class="section-title">Same question.<br>5 languages. One friend.</h2>
-    <p class="section-sub" style="margin:0 auto 3.5rem">No matter where you're from, HanBeom speaks your language.</p>
+    <p class="section-eyebrow" data-i18n="deckEyebrow">Any language. Instantly.</p>
+    <h2 class="section-title" data-i18n="deckTitle">Same question.<br>5 languages. One friend.</h2>
+    <p class="section-sub" style="margin:0 auto 3.5rem" data-i18n="deckSub">No matter where you're from, HanBeom speaks your language.</p>
     <div class="deck-wrap">
       <div class="chat-deck" id="chatDeck">
         <div class="chat-card">
@@ -468,6 +470,7 @@ const T = {
     ctaTitle:'Korea is waiting.<br><em>HanBeom</em> is ready.',
     ctaSub:'No download. No setup. Just open and ask.', ctaBtn:'Start chatting free →',
     ftApp:'Open App', ftPrivacy:'Privacy Policy', ftTerms:'Terms of Service',
+    deckEyebrow:'Any language. Instantly.', deckTitle:'Same question.<br>5 languages. One friend.', deckSub:"No matter where you're from, HanBeom speaks your language.",
   },
   kr: {
     navCta:'무료로 시작하기', heroEyebrow:'한국 AI 친구',
@@ -499,6 +502,7 @@ const T = {
     ctaTitle:'한국이 기다리고 있어요.<br><em>한범이</em>도 준비됐습니다.',
     ctaSub:'다운로드 불필요. 설정 불필요. 그냥 열고 물어보세요.', ctaBtn:'무료로 시작하기 →',
     ftApp:'앱 열기', ftPrivacy:'개인정보처리방침', ftTerms:'이용약관',
+    deckEyebrow:'어떤 언어든. 즉시.', deckTitle:'같은 질문.<br>5개 언어. 하나의 친구.', deckSub:'어디서 왔든, 한범이가 당신의 언어로 대화합니다.',
   },
   ja: {
     navCta:'無料で始める', heroEyebrow:'韓国AI友達',
@@ -530,6 +534,7 @@ const T = {
     ctaTitle:'韓国があなたを待っている。<br><em>ハンボム</em>は準備完了。',
     ctaSub:'ダウンロード不要。設定不要。開いて聞くだけ。', ctaBtn:'無料で始める →',
     ftApp:'アプリを開く', ftPrivacy:'プライバシーポリシー', ftTerms:'利用規約',
+    deckEyebrow:'どんな言語でも。すぐに。', deckTitle:'同じ質問。<br>5言語。ひとりの友達。', deckSub:'どこから来ても、ハンボムがあなたの言語で話します。',
   },
   zh: {
     navCta:'免费开始', heroEyebrow:'韩国AI朋友',
@@ -561,6 +566,7 @@ const T = {
     ctaTitle:'韩国在等你。<br><em>汉范</em>已准备好。',
     ctaSub:'无需下载。无需设置。打开即用。', ctaBtn:'免费开始 →',
     ftApp:'打开App', ftPrivacy:'隐私政策', ftTerms:'服务条款',
+    deckEyebrow:'任何语言。即刻响应。', deckTitle:'同一个问题。<br>5种语言。一个朋友。', deckSub:'无论你来自哪里，汉范都用你的语言交流。',
   },
   th: {
     navCta:'เริ่มฟรี', heroEyebrow:'AI เพื่อนในเกาหลี',
@@ -592,6 +598,7 @@ const T = {
     ctaTitle:'เกาหลีรอคุณอยู่<br><em>ฮันบอม</em>พร้อมแล้ว',
     ctaSub:'ไม่ต้องดาวน์โหลด ไม่ต้องตั้งค่า แค่เปิดแล้วถาม', ctaBtn:'เริ่มฟรี →',
     ftApp:'เปิดแอป', ftPrivacy:'นโยบายความเป็นส่วนตัว', ftTerms:'ข้อกำหนดการใช้งาน',
+    deckEyebrow:'ทุกภาษา ทันที', deckTitle:'คำถามเดียวกัน<br>5 ภาษา หนึ่งเพื่อน', deckSub:'ไม่ว่าคุณจะมาจากที่ไหน ฮันบอมพูดภาษาของคุณได้',
   },
   vi: {
     navCta:'Bắt đầu miễn phí', heroEyebrow:'Người bạn AI ở Hàn Quốc',
@@ -623,6 +630,7 @@ const T = {
     ctaTitle:'Hàn Quốc đang chờ bạn.<br><em>HanBeom</em> đã sẵn sàng.',
     ctaSub:'Không cần tải xuống. Không cần cài đặt. Mở và dùng ngay.', ctaBtn:'Bắt đầu miễn phí →',
     ftApp:'Mở ứng dụng', ftPrivacy:'Chính sách bảo mật', ftTerms:'Điều khoản sử dụng',
+    deckEyebrow:'Mọi ngôn ngữ. Ngay lập tức.', deckTitle:'Cùng một câu hỏi.<br>5 ngôn ngữ. Một người bạn.', deckSub:'Dù bạn đến từ đâu, HanBeom luôn nói ngôn ngữ của bạn.',
   },
 };
 
@@ -631,7 +639,7 @@ const T = {
   var deck = document.getElementById('chatDeck');
   if (!deck) return;
   var io = new IntersectionObserver(function(entries) {
-    if (entries[0].isIntersecting) { deck.classList.add('fanned'); io.disconnect(); }
+    if (entries[0].isIntersecting) { deck.classList.add('fanned'); setTimeout(function(){ deck.classList.add('spread'); }, 700); io.disconnect(); }
   }, { threshold: 0.2 });
   io.observe(deck);
 })();
