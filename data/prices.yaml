@@ -5,6 +5,7 @@ metadata:
   last_updated: "2026-07-29"
 
 transportation:
+  tmoney_card_purchase: 3000      # T-money 카드 구입가 (편의점)
   subway_tmoney_base: 1550        # T-money, 서울 10km 이내
   bus_blue_tmoney: 1500           # 간선버스 T-money
   taxi_base_seoul: 4800           # 서울 일반택시, 1.6km
