@@ -270,7 +270,7 @@
 
 <section class="lang-demo">
   <div class="section-inner" style="text-align:center;overflow:visible">
-    <p class="section-eyebrow" data-i18n="deckEyebrow">Any language. Instantly.</p>
+    <p class="section-eyebrow" data-i18n="deckEyebrow" style="font-size:1rem;letter-spacing:.08em">Any language. Instantly.</p>
     <h2 class="section-title" data-i18n="deckTitle">Same question.<br>6 languages. One friend.</h2>
     <p class="section-sub" style="margin:0 auto 3.5rem" data-i18n="deckSub">No matter where you're from, HanBeom speaks your language.</p>
     <div class="deck-wrap">
@@ -639,7 +639,12 @@ const T = {
   var deck = document.getElementById('chatDeck');
   if (!deck) return;
   var io = new IntersectionObserver(function(entries) {
-    if (entries[0].isIntersecting) { deck.classList.add('fanned'); setTimeout(function(){ deck.classList.add('spread'); }, 700); io.disconnect(); }
+    if (entries[0].isIntersecting) {
+      deck.classList.add('fanned');
+      setTimeout(function(){ deck.classList.add('spread'); }, 700);
+    } else {
+      deck.classList.remove('fanned', 'spread');
+    }
   }, { threshold: 0.2 });
   io.observe(deck);
 })();
