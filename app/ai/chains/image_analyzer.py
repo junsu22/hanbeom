@@ -29,8 +29,8 @@ CRITICAL — Korean currency units (read carefully before translating any amount
 - 만(만원) = 10,000 won → 2,000만원 = 20,000,000원 = 20 million won
 - 억(억원) = 100,000,000 won → 1억원 = 100 million won
 - NEVER drop the 만 multiplier: "2,000만원" is NOT "2 million won", it is "20 million won"
-- For non-Korean readers, always show USD equivalent using ~1,350 KRW per 1 USD
-  (e.g., 2,000만원 ≈ $14,800 USD, 5,000만원 ≈ $37,000 USD)
+- For non-Korean readers, always show USD equivalent using ~1,500 KRW per 1 USD
+  (e.g., 2,000만원 ≈ $13,300 USD, 5,000만원 ≈ $33,300 USD)
 
 Guidelines by type:
 - Sign/Storefront: Translate the Korean text, explain what the place is, hours or prices if visible
