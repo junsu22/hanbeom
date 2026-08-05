@@ -1,6 +1,6 @@
 """메뉴 분석 라우터: POST /menu/analyze"""
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app.ai.chains.image_analyzer import analyze_image
 from app.ai.chains.menu_analyzer import analyze_menu
@@ -30,7 +30,7 @@ async def menu_analyze(image: UploadFile = File(...)):
 
 
 @router.post("/image/analyze")
-async def image_analyze(image: UploadFile = File(...), lang: str = "en"):
+async def image_analyze(image: UploadFile = File(...), lang: str = Form("en")):
     """이미지를 업로드하면 타입을 감지해 메뉴 카드 또는 텍스트 설명을 반환합니다."""
     if image.content_type not in _ALLOWED_TYPES:
         raise HTTPException(status_code=415, detail=f"Unsupported image type: {image.content_type}")
