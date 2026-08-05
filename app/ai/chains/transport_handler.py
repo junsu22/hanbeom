@@ -91,7 +91,12 @@ def _is_taxi_query(question: str) -> bool:
     has_dest = any(d in q for d in _TAXI_DEST_MARKERS)
     if has_taxi and has_dest:
         return True
-    return any(c in q for c in _TAXI_COST_KEYWORDS) and has_dest
+    if any(c in q for c in _TAXI_COST_KEYWORDS) and has_dest:
+        return True
+    # 짧은 follow-up: "광화문까지는요?" 같은 패턴
+    if has_dest and len(q.strip()) <= 15 and re.search(r'.+까지[는]?[요?]?$', q):
+        return True
+    return False
 
 
 def _extract_dest_text(question: str) -> str:
