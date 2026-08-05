@@ -30,7 +30,7 @@ async def menu_analyze(image: UploadFile = File(...)):
 
 
 @router.post("/image/analyze")
-async def image_analyze(image: UploadFile = File(...)):
+async def image_analyze(image: UploadFile = File(...), lang: str = "en"):
     """이미지를 업로드하면 타입을 감지해 메뉴 카드 또는 텍스트 설명을 반환합니다."""
     if image.content_type not in _ALLOWED_TYPES:
         raise HTTPException(status_code=415, detail=f"Unsupported image type: {image.content_type}")
@@ -39,7 +39,7 @@ async def image_analyze(image: UploadFile = File(...)):
     if len(image_bytes) > _MAX_SIZE:
         raise HTTPException(status_code=413, detail="Image too large (max 5MB)")
 
-    result = await analyze_image(image_bytes, media_type=image.content_type)
+    result = await analyze_image(image_bytes, media_type=image.content_type, lang=lang)
 
     if result.get("type") == "menu" and "error" in result and "items" not in result:
         raise HTTPException(status_code=422, detail=result["error"])

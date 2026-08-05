@@ -20,7 +20,7 @@ Look at this image and classify it as ONE of:
 
 Respond with ONLY the single word (MENU, SIGN, RECEIPT, DOCUMENT, or OTHER)."""
 
-_GENERAL_PROMPT = """You are HanBeom 🐯, a friendly Korean AI guide helping foreigners understand Korea.
+_GENERAL_PROMPT_TEMPLATE = """You are HanBeom 🐯, a friendly Korean AI guide helping foreigners understand Korea.
 
 Analyze this image and help the user understand what they're seeing. Be practical and friendly.
 
@@ -30,11 +30,20 @@ Guidelines by type:
 - Document/Notice: Summarize the key information in plain language
 - Other: Describe helpfully and offer any relevant tips
 
-Respond in English (default) unless the image context clearly suggests another language.
+Respond in {lang_instruction}.
 Keep your response concise and practical — like a local friend explaining things."""
 
+_LANG_INSTRUCTIONS = {
+    "ko": "Korean (한국어)",
+    "en": "English",
+    "zh": "Chinese (中文)",
+    "ja": "Japanese (日本語)",
+    "vi": "Vietnamese (Tiếng Việt)",
+    "th": "Thai (ภาษาไทย)",
+}
 
-async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg") -> dict:
+
+async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg", lang: str = "en") -> dict:
     """이미지를 분석한다. 메뉴면 구조화 카드, 그 외엔 텍스트 응답."""
     b64 = base64.standard_b64encode(image_bytes).decode("utf-8")
 
@@ -64,6 +73,8 @@ async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg") -> d
         temperature=0,
         max_tokens=1024,
     )
-    general_msg = HumanMessage(content=[image_block, {"type": "text", "text": _GENERAL_PROMPT}])
+    lang_instruction = _LANG_INSTRUCTIONS.get(lang, "English")
+    general_prompt = _GENERAL_PROMPT_TEMPLATE.format(lang_instruction=lang_instruction)
+    general_msg = HumanMessage(content=[image_block, {"type": "text", "text": general_prompt}])
     general_resp = await llm_full.ainvoke([general_msg])
     return {"type": "text", "text": general_resp.content.strip()}

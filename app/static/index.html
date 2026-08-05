@@ -1254,6 +1254,7 @@ async function scanMenu(input) {
   try {
     const formData = new FormData();
     formData.append('image', file);
+    formData.append('lang', lang || 'en');
     const res = await fetch(`${API_BASE}/menu/image/analyze`, { method:'POST', body: formData });
     clearTyping(tid);
     if (!res.ok) throw new Error('API error');
