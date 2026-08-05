@@ -1247,21 +1247,23 @@ async function scanMenu(input) {
   input.value = '';
 
   const objUrl = URL.createObjectURL(file);
-  const userBubble = `<div class="bubble user"><img src="${objUrl}" style="max-width:180px;border-radius:12px;display:block;margin-bottom:6px;"><span>${lang==='en'?'📷 Scan this menu':'📷 메뉴 분석해줘'}</span></div>`;
+  const userBubble = `<div class="bubble user"><img src="${objUrl}" style="max-width:180px;border-radius:12px;display:block;margin-bottom:6px;"><span>${lang==='en'?'📷 What is this?':'📷 이게 뭐야?'}</span></div>`;
   addRaw(userBubble);
 
   const tid = typing();
   try {
     const formData = new FormData();
     formData.append('image', file);
-    const res = await fetch(`${API_BASE}/menu/analyze`, { method:'POST', body: formData });
+    const res = await fetch(`${API_BASE}/menu/image/analyze`, { method:'POST', body: formData });
     clearTyping(tid);
     if (!res.ok) throw new Error('API error');
     const data = await res.json();
-    if (data.items && data.items.length > 0) {
+    if (data.type === 'menu' && data.items && data.items.length > 0) {
       addRaw(renderMenuCard(data.items));
+    } else if (data.type === 'text' && data.text) {
+      reply(data.text);
     } else {
-      reply(lang==='en' ? "Hmm, I couldn't read that menu clearly. Try a clearer photo! 📸" : "메뉴를 잘 읽지 못했어요. 더 선명한 사진으로 다시 시도해보세요! 📸");
+      reply(lang==='en' ? "Hmm, I couldn't read that clearly. Try a clearer photo! 📸" : "잘 읽지 못했어요. 더 선명한 사진으로 다시 시도해보세요! 📸");
     }
   } catch {
     clearTyping(tid);

@@ -1,0 +1,69 @@
+"""범용 이미지 분석: Claude Vision으로 한국 이미지 → 타입 감지 후 적절한 응답."""
+
+import base64
+import json
+
+from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import HumanMessage
+
+from app.ai.chains.menu_analyzer import analyze_menu
+from app.config import settings
+
+_DETECT_PROMPT = """You are HanBeom 🐯, a Korean AI friend helping foreigners in Korea.
+
+Look at this image and classify it as ONE of:
+- MENU: A Korean restaurant menu (physical or digital)
+- SIGN: A Korean sign, storefront name, banner, or street signage
+- RECEIPT: A Korean receipt, bill, or payment slip
+- DOCUMENT: A Korean document, form, notice, or written text
+- OTHER: Anything else
+
+Respond with ONLY the single word (MENU, SIGN, RECEIPT, DOCUMENT, or OTHER)."""
+
+_GENERAL_PROMPT = """You are HanBeom 🐯, a friendly Korean AI guide helping foreigners understand Korea.
+
+Analyze this image and help the user understand what they're seeing. Be practical and friendly.
+
+Guidelines by type:
+- Sign/Storefront: Translate the Korean text, explain what the place is, hours or prices if visible
+- Receipt: Break down what each item/charge means in simple terms
+- Document/Notice: Summarize the key information in plain language
+- Other: Describe helpfully and offer any relevant tips
+
+Respond in English (default) unless the image context clearly suggests another language.
+Keep your response concise and practical — like a local friend explaining things."""
+
+
+async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg") -> dict:
+    """이미지를 분석한다. 메뉴면 구조화 카드, 그 외엔 텍스트 응답."""
+    b64 = base64.standard_b64encode(image_bytes).decode("utf-8")
+
+    llm = ChatAnthropic(
+        model="claude-haiku-4-5-20251001",
+        api_key=settings.ANTHROPIC_API_KEY,
+        temperature=0,
+        max_tokens=256,
+    )
+
+    image_block = {
+        "type": "image",
+        "source": {"type": "base64", "media_type": media_type, "data": b64},
+    }
+
+    detect_msg = HumanMessage(content=[image_block, {"type": "text", "text": _DETECT_PROMPT}])
+    detect_resp = await llm.ainvoke([detect_msg])
+    image_type = detect_resp.content.strip().upper()
+
+    if image_type == "MENU":
+        result = await analyze_menu(image_bytes, media_type)
+        return {"type": "menu", **result}
+
+    llm_full = ChatAnthropic(
+        model="claude-haiku-4-5-20251001",
+        api_key=settings.ANTHROPIC_API_KEY,
+        temperature=0,
+        max_tokens=1024,
+    )
+    general_msg = HumanMessage(content=[image_block, {"type": "text", "text": _GENERAL_PROMPT}])
+    general_resp = await llm_full.ainvoke([general_msg])
+    return {"type": "text", "text": general_resp.content.strip()}

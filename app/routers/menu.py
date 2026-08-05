@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
+from app.ai.chains.image_analyzer import analyze_image
 from app.ai.chains.menu_analyzer import analyze_menu
 
 router = APIRouter(prefix="/menu", tags=["Menu"])
@@ -23,6 +24,24 @@ async def menu_analyze(image: UploadFile = File(...)):
     result = await analyze_menu(image_bytes, media_type=image.content_type)
 
     if "error" in result and "items" not in result:
+        raise HTTPException(status_code=422, detail=result["error"])
+
+    return result
+
+
+@router.post("/image/analyze")
+async def image_analyze(image: UploadFile = File(...)):
+    """이미지를 업로드하면 타입을 감지해 메뉴 카드 또는 텍스트 설명을 반환합니다."""
+    if image.content_type not in _ALLOWED_TYPES:
+        raise HTTPException(status_code=415, detail=f"Unsupported image type: {image.content_type}")
+
+    image_bytes = await image.read()
+    if len(image_bytes) > _MAX_SIZE:
+        raise HTTPException(status_code=413, detail="Image too large (max 5MB)")
+
+    result = await analyze_image(image_bytes, media_type=image.content_type)
+
+    if result.get("type") == "menu" and "error" in result and "items" not in result:
         raise HTTPException(status_code=422, detail=result["error"])
 
     return result
