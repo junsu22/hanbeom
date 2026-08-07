@@ -382,7 +382,7 @@ function showToast(msg, duration = 3000) {
   setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, duration);
 }
 
-let lang = 'en';
+let lang = localStorage.getItem('hb_lang') || 'en';
 let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let deviceId = localStorage.getItem('hb_device');
