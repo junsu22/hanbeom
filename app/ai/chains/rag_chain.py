@@ -36,6 +36,8 @@ from app.ai.chains.transport_handler import (
     _TRANSIT_FARE_TABLE,
     _is_navigation_query,
     _build_nav_response,
+    is_intl_flight_query,
+    _INTL_FLIGHT_RESPONSE,
 )
 from app.ai.chains.verifier import self_verify, llm_judge
 from app.ai.chains.weather_handler import (
@@ -88,6 +90,10 @@ async def run_rag(
     # 언어 지시문을 분리: 검색/장소용은 clean_q, LLM용은 원본 question 유지
     clean_q = _strip_lang_suffix(question)
     question = _resolve_number_answer(question, conversation_history)
+
+    if is_intl_flight_query(clean_q):
+        lang = _detect_lang(clean_q)
+        return {"answer": _INTL_FLIGHT_RESPONSE.get(lang, _INTL_FLIGHT_RESPONSE["en"]), "sources": [], "intent": "flight_info"}
 
     if _is_taxi_query(clean_q):
         lang = _detect_lang(clean_q)
@@ -234,6 +240,11 @@ async def run_rag_stream(
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
     clean_q = _strip_lang_suffix(question)
     question = _resolve_number_answer(question, conversation_history)
+
+    if is_intl_flight_query(clean_q):
+        lang = _detect_lang(clean_q)
+        yield _INTL_FLIGHT_RESPONSE.get(lang, _INTL_FLIGHT_RESPONSE["en"])
+        return
 
     if _is_taxi_query(clean_q):
         lang = _detect_lang(clean_q)

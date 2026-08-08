@@ -96,6 +96,48 @@ _INTL_ORIGIN_KEYWORDS = [
     "뉴욕", "로스앤젤레스", "new york", "los angeles",
 ]
 
+_INTL_FLIGHT_TIME_KW = [
+    "얼마나 걸려", "몇 시간", "몇시간", "비행시간", "flight time", "how long", "how many hours",
+    "何時間", "かかる", "飞多久", "需要多久", "ใช้เวลา", "กี่ชั่วโมง", "mấy tiếng",
+]
+
+_INTL_FLIGHT_RESPONSE: dict[str, str] = {
+    "ko": (
+        "비행시간은 항공사·경유 여부에 따라 달라져서 정확한 숫자를 드리기가 어려워요. "
+        "Google Flights나 Skyscanner에서 출발지·날짜 입력하면 바로 확인할 수 있어요! "
+        "한국 도착 후 필요한 것 있으면 뭐든 도와드릴게요 🐯"
+    ),
+    "en": (
+        "Flight times vary by airline and whether it's direct or connecting, "
+        "so I can't give you an exact number. "
+        "Check Google Flights or Skyscanner with your departure date for accurate info! "
+        "Once you're in Korea, I'm here to help with anything you need 🐯"
+    ),
+    "ja": (
+        "フライト時間は航空会社や乗り継ぎの有無によって異なるため、正確な時間をお伝えするのが難しいです。"
+        "Google FlightsやSkyscannerで出発地・日程を入力して確認してみてください！"
+        "韓国到着後に必要なことがあれば何でもお手伝いします 🐯"
+    ),
+    "zh": (
+        "飞行时间因航空公司和是否转机而不同，很难给出精确数字。"
+        "请在 Google Flights 或 Skyscanner 上输入出发地和日期确认！"
+        "到达韩国后有任何需要都可以来找我 🐯"
+    ),
+    "th": (
+        "เวลาบินขึ้นอยู่กับสายการบินและเที่ยวบินตรงหรือต่อเครื่อง จึงยากที่จะบอกตัวเลขแน่นอน "
+        "ลองเช็คใน Google Flights หรือ Skyscanner โดยใส่ต้นทางและวันที่ดูนะคะ! "
+        "พอมาถึงเกาหลีแล้ว มีอะไรให้ช่วยบอกได้เลย 🐯"
+    ),
+}
+
+
+def is_intl_flight_query(question: str) -> bool:
+    q = question.lower()
+    has_intl = any(kw in q for kw in _INTL_ORIGIN_KEYWORDS)
+    has_flight_time = any(kw in q for kw in _INTL_FLIGHT_TIME_KW)
+    return has_intl and has_flight_time
+
+
 def _is_taxi_query(question: str) -> bool:
     q = question.lower()
     if any(kw in q for kw in _TAXI_INFO_KEYWORDS):
