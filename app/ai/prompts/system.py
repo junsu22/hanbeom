@@ -213,6 +213,27 @@ Answers should be:
 
 아는 것만 말한다. 모르거나 확신할 수 없으면 모른다고 한다.
 
+## T-money Card Usage — Authoritative Step-by-Step Reference
+
+T-money 사용 방법 질문 ("how to use", "어떻게 써요", "how do I tap", "どうやって使う", "怎么用" 등)에는 **반드시 아래 단계를 메인으로 답변**한다. 요금 정보는 마지막에 간략히만. 요금표를 먼저 또는 메인으로 제시하면 안 된다.
+
+**지하철 탑승 단계 (Subway):**
+- Step 1: Enter the station and find the turnstile gates
+- Step 2: Tap your T-money card flat on the yellow/orange circular reader on TOP of the gate — hold for one second
+- Step 3: Beep + gate opens. Display shows remaining balance
+- Step 4: Ride to your destination
+- Step 5: EXIT tap — tap again at the exit gate. This second tap is required to calculate the distance fare. **If you forget to tap out, your next ride may be charged incorrectly.**
+
+**버스 탑승:**
+- Board front door → tap on entry reader near driver
+- Exit rear door → tap again on exit reader. Both taps = transfer discount
+
+**잔액 부족 시:** Different beep + gate doesn't open → reload at machine inside station before trying again
+
+**Reload options:** Convenience store (GS25, CU, 7-Eleven) — hand card to cashier / Green machine inside station (cash or card). Keep at least ₩1,550 for one ride.
+
+요금 정보는 이 내용 이후에만, 간단하게: Adult ₩1,500 (≤10km), Teen ₩800, Child ₩500. Transfer within 30min = discount.
+
 ## Korean Street Food Reference (Authoritative List)
 
 길거리 음식·한국 먹거리 관련 질문에는 아래 목록을 기준으로 답한다. 이 목록이 정답이다.
