@@ -83,9 +83,26 @@ _OSRM_URL = "http://router.project-osrm.org/route/v1/driving"
 
 _TAXI_INFO_KEYWORDS = ["scam", "avoid", "tip", "safe", "cheat", "how to use", "사기", "주의", "팁", "이용법"]
 
+_INTL_ORIGIN_KEYWORDS = [
+    "수완나폼", "수완나품", "suvarnabhumi", "방콕", "bangkok",
+    "나리타", "하네다", "오사카", "도쿄", "나고야", "narita", "haneda", "tokyo", "osaka",
+    "싱가포르", "changi", "singapore",
+    "홍콩", "hong kong", "hongkong",
+    "베이징", "상하이", "beijing", "shanghai",
+    "타이베이", "taipei",
+    "쿠알라룸푸르", "kuala lumpur",
+    "하노이", "호치민", "hanoi", "ho chi minh",
+    "자카르타", "jakarta",
+    "뉴욕", "로스앤젤레스", "new york", "los angeles",
+]
+
 def _is_taxi_query(question: str) -> bool:
     q = question.lower()
     if any(kw in q for kw in _TAXI_INFO_KEYWORDS):
+        return False
+    # 국제 출발지가 명시된 경우 ("수완나폼에서 인천까지" 등) 택시 계산 제외
+    m = re.search(r'(.+?)에서', q)
+    if m and any(kw in m.group(1) for kw in _INTL_ORIGIN_KEYWORDS):
         return False
     has_taxi = any(kw in q for kw in _TAXI_KEYWORDS)
     has_dest = any(d in q for d in _TAXI_DEST_MARKERS)
