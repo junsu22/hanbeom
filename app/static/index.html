@@ -136,8 +136,8 @@ body {
   letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;
 }
 .chips-label + .chips { margin-bottom:6px; }
-.chips { display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;padding-right:14px; }
-.chips::-webkit-scrollbar { height:0; }
+.chips { display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;padding-right:14px;scrollbar-width:none;-ms-overflow-style:none; }
+.chips::-webkit-scrollbar { display:none; }
 .chip {
   padding:7px 13px;background:var(--sfc);border:1.5px solid var(--bdr);
   border-radius:22px;font-size:13px;cursor:pointer;transition:all .15s;
