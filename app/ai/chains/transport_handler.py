@@ -103,29 +103,29 @@ _INTL_FLIGHT_TIME_KW = [
 
 _INTL_FLIGHT_RESPONSE: dict[str, str] = {
     "ko": (
-        "비행시간은 항공사·경유 여부에 따라 달라져서 정확한 숫자를 드리기가 어려워요. "
-        "Google Flights나 Skyscanner에서 출발지·날짜 입력하면 바로 확인할 수 있어요! "
+        "비행시간은 항공사·경유 여부에 따라 달라져서 정확한 숫자를 드리기가 어려워요.\n\n"
+        "Google Flights나 Skyscanner에서 출발지·날짜 입력하면 바로 확인할 수 있어요!\n\n"
         "한국 도착 후 필요한 것 있으면 뭐든 도와드릴게요 🐯"
     ),
     "en": (
         "Flight times vary by airline and whether it's direct or connecting, "
-        "so I can't give you an exact number. "
-        "Check Google Flights or Skyscanner with your departure date for accurate info! "
+        "so I can't give you an exact number.\n\n"
+        "Check Google Flights or Skyscanner with your departure date for accurate info!\n\n"
         "Once you're in Korea, I'm here to help with anything you need 🐯"
     ),
     "ja": (
-        "フライト時間は航空会社や乗り継ぎの有無によって異なるため、正確な時間をお伝えするのが難しいです。"
-        "Google FlightsやSkyscannerで出発地・日程を入力して確認してみてください！"
+        "フライト時間は航空会社や乗り継ぎの有無によって異なるため、正確な時間をお伝えするのが難しいです。\n\n"
+        "Google FlightsやSkyscannerで出発地・日程を入力して確認してみてください！\n\n"
         "韓国到着後に必要なことがあれば何でもお手伝いします 🐯"
     ),
     "zh": (
-        "飞行时间因航空公司和是否转机而不同，很难给出精确数字。"
-        "请在 Google Flights 或 Skyscanner 上输入出发地和日期确认！"
+        "飞行时间因航空公司和是否转机而不同，很难给出精确数字。\n\n"
+        "请在 Google Flights 或 Skyscanner 上输入出发地和日期确认！\n\n"
         "到达韩国后有任何需要都可以来找我 🐯"
     ),
     "th": (
-        "เวลาบินขึ้นอยู่กับสายการบินและเที่ยวบินตรงหรือต่อเครื่อง จึงยากที่จะบอกตัวเลขแน่นอน "
-        "ลองเช็คใน Google Flights หรือ Skyscanner โดยใส่ต้นทางและวันที่ดูนะคะ! "
+        "เวลาบินขึ้นอยู่กับสายการบินและเที่ยวบินตรงหรือต่อเครื่อง จึงยากที่จะบอกตัวเลขแน่นอน\n\n"
+        "ลองเช็คใน Google Flights หรือ Skyscanner โดยใส่ต้นทางและวันที่ดูนะคะ!\n\n"
         "พอมาถึงเกาหลีแล้ว มีอะไรให้ช่วยบอกได้เลย 🐯"
     ),
 }
