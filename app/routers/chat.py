@@ -28,7 +28,7 @@ _LANG_INSTRUCTIONS = {
     "en": "Respond entirely in English. Do not use Korean characters (한글). Write Korean food/place names in romanization only (e.g. 'gukbap' not '국밥'). Use 'won' instead of '원'.",
     "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
     "zh": "请完全用中文回答。不要使用韩文字符（한글）。",
-    "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล)",
+    "th": "กรุณาตอบเป็นภาษาไทยเท่านั้น อย่าใช้ตัวอักษรเกาหลี (ฮันกึล) ราคาทั้งหมดต้องแสดงเป็นวอนเกาหลี (₩) เท่านั้น ห้ามแปลงเป็นสกุลเงินอื่น",
     "vi": "Vui lòng trả lời hoàn toàn bằng tiếng Việt. Không sử dụng ký tự tiếng Hàn (한글).",
 }
 

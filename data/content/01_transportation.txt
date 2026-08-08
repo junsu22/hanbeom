@@ -9,6 +9,14 @@ How to pay:
 - Single-use tickets: Available at station machines. Costs 500 KRW deposit (refunded at exit). More expensive than T-money.
 - Credit/debit card: Most foreign cards work at tap-on readers. Check "contactless" symbol.
 
+How to use T-money on the subway (step-by-step):
+1. Buy a T-money card at any convenience store (GS25, CU, 7-Eleven) — costs about 3,000 KRW for the card itself
+2. Load money onto it: hand it to the cashier and say the amount, or use the green reload machine at the subway station
+3. At the subway gate, tap your T-money card on the yellow/orange circular reader on top of the turnstile — you'll hear a beep and the gate opens
+4. Tap OUT again when you exit at your destination station — same reader on the exit gate. This is required; skipping the exit tap causes issues on your next ride.
+5. If your balance is too low, the gate beeps differently and won't open — reload at a machine inside the station before going through
+Minimum balance needed: keep at least 1,550 KRW on the card (base fare). Top up at convenience stores or station reload machines anytime.
+
 Seoul/metropolitan subway fares (2026, T-money card):
 - Adult: 1,550 KRW (base, up to 10km)
 - Teen (13-18): 900 KRW
