@@ -1226,7 +1226,7 @@ function toggleLang() {
   lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
   Q('langBtn').textContent = LANG_LABELS[lang];
   renderChips();
-  if (greetBubbleEl) greetBubbleEl.textContent = STRINGS[lang].greet;
+  if (greetBubbleEl) greetBubbleEl.innerHTML = DOMPurify.sanitize(renderMarkdown(STRINGS[lang].greet));
   updateModalLang();
 }
 
