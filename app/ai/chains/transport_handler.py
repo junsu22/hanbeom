@@ -98,7 +98,16 @@ _INTL_ORIGIN_KEYWORDS = [
 
 _INTL_FLIGHT_TIME_KW = [
     "얼마나 걸려", "몇 시간", "몇시간", "비행시간", "flight time", "how long", "how many hours",
-    "何時間", "かかる", "飞多久", "需要多久", "ใช้เวลา", "กี่ชั่วโมง", "mấy tiếng",
+    "何時間", "かかる", "飞多久", "需要多久", "ใช้เวลา", "กี่ชั่วโมง", "นานไหม",
+    "กี่ชม", "เวลาบิน", "บินนานไหม", "บินกี่ชม", "mấy tiếng", "bay bao lâu",
+]
+
+# 비행 관련 키워드 — 출발지 없이 비행시간만 물어도 감지
+_FLIGHT_GENERIC_KW = [
+    "비행기", "비행", "flight", "fly", "plane", "airplane",
+    "飛行機", "フライト", "飞机", "航班",
+    "เครื่องบิน", "บิน", "เที่ยวบิน",
+    "máy bay", "chuyến bay",
 ]
 
 _INTL_FLIGHT_RESPONSE: dict[str, str] = {
@@ -135,7 +144,10 @@ def is_intl_flight_query(question: str) -> bool:
     q = question.lower()
     has_intl = any(kw in q for kw in _INTL_ORIGIN_KEYWORDS)
     has_flight_time = any(kw in q for kw in _INTL_FLIGHT_TIME_KW)
-    return has_intl and has_flight_time
+    has_flight_generic = any(kw in q for kw in _FLIGHT_GENERIC_KW)
+    # 케이스 1: 출발지 + 비행시간 키워드 (기존)
+    # 케이스 2: 비행 키워드 + 시간 키워드 (출발지 없이도 감지)
+    return (has_intl and has_flight_time) or (has_flight_generic and has_flight_time)
 
 
 def _is_taxi_query(question: str) -> bool:
