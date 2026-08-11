@@ -132,6 +132,29 @@ async def chat(
     return ChatResponse(**result)
 
 
+@router.post("/translate")
+async def translate_text(
+    request: dict,
+    user: User | None = Depends(get_optional_user),
+):
+    """경량 번역 엔드포인트 — 시스템 프롬프트 없이 순수 번역만 수행."""
+    from app.ai.core.llm import get_llm
+
+    text = request.get("text", "").strip()
+    target_lang = request.get("target_lang", "Korean")
+    if not text:
+        return {"translation": ""}
+
+    llm = get_llm(temperature=0)
+    prompt = (
+        f"You are a translator. Translate the following text to {target_lang}. "
+        f"Output ONLY the translation, nothing else. No explanations, no greetings.\n\n"
+        f"{text}"
+    )
+    response = await llm.ainvoke([("human", prompt)])
+    return {"translation": response.content.strip()}
+
+
 @router.post("/stream")
 async def chat_stream(
     request: ChatRequest,

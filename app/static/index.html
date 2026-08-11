@@ -1538,21 +1538,20 @@ function startInterp(side) {
     const srcEl = Q(isUser ? 'interpUserSub' : 'interpStaffSub');
     srcEl.textContent = finalText;
 
-    const targetLang = isUser ? '한국어(Korean)' : (LANG_NAMES[lang] || 'English');
-    const prompt = `Translate the following to ${targetLang}. Reply with ONLY the translation, nothing else:\n\n${finalText}`;
+    const targetLang = isUser ? 'Korean' : (LANG_NAMES[lang] || 'English');
 
     try {
       const headers = { 'Content-Type': 'application/json' };
       if (accessToken) headers['X-Hb-Token'] = accessToken;
       if (deviceId) headers['X-Hb-Device'] = deviceId;
-      const res = await fetch(`${API_BASE}/chat`, {
+      const res = await fetch(`${API_BASE}/translate`, {
         method: 'POST',
         headers,
-        body: JSON.stringify({ question: prompt, company_code: COMPANY, conversation_history: [], language: isUser ? 'kr' : lang }),
+        body: JSON.stringify({ text: finalText, target_lang: targetLang }),
       });
       if (!res.ok) throw new Error('API error');
       const data = await res.json();
-      const translated = (data.answer || '').trim();
+      const translated = (data.translation || '').trim();
       const destEl = Q(isUser ? 'interpUserText' : 'interpStaffText');
       destEl.textContent = translated;
     } catch (e) {
