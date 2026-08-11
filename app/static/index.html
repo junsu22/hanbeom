@@ -464,7 +464,7 @@ body {
     <div class="uc-icon"><img src="/static/character.png" alt="한범이"></div>
     <h2 id="ucTitle">Daily limit reached</h2>
     <p id="ucBody">You've used your 20 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!</p>
-    <button class="btn-upgrade" onclick="startCheckout()" id="ucBtn">✨ Get Unlimited Access</button>
+    <button class="btn-upgrade" onclick="Q('upgradeModal').classList.add('hidden')" id="ucBtn">👋 OK, see you tomorrow!</button>
     <button class="btn-later" id="ucLater" onclick="closeUpgradeModal()">Maybe tomorrow</button>
     <div id="recoverSection" style="margin-top:12px;text-align:center;">
       <button id="ucRestore" onclick="toggleRecover()" style="background:none;border:none;color:var(--txt-2);font-size:12px;cursor:pointer;text-decoration:underline;">Already paid? Restore access</button>
@@ -897,8 +897,8 @@ const STRINGS = {
     placeholder: 'Ask anything...',
     hiReply: 'Hi there! 🐯 Great to meet you!\nWhat can I help you with?',
     limitTitle: 'Daily limit reached',
-    limitBody: "You've used your 20 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!",
-    limitBtn: '✨ Get Unlimited Access',
+    limitBody: "You've used all your free chats for today.<br>HanBeom is <b>free during beta</b> — come back tomorrow and enjoy! 🐯",
+    limitBtn: '👋 OK, see you tomorrow!',
     limitLater: 'Maybe tomorrow',
     limitRestore: 'Already paid? Restore access',
     limitRestoreBtn: 'Restore',
@@ -915,8 +915,8 @@ const STRINGS = {
     placeholder: '뭐든 물어보세요...',
     hiReply: '안녕하세요! 🐯 반가워요!\n무엇이든 편하게 물어보세요!',
     limitTitle: '오늘 무료 횟수를 다 썼어요',
-    limitBody: '오늘 20번의 무료 채팅을 모두 사용했어요.<br>내일 다시 오거나 — 무제한으로 업그레이드하세요!',
-    limitBtn: '✨ 무제한 이용하기',
+    limitBody: '오늘 무료 채팅을 모두 사용했어요.<br><b>베타 기간 동안 무료</b>로 제공됩니다 — 내일 다시 와주세요! 🐯',
+    limitBtn: '👋 내일 또 올게요!',
     limitLater: '내일 올게요',
     limitRestore: '이미 결제했어요? 복구하기',
     limitRestoreBtn: '복구',
@@ -933,8 +933,8 @@ const STRINGS = {
     placeholder: '何でも聞いてください...',
     hiReply: 'こんにちは！🐯 はじめまして！\n何でも気軽に聞いてくださいね！',
     limitTitle: '本日の無料チャット上限に達しました',
-    limitBody: '本日20回の無料チャットをすべて使いました。<br>明日また来るか — 無制限プランにアップグレードしてください！',
-    limitBtn: '✨ 無制限で使う',
+    limitBody: '本日の無料チャットをすべて使いました。<br><b>ベータ期間中は無料</b>です — 明日また来てください！ 🐯',
+    limitBtn: '👋 また明日！',
     limitLater: '明日また来ます',
     limitRestore: 'すでに購入済み？アクセスを復元',
     limitRestoreBtn: '復元する',
@@ -951,8 +951,8 @@ const STRINGS = {
     placeholder: '随时问我...',
     hiReply: '你好！🐯 很高兴认识你！\n有什么我可以帮你的吗？',
     limitTitle: '今日免费次数已用完',
-    limitBody: '您今天的20次免费聊天已全部使用。<br>明天再来 — 或升级为无限次数！',
-    limitBtn: '✨ 升级无限使用',
+    limitBody: '今天的免费聊天已全部使用。<br><b>测试期间免费</b>提供 — 明天再来吧！ 🐯',
+    limitBtn: '👋 明天见！',
     limitLater: '明天再来',
     limitRestore: '已付费？恢复访问',
     limitRestoreBtn: '恢复',
@@ -969,8 +969,8 @@ const STRINGS = {
     placeholder: 'Hỏi bất cứ điều gì...',
     hiReply: 'Xin chào！🐯 Rất vui được gặp bạn！\nCứ hỏi nhé, mình luôn ở đây！',
     limitTitle: 'Đã dùng hết lượt hôm nay',
-    limitBody: 'Bạn đã dùng hết 20 lượt chat miễn phí hôm nay<br>Quay lại ngày mai — hoặc nâng cấp để dùng không giới hạn！',
-    limitBtn: '✨ Nâng cấp không giới hạn',
+    limitBody: 'Bạn đã dùng hết lượt chat miễn phí hôm nay.<br><b>Miễn phí trong giai đoạn beta</b> — hẹn gặp lại ngày mai! 🐯',
+    limitBtn: '👋 Hẹn ngày mai!',
     limitLater: 'Ngày mai quay lại',
     limitRestore: 'Đã thanh toán? Khôi phục truy cập',
     limitRestoreBtn: 'Khôi phục',
@@ -987,8 +987,8 @@ const STRINGS = {
     placeholder: 'ถามอะไรก็ได้...',
     hiReply: 'สวัสดี！🐯 ยินดีที่ได้รู้จัก！\nถามได้เลยนะ มีฉันช่วยอยู่！',
     limitTitle: 'ใช้ครบโควต้าวันนี้แล้ว',
-    limitBody: 'คุณใช้แชทฟรี 20 ครั้งวันนี้หมดแล้ว<br>กลับมาพรุ่งนี้ — หรืออัปเกรดเพื่อใช้ไม่จำกัด！',
-    limitBtn: '✨ อัปเกรดใช้ไม่จำกัด',
+    limitBody: 'คุณใช้แชทฟรีวันนี้หมดแล้ว<br><b>ฟรีในช่วงเบต้า</b> — กลับมาพรุ่งนี้นะ! 🐯',
+    limitBtn: '👋 เจอกันพรุ่งนี้!',
     limitLater: 'พรุ่งนี้ค่อยมาใหม่',
     limitRestore: 'ชำระเงินแล้ว? กู้คืนการเข้าถึง',
     limitRestoreBtn: 'กู้คืน',
