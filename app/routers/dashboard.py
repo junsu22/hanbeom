@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import cast, Date, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import verify_api_key
@@ -140,12 +140,12 @@ async def get_traffic(
 
     stmt = (
         select(
-            func.date(ChatLog.created_at).label("date"),
+            cast(ChatLog.created_at, Date).label("date"),
             func.count(ChatLog.id).label("count"),
         )
         .where(ChatLog.company_code == company_code, ChatLog.created_at >= since)
-        .group_by(func.date(ChatLog.created_at))
-        .order_by(func.date(ChatLog.created_at))
+        .group_by(cast(ChatLog.created_at, Date))
+        .order_by(cast(ChatLog.created_at, Date))
     )
     result = await db.execute(stmt)
     return [{"date": str(row.date), "count": row.count} for row in result.all()]
