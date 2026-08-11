@@ -119,3 +119,78 @@ async def get_no_result_top(
     rows = result.all()
 
     return [{"question": row.question, "count": row.count} for row in rows]
+
+
+@router.get("/traffic")
+async def get_traffic(
+    company_code: str = Query(...),
+    days: int = Query(7, ge=1, le=90),
+    db: AsyncSession = Depends(get_db),
+):
+    """일별 트래픽 추이 (최근 N일)."""
+    company_code = _check_company_code(company_code)
+
+    _KST = timezone(timedelta(hours=9))
+    since = datetime.now(_KST) - timedelta(days=days)
+
+    stmt = (
+        select(
+            func.date(ChatLog.created_at).label("date"),
+            func.count(ChatLog.id).label("count"),
+        )
+        .where(ChatLog.company_code == company_code, ChatLog.created_at >= since)
+        .group_by(func.date(ChatLog.created_at))
+        .order_by(func.date(ChatLog.created_at))
+    )
+    result = await db.execute(stmt)
+    return [{"date": str(row.date), "count": row.count} for row in result.all()]
+
+
+@router.get("/intent-distribution")
+async def get_intent_distribution(
+    company_code: str = Query(...),
+    days: int = Query(7, ge=1, le=90),
+    db: AsyncSession = Depends(get_db),
+):
+    """인텐트별 분포 (최근 N일)."""
+    company_code = _check_company_code(company_code)
+
+    _KST = timezone(timedelta(hours=9))
+    since = datetime.now(_KST) - timedelta(days=days)
+
+    stmt = (
+        select(
+            ChatLog.intent,
+            func.count(ChatLog.id).label("count"),
+        )
+        .where(ChatLog.company_code == company_code, ChatLog.created_at >= since)
+        .group_by(ChatLog.intent)
+        .order_by(func.count(ChatLog.id).desc())
+    )
+    result = await db.execute(stmt)
+    return [{"intent": row.intent, "count": row.count} for row in result.all()]
+
+
+@router.get("/hourly")
+async def get_hourly(
+    company_code: str = Query(...),
+    days: int = Query(7, ge=1, le=90),
+    db: AsyncSession = Depends(get_db),
+):
+    """시간대별 사용 패턴 (최근 N일, KST)."""
+    company_code = _check_company_code(company_code)
+
+    _KST = timezone(timedelta(hours=9))
+    since = datetime.now(_KST) - timedelta(days=days)
+
+    stmt = (
+        select(
+            func.extract("hour", ChatLog.created_at).label("hour"),
+            func.count(ChatLog.id).label("count"),
+        )
+        .where(ChatLog.company_code == company_code, ChatLog.created_at >= since)
+        .group_by(func.extract("hour", ChatLog.created_at))
+        .order_by(func.extract("hour", ChatLog.created_at))
+    )
+    result = await db.execute(stmt)
+    return [{"hour": int(row.hour), "count": row.count} for row in result.all()]
