@@ -1544,7 +1544,7 @@ function startInterp(side) {
       const headers = { 'Content-Type': 'application/json' };
       if (accessToken) headers['X-Hb-Token'] = accessToken;
       if (deviceId) headers['X-Hb-Device'] = deviceId;
-      const res = await fetch(`${API_BASE}/translate`, {
+      const res = await fetch(`${API_BASE}/chat/translate`, {
         method: 'POST',
         headers,
         body: JSON.stringify({ text: finalText, target_lang: targetLang }),
