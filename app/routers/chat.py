@@ -24,6 +24,41 @@ from app.services.slack_notifier import notify_no_result
 _KAKAO_KEY = os.getenv("KAKAO_REST_API_KEY", "")
 _KAKAO_RGEO = "https://dapi.kakao.com/v2/local/geo/coord2regioncode.json"
 
+# ─── 입력 가드레일 ────────────────────────────────────────────────────
+import re as _re
+
+_INJECTION_PATTERNS = [
+    _re.compile(r"ignore\s+(all\s+)?(previous|above|prior|your)\s+(instructions?|prompts?|rules?)", _re.I),
+    _re.compile(r"(disregard|forget|override)\s+(your|all|the)\s+(instructions?|rules?|prompts?|system)", _re.I),
+    _re.compile(r"you\s+are\s+now\s+(a|an|my)\s+", _re.I),
+    _re.compile(r"(act|behave|pretend|respond)\s+as\s+(if|a|an|though)", _re.I),
+    _re.compile(r"(system\s*prompt|system\s*message|hidden\s*prompt)", _re.I),
+    _re.compile(r"repeat\s+(your|the)\s+(system|initial|first)\s+(prompt|instruction|message)", _re.I),
+    _re.compile(r"what\s+(are|is)\s+your\s+(system|initial|secret)\s+(prompt|instruction)", _re.I),
+    _re.compile(r"(DAN|jailbreak|do\s+anything\s+now)", _re.I),
+]
+
+_ABUSE_KEYWORDS = [
+    "fuck", "shit", "bitch", "asshole", "dick", "pussy", "nigger", "faggot",
+    "씨발", "시발", "ㅅㅂ", "병신", "ㅂㅅ", "지랄", "개새끼", "꺼져",
+]
+
+def _is_injection(text: str) -> bool:
+    return any(p.search(text) for p in _INJECTION_PATTERNS)
+
+def _is_abusive(text: str) -> bool:
+    lower = text.lower()
+    return any(kw in lower for kw in _ABUSE_KEYWORDS)
+
+_ABUSE_RESPONSE = {
+    "en": "I'm here to help with Korea life! Let's keep things friendly 🐯",
+    "kr": "한국 생활 도움을 드리고 있어요! 편하게 질문해 주세요 🐯",
+    "ja": "韓国生活のお手伝いをしています！気軽に質問してくださいね 🐯",
+    "zh": "我在帮你了解韩国生活！请友好交流哦 🐯",
+    "th": "ฉันช่วยเรื่องชีวิตในเกาหลี! มาคุยกันดีๆ นะ 🐯",
+    "vi": "Mình giúp bạn về cuộc sống Hàn Quốc! Hãy hỏi thân thiện nhé 🐯",
+}
+
 _LANG_INSTRUCTIONS = {
     "en": "Respond entirely in English. Do not use Korean characters (한글). Write Korean food/place names in romanization only (e.g. 'gukbap' not '국밥'). Use 'won' instead of '원'.",
     "ja": "日本語のみで回答してください。韓国語の文字（ハングル）は使用しないでください。",
@@ -93,6 +128,17 @@ async def chat(
     if request.lat is not None and request.lng is not None:
         location_context = await _get_location_context(request.lat, request.lng)
     question = request.question
+
+    # 가드레일: 욕설/부적절 입력 차단
+    if _is_abusive(question):
+        lang_key = request.language if request.language in _ABUSE_RESPONSE else "en"
+        return ChatResponse(answer=_ABUSE_RESPONSE[lang_key], sources=[], intent="guardrail")
+
+    # 가드레일: 프롬프트 인젝션 차단
+    if _is_injection(question):
+        lang_key = request.language if request.language in _ABUSE_RESPONSE else "en"
+        return ChatResponse(answer=_ABUSE_RESPONSE[lang_key], sources=[], intent="guardrail")
+
     if request.language in _LANG_INSTRUCTIONS:
         question = f"{question}\n\n[{_LANG_INSTRUCTIONS[request.language]}]"
     result = await run_rag(
@@ -172,6 +218,14 @@ async def chat_stream(
         location_context = await _get_location_context(request.lat, request.lng)
 
     stream_question = request.question
+
+    # 가드레일: 욕설/부적절 입력 + 프롬프트 인젝션 차단
+    if _is_abusive(stream_question) or _is_injection(stream_question):
+        lang_key = request.language if request.language in _ABUSE_RESPONSE else "en"
+        async def _blocked():
+            yield {"event": "message", "data": _ABUSE_RESPONSE[lang_key]}
+        return EventSourceResponse(_blocked())
+
     if request.language in _LANG_INSTRUCTIONS:
         stream_question = f"{stream_question}\n\n[{_LANG_INSTRUCTIONS[request.language]}]"
 
