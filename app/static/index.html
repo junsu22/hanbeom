@@ -1583,6 +1583,13 @@ function toggleLang() {
   renderChips();
   if (greetBubbleEl) greetBubbleEl.innerHTML = DOMPurify.sanitize(renderMarkdown(STRINGS[lang].greet));
   updateModalLang();
+  if (Q('phraseOverlay').classList.contains('open')) {
+    renderPhraseTabs(); renderPhraseList();
+    Q('phraseTitle').textContent = PHRASE_UI.title[lang] || PHRASE_UI.title['en'];
+    Q('phraseHint').textContent = PHRASE_UI.hint[lang] || PHRASE_UI.hint['en'];
+    Q('interpUserLabel').textContent = INTERP_UI.you[lang] || INTERP_UI.you['en'];
+    Q('interpStaffLabel').textContent = INTERP_UI.staff[lang] || INTERP_UI.staff['en'];
+  }
 }
 
 function updateModalLang() {
@@ -1863,7 +1870,7 @@ if ('serviceWorker' in navigator) {
     ok:      {en:'Thank you! We\'ll review it 🙏', kr:'감사해요! 검토할게요 🙏', ja:'ありがとう！確認します 🙏', zh:'谢谢！我们会查看 🙏', th:'ขอบคุณ! เราจะตรวจสอบ 🙏'},
     close:   {en:'Close', kr:'닫기', ja:'閉じる', zh:'关闭', th:'ปิด'},
   };
-  function t(key) { const l = (typeof _lang !== 'undefined' ? _lang : 'en'); return (_T[key][l] || _T[key]['en']); }
+  function t(key) { const l = (typeof lang !== 'undefined' ? lang : 'en'); return (_T[key][l] || _T[key]['en']); }
 
   const css = document.createElement('style');
   css.textContent = `
@@ -1961,7 +1968,7 @@ if ('serviceWorker' in navigator) {
       await fetch('/feedback', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ message: msg, language: (typeof _lang !== 'undefined' ? _lang : 'en') }),
+        body: JSON.stringify({ message: msg, language: (typeof lang !== 'undefined' ? lang : 'en') }),
       });
       document.getElementById('fb-textarea').style.display = 'none';
       document.getElementById('fb-modal-actions').style.display = 'none';
