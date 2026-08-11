@@ -38,34 +38,39 @@ async def get_stats(
     """회사별 대시보드 통계."""
     company_code = _check_company_code(company_code)
 
-    # 전체 질문 수
-    total_q = await db.execute(
-        select(func.count(ChatLog.id)).where(ChatLog.company_code == company_code)
-    )
-    total_questions = total_q.scalar() or 0
-
-    # 미답변 수
-    no_result_q = await db.execute(
-        select(func.count(ChatLog.id)).where(
-            ChatLog.company_code == company_code,
-            ChatLog.is_no_result.is_(True),
+    try:
+        # 전체 질문 수
+        total_q = await db.execute(
+            select(func.count(ChatLog.id)).where(ChatLog.company_code == company_code)
         )
-    )
-    no_result_count = no_result_q.scalar() or 0
+        total_questions = total_q.scalar() or 0
 
-    # 미답변 비율
-    no_result_rate = round((no_result_count / total_questions * 100), 1) if total_questions else 0.0
-
-    # 오늘 질문 수 (KST 기준)
-    _KST = timezone(timedelta(hours=9))
-    today_start = datetime.now(_KST).replace(hour=0, minute=0, second=0, microsecond=0)
-    today_q = await db.execute(
-        select(func.count(ChatLog.id)).where(
-            ChatLog.company_code == company_code,
-            ChatLog.created_at >= today_start,
+        # 미답변 수
+        no_result_q = await db.execute(
+            select(func.count(ChatLog.id)).where(
+                ChatLog.company_code == company_code,
+                ChatLog.is_no_result.is_(True),
+            )
         )
-    )
-    today_questions = today_q.scalar() or 0
+        no_result_count = no_result_q.scalar() or 0
+
+        # 미답변 비율
+        no_result_rate = round((no_result_count / total_questions * 100), 1) if total_questions else 0.0
+
+        # 오늘 질문 수 (KST 기준)
+        _KST = timezone(timedelta(hours=9))
+        today_start = datetime.now(_KST).replace(hour=0, minute=0, second=0, microsecond=0)
+        today_q = await db.execute(
+            select(func.count(ChatLog.id)).where(
+                ChatLog.company_code == company_code,
+                ChatLog.created_at >= today_start,
+            )
+        )
+        today_questions = today_q.scalar() or 0
+    except Exception as e:
+        logger.error("stats DB 조회 실패: %s", e)
+        total_questions = today_questions = no_result_count = 0
+        no_result_rate = 0.0
 
     # 인덱싱된 문서 수 (ChromaDB)
     total_documents = 0

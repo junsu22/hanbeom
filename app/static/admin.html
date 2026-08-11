@@ -96,14 +96,19 @@ async function doLogin() {
   if (!KEY) return;
   try {
     const res = await api('/dashboard/stats?company_code=' + COMPANY);
-    if (res.ok) {
+    if (res.status === 401 || res.status === 403) {
+      document.getElementById('loginErr').textContent = 'Invalid key';
+      document.getElementById('loginErr').style.display = 'block';
+    } else if (res.ok) {
       document.getElementById('loginView').style.display = 'none';
       document.getElementById('dashView').style.display = 'block';
       loadAll();
     } else {
+      document.getElementById('loginErr').textContent = 'Server error (' + res.status + '). Try again later.';
       document.getElementById('loginErr').style.display = 'block';
     }
   } catch(e) {
+    document.getElementById('loginErr').textContent = 'Network error';
     document.getElementById('loginErr').style.display = 'block';
   }
 }
