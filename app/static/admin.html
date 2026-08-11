@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HanBeom Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0f1117;color:#e0e0e0;min-height:100vh}
+.login{display:flex;align-items:center;justify-content:center;height:100vh;padding:20px}
+.login-card{background:#1a1d27;border-radius:16px;padding:32px;max-width:360px;width:100%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+.login-card h2{font-size:20px;margin-bottom:8px}
+.login-card p{font-size:13px;color:#888;margin-bottom:24px}
+.login-card input{width:100%;padding:12px 16px;background:#252830;border:1.5px solid #333;border-radius:10px;color:#e0e0e0;font-size:14px;outline:none;margin-bottom:12px}
+.login-card input:focus{border-color:#E07B2A}
+.login-card button{width:100%;padding:12px;background:#E07B2A;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.login-card button:hover{background:#c96a20}
+.login-err{color:#f87171;font-size:12px;margin-top:8px;display:none}
+
+.dash{display:none;padding:20px;max-width:900px;margin:0 auto}
+.dash-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.dash-hdr h1{font-size:22px;font-weight:700}
+.dash-hdr span{font-size:12px;color:#888}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.card{background:#1a1d27;border-radius:12px;padding:16px;text-align:center}
+.card-val{font-size:28px;font-weight:800;color:#E07B2A}
+.card-label{font-size:11px;color:#888;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.section{background:#1a1d27;border-radius:12px;padding:20px;margin-bottom:16px}
+.section h3{font-size:14px;font-weight:700;margin-bottom:12px;color:#ccc}
+.bar-chart{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:12px}
+.bar-label{width:60px;text-align:right;color:#888;flex-shrink:0}
+.bar-track{flex:1;height:22px;background:#252830;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;background:#E07B2A;border-radius:6px;transition:width .4s;display:flex;align-items:center;padding-left:8px;font-size:11px;font-weight:600;color:#fff;min-width:24px}
+.bar-fill.blue{background:#3b82f6}
+.bar-fill.green{background:#22c55e}
+.bar-fill.purple{background:#a855f7}
+.recent{max-height:300px;overflow-y:auto}
+.recent-item{padding:10px 0;border-bottom:1px solid #252830;font-size:12px}
+.recent-item:last-child{border:none}
+.recent-q{color:#E07B2A;font-weight:600}
+.recent-a{color:#888;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.recent-meta{color:#555;font-size:10px;margin-top:2px}
+.refresh-btn{background:#252830;border:1px solid #333;color:#888;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:12px}
+.refresh-btn:hover{background:#333;color:#e0e0e0}
+</style>
+</head>
+<body>
+
+<div class="login" id="loginView">
+  <div class="login-card">
+    <h2>🐯 HanBeom Admin</h2>
+    <p>Enter your admin key to access the dashboard</p>
+    <input type="password" id="keyInput" placeholder="Admin API Key" onkeydown="if(event.key==='Enter')doLogin()">
+    <button onclick="doLogin()">Login</button>
+    <div class="login-err" id="loginErr">Invalid key</div>
+  </div>
+</div>
+
+<div class="dash" id="dashView">
+  <div class="dash-hdr">
+    <h1>🐯 HanBeom Dashboard</h1>
+    <div><button class="refresh-btn" onclick="loadAll()">↻ Refresh</button> <span id="lastUpdate"></span></div>
+  </div>
+
+  <div class="cards" id="statCards"></div>
+
+  <div class="section">
+    <h3>📊 Daily Traffic (Last 14 days)</h3>
+    <div class="bar-chart" id="trafficChart"></div>
+  </div>
+
+  <div class="section">
+    <h3>🎯 Intent Distribution</h3>
+    <div class="bar-chart" id="intentChart"></div>
+  </div>
+
+  <div class="section">
+    <h3>🕐 Hourly Pattern</h3>
+    <div class="bar-chart" id="hourlyChart"></div>
+  </div>
+
+  <div class="section">
+    <h3>❓ Top Unanswered (Last 7 days)</h3>
+    <div class="bar-chart" id="noResultChart"></div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const COMPANY = 'hanbeom';
+let KEY = '';
+
+async function doLogin() {
+  KEY = document.getElementById('keyInput').value.trim();
+  if (!KEY) return;
+  try {
+    const res = await api('/dashboard/stats?company_code=' + COMPANY);
+    if (res.ok) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashView').style.display = 'block';
+      loadAll();
+    } else {
+      document.getElementById('loginErr').style.display = 'block';
+    }
+  } catch(e) {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+}
+
+function api(path) {
+  return fetch(API + path, { headers: { 'Authorization': 'Bearer ' + KEY } });
+}
+
+async function loadAll() {
+  const [stats, traffic, intents, hourly, noResult] = await Promise.all([
+    api('/dashboard/stats?company_code=' + COMPANY).then(r=>r.json()),
+    api('/dashboard/traffic?company_code=' + COMPANY + '&days=14').then(r=>r.json()),
+    api('/dashboard/intent-distribution?company_code=' + COMPANY + '&days=14').then(r=>r.json()),
+    api('/dashboard/hourly?company_code=' + COMPANY + '&days=14').then(r=>r.json()),
+    api('/dashboard/no-result-top?company_code=' + COMPANY + '&days=7').then(r=>r.json()),
+  ]);
+
+  // Stat cards
+  document.getElementById('statCards').innerHTML = [
+    card(stats.total_questions, 'Total Chats'),
+    card(stats.today_questions, 'Today'),
+    card(stats.no_result_rate + '%', 'Unanswered Rate'),
+    card(stats.total_documents, 'Documents'),
+  ].join('');
+
+  // Traffic chart
+  const maxT = Math.max(...traffic.map(d=>d.count), 1);
+  document.getElementById('trafficChart').innerHTML = traffic.map(d =>
+    barRow(d.date.slice(5), d.count, maxT, '')
+  ).join('');
+
+  // Intent chart
+  const maxI = Math.max(...intents.map(d=>d.count), 1);
+  const intentColors = {rag:'',chitchat:'blue',sensitive:'purple',out_of_scope:'green',guardrail:'purple'};
+  document.getElementById('intentChart').innerHTML = intents.map(d =>
+    barRow(d.intent, d.count, maxI, intentColors[d.intent]||'')
+  ).join('');
+
+  // Hourly chart
+  const maxH = Math.max(...hourly.map(d=>d.count), 1);
+  document.getElementById('hourlyChart').innerHTML = hourly.map(d =>
+    barRow(d.hour + ':00', d.count, maxH, 'blue')
+  ).join('');
+
+  // No result top
+  if (noResult.length) {
+    const maxN = Math.max(...noResult.map(d=>d.count), 1);
+    document.getElementById('noResultChart').innerHTML = noResult.map(d =>
+      barRow(d.question.slice(0,30), d.count, maxN, 'purple')
+    ).join('');
+  } else {
+    document.getElementById('noResultChart').innerHTML = '<div style="color:#555;font-size:13px">No unanswered questions 🎉</div>';
+  }
+
+  document.getElementById('lastUpdate').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+function card(val, label) {
+  return `<div class="card"><div class="card-val">${val}</div><div class="card-label">${label}</div></div>`;
+}
+
+function barRow(label, count, max, color) {
+  const pct = Math.max((count/max)*100, 2);
+  const cls = color ? 'bar-fill ' + color : 'bar-fill';
+  return `<div class="bar-row"><div class="bar-label">${label}</div><div class="bar-track"><div class="${cls}" style="width:${pct}%">${count}</div></div></div>`;
+}
+</script>
+</body>
+</html>

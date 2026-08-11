@@ -120,6 +120,11 @@ async def chat_app():
     return FileResponse("app/static/index.html")
 
 
+@app.get("/admin")
+async def admin_page():
+    return FileResponse("app/static/admin.html")
+
+
 @app.get("/privacy")
 async def privacy():
     return FileResponse("app/static/privacy.html")
