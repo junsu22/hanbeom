@@ -134,10 +134,12 @@ def _rrf_merge(
     scores: dict[str, float] = {}
     doc_map: dict[str, Document] = {}
 
-    for rank, (doc, _) in enumerate(vector_results):
+    vec_score_map: dict[str, float] = {}
+    for rank, (doc, rel_score) in enumerate(vector_results):
         key = doc.metadata.get("content_hash", doc.page_content[:100])
         scores[key] = scores.get(key, 0) + 1.0 / (rrf_k + rank + 1)
         doc_map[key] = doc
+        vec_score_map[key] = max(vec_score_map.get(key, 0), rel_score)
 
     for rank, (doc, _) in enumerate(bm25_results):
         key = doc.metadata.get("content_hash", doc.page_content[:100])
@@ -145,4 +147,9 @@ def _rrf_merge(
         doc_map[key] = doc
 
     sorted_keys = sorted(scores, key=scores.get, reverse=True)[:top_k]
-    return [doc_map[key] for key in sorted_keys]
+    results = []
+    for key in sorted_keys:
+        doc = doc_map[key]
+        doc.metadata["_relevance_score"] = vec_score_map.get(key, 0.0)
+        results.append(doc)
+    return results

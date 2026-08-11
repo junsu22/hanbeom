@@ -210,9 +210,11 @@ async def run_rag(
     documents = await hybrid_search(search_query, company_code)
 
     if documents:
-        is_relevant = await self_verify(question, documents)
-        if not is_relevant:
-            documents = []
+        top_score = documents[0].metadata.get("_relevance_score", 0.0)
+        if top_score < 0.75:
+            is_relevant = await self_verify(question, documents)
+            if not is_relevant:
+                documents = []
 
     answer = await generate_answer(working_q, documents, company_code, conversation_history)
 
@@ -355,9 +357,11 @@ async def run_rag_stream(
     documents = await hybrid_search(search_query, company_code)
 
     if documents:
-        is_relevant = await self_verify(question, documents)
-        if not is_relevant:
-            documents = []
+        top_score = documents[0].metadata.get("_relevance_score", 0.0)
+        if top_score < 0.75:
+            is_relevant = await self_verify(question, documents)
+            if not is_relevant:
+                documents = []
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
