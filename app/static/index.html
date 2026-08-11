@@ -321,6 +321,44 @@ body {
   animation:pulse-tip 2s infinite;
 }
 @keyframes pulse-tip{0%,100%{opacity:.5}50%{opacity:1}}
+/* Interpreter mode */
+.interp-view{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.interp-view.active{display:flex;}
+.phrase-list-view{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.phrase-list-view.hidden{display:none;}
+.interp-half{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px;gap:12px;position:relative;
+}
+.interp-half.user-side{background:var(--sfc);border-bottom:2px solid var(--bdr);}
+.interp-half.staff-side{background:var(--bg);}
+.interp-label{font-size:11px;font-weight:700;color:var(--txt-2);text-transform:uppercase;letter-spacing:1px;}
+.interp-text{font-size:28px;font-weight:700;color:var(--txt);text-align:center;line-height:1.4;min-height:40px;max-height:120px;overflow-y:auto;}
+.interp-sub{font-size:14px;color:var(--txt-2);text-align:center;min-height:20px;}
+.interp-mic{
+  width:64px;height:64px;border-radius:50%;border:none;
+  background:var(--or);color:#fff;font-size:28px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.interp-mic:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(224,123,42,.4);}
+.interp-mic.recording{background:#EF4444;animation:mic-pulse 1s infinite;}
+.interp-mic.staff-mic{background:var(--nv);}
+.interp-mic.staff-mic.recording{background:#EF4444;}
+@keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 14px rgba(239,68,68,0)}}
+.interp-status{font-size:11px;color:var(--txt-2);height:16px;}
+.interp-swap{
+  position:absolute;right:16px;top:50%;transform:translateY(-50%);
+  width:32px;height:32px;border-radius:50%;border:1.5px solid var(--bdr);
+  background:var(--sfc);font-size:14px;cursor:pointer;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+}
+.interp-tab-btn{
+  padding:6px 12px;border:none;border-radius:16px;font-size:12px;
+  font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.interp-tab-btn.card-mode{background:var(--sfc);color:var(--txt);border:1.5px solid var(--bdr);}
+.interp-tab-btn.voice-mode{background:var(--or);color:#fff;}
 </style>
 
 <div class="phone" id="phone">
@@ -383,11 +421,35 @@ body {
   <div class="phrase-overlay" id="phraseOverlay">
     <div class="phrase-hdr">
       <span class="phrase-hdr-title" id="phraseTitle">🍽️ Restaurant Helper</span>
+      <div style="display:flex;gap:6px;">
+        <button class="interp-tab-btn card-mode" id="cardModeBtn" onclick="switchInterpMode('card')">📋</button>
+        <button class="interp-tab-btn voice-mode" id="voiceModeBtn" onclick="switchInterpMode('voice')" style="opacity:.6">🎙️</button>
+      </div>
       <button class="phrase-hdr-close" onclick="closePhraseCard()">✕</button>
     </div>
-    <div class="phrase-tabs" id="phraseTabs"></div>
-    <div class="phrase-list" id="phraseList"></div>
-    <div class="phrase-hint" id="phraseHint">Tap a card to show the staff 👆</div>
+    <!-- Card mode -->
+    <div class="phrase-list-view" id="phraseListView">
+      <div class="phrase-tabs" id="phraseTabs"></div>
+      <div class="phrase-list" id="phraseList"></div>
+      <div class="phrase-hint" id="phraseHint">Tap a card to show the staff 👆</div>
+    </div>
+    <!-- Voice interpreter mode -->
+    <div class="interp-view" id="interpView">
+      <div class="interp-half user-side">
+        <div class="interp-label" id="interpUserLabel">YOU</div>
+        <div class="interp-text" id="interpUserText"></div>
+        <div class="interp-sub" id="interpUserSub"></div>
+        <button class="interp-mic" id="interpUserMic" onclick="startInterp('user')">🎙️</button>
+        <div class="interp-status" id="interpUserStatus"></div>
+      </div>
+      <div class="interp-half staff-side">
+        <div class="interp-label" id="interpStaffLabel">STAFF 직원</div>
+        <div class="interp-text" id="interpStaffText"></div>
+        <div class="interp-sub" id="interpStaffSub"></div>
+        <button class="interp-mic staff-mic" id="interpStaffMic" onclick="startInterp('staff')">🎙️</button>
+        <div class="interp-status" id="interpStaffStatus"></div>
+      </div>
+    </div>
   </div>
   <div class="phrase-full" id="phraseFull" onclick="closePhraseFull()">
     <div class="phrase-full-ko" id="phraseFullKo"></div>
@@ -1363,7 +1425,7 @@ function openPhraseCard() {
   Q('phraseHint').textContent = PHRASE_UI.hint[lang] || PHRASE_UI.hint['en'];
   Q('phraseOverlay').classList.add('open');
 }
-function closePhraseCard() { Q('phraseOverlay').classList.remove('open'); }
+function closePhraseCard() { stopInterp(); switchInterpMode('card'); Q('phraseOverlay').classList.remove('open'); }
 
 function renderPhraseTabs() {
   Q('phraseTabs').innerHTML = PHRASE_CATS.map(c =>
@@ -1391,6 +1453,129 @@ function showPhraseFull(idx) {
   Q('phraseFull').classList.add('open');
 }
 function closePhraseFull() { Q('phraseFull').classList.remove('open'); }
+
+// ─── Interpreter Mode ──────────────────────────────────────────────
+const SPEECH_LANGS = {en:'en-US',kr:'ko-KR',ja:'ja-JP',zh:'zh-CN',th:'th-TH',vi:'vi-VN'};
+const LANG_NAMES = {en:'English',kr:'한국어',ja:'日本語',zh:'中文',th:'ภาษาไทย',vi:'Tiếng Việt'};
+const INTERP_UI = {
+  you:{en:'YOU',kr:'나',ja:'あなた',zh:'你',th:'คุณ',vi:'BẠN'},
+  staff:{en:'STAFF 직원',kr:'직원',ja:'スタッフ',zh:'服务员',th:'พนักงาน',vi:'NHÂN VIÊN'},
+  listening:{en:'Listening...',kr:'듣고 있어요...',ja:'聞いています...',zh:'正在听...',th:'กำลังฟัง...',vi:'Đang nghe...'},
+  translating:{en:'Translating...',kr:'번역 중...',ja:'翻訳中...',zh:'翻译中...',th:'กำลังแปล...',vi:'Đang dịch...'},
+  tapMic:{en:'Tap mic to speak',kr:'마이크를 눌러 말하세요',ja:'マイクをタップ',zh:'点击麦克风说话',th:'กดไมค์แล้วพูด',vi:'Nhấn mic để nói'},
+  noSupport:{en:'Voice not supported in this browser',kr:'이 브라우저에서 음성을 지원하지 않아요',ja:'このブラウザは音声非対応です',zh:'此浏览器不支持语音',th:'เบราว์เซอร์นี้ไม่รองรับเสียง',vi:'Trình duyệt không hỗ trợ giọng nói'},
+};
+let interpRec = null;
+let interpRecording = false;
+
+function switchInterpMode(mode) {
+  const cardView = Q('phraseListView');
+  const voiceView = Q('interpView');
+  const cardBtn = Q('cardModeBtn');
+  const voiceBtn = Q('voiceModeBtn');
+  if (mode === 'voice') {
+    cardView.classList.add('hidden');
+    voiceView.classList.add('active');
+    cardBtn.style.opacity = '.6'; voiceBtn.style.opacity = '1';
+    Q('interpUserLabel').textContent = INTERP_UI.you[lang] || INTERP_UI.you['en'];
+    Q('interpStaffLabel').textContent = INTERP_UI.staff[lang] || INTERP_UI.staff['en'];
+    Q('interpUserStatus').textContent = INTERP_UI.tapMic[lang] || INTERP_UI.tapMic['en'];
+    Q('interpStaffStatus').textContent = INTERP_UI.tapMic[lang] || INTERP_UI.tapMic['en'];
+    Q('interpUserText').textContent = '';
+    Q('interpUserSub').textContent = '';
+    Q('interpStaffText').textContent = '';
+    Q('interpStaffSub').textContent = '';
+  } else {
+    cardView.classList.remove('hidden');
+    voiceView.classList.remove('active');
+    cardBtn.style.opacity = '1'; voiceBtn.style.opacity = '.6';
+    stopInterp();
+  }
+}
+
+function startInterp(side) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    alert(INTERP_UI.noSupport[lang] || INTERP_UI.noSupport['en']);
+    return;
+  }
+  if (interpRecording) { stopInterp(); return; }
+
+  const isUser = side === 'user';
+  const recLang = isUser ? (SPEECH_LANGS[lang] || 'en-US') : 'ko-KR';
+  const mic = Q(isUser ? 'interpUserMic' : 'interpStaffMic');
+  const status = Q(isUser ? 'interpUserStatus' : 'interpStaffStatus');
+
+  interpRec = new SpeechRec();
+  interpRec.lang = recLang;
+  interpRec.continuous = false;
+  interpRec.interimResults = true;
+
+  mic.classList.add('recording');
+  interpRecording = true;
+  status.textContent = INTERP_UI.listening[lang] || INTERP_UI.listening['en'];
+
+  let finalText = '';
+  interpRec.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    const srcEl = Q(isUser ? 'interpUserSub' : 'interpStaffSub');
+    srcEl.textContent = finalText + interim;
+  };
+
+  interpRec.onend = async () => {
+    mic.classList.remove('recording');
+    interpRecording = false;
+    if (!finalText.trim()) {
+      status.textContent = INTERP_UI.tapMic[lang] || INTERP_UI.tapMic['en'];
+      return;
+    }
+    status.textContent = INTERP_UI.translating[lang] || INTERP_UI.translating['en'];
+
+    const srcEl = Q(isUser ? 'interpUserSub' : 'interpStaffSub');
+    srcEl.textContent = finalText;
+
+    const targetLang = isUser ? '한국어(Korean)' : (LANG_NAMES[lang] || 'English');
+    const prompt = `Translate the following to ${targetLang}. Reply with ONLY the translation, nothing else:\n\n${finalText}`;
+
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (accessToken) headers['X-Hb-Token'] = accessToken;
+      if (deviceId) headers['X-Hb-Device'] = deviceId;
+      const res = await fetch(`${API_BASE}/chat`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ question: prompt, company_code: COMPANY, conversation_history: [], language: isUser ? 'kr' : lang }),
+      });
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+      const translated = (data.answer || '').trim();
+      const destEl = Q(isUser ? 'interpUserText' : 'interpStaffText');
+      destEl.textContent = translated;
+    } catch (e) {
+      console.error('Translation error:', e);
+    }
+    status.textContent = INTERP_UI.tapMic[lang] || INTERP_UI.tapMic['en'];
+  };
+
+  interpRec.onerror = () => {
+    mic.classList.remove('recording');
+    interpRecording = false;
+    status.textContent = INTERP_UI.tapMic[lang] || INTERP_UI.tapMic['en'];
+  };
+
+  interpRec.start();
+}
+
+function stopInterp() {
+  if (interpRec) { try { interpRec.stop(); } catch(e){} }
+  interpRecording = false;
+  Q('interpUserMic').classList.remove('recording');
+  Q('interpStaffMic').classList.remove('recording');
+}
 
 function toggleLang() {
   lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
