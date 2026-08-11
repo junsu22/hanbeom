@@ -1516,12 +1516,14 @@ function startInterp(side) {
   status.textContent = INTERP_UI.listening[lang] || INTERP_UI.listening['en'];
 
   let finalText = '';
+  let lastInterim = '';
   interpRec.onresult = (e) => {
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
       else interim += e.results[i][0].transcript;
     }
+    lastInterim = interim;
     const srcEl = Q(isUser ? 'interpUserSub' : 'interpStaffSub');
     srcEl.textContent = finalText + interim;
   };
@@ -1529,6 +1531,8 @@ function startInterp(side) {
   interpRec.onend = async () => {
     mic.classList.remove('recording');
     interpRecording = false;
+    // 모바일에서 final 없이 끝나는 경우 interim을 fallback으로 사용
+    if (!finalText.trim() && lastInterim.trim()) finalText = lastInterim;
     if (!finalText.trim()) {
       status.textContent = INTERP_UI.tapMic[lang] || INTERP_UI.tapMic['en'];
       return;
