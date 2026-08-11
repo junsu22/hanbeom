@@ -274,6 +274,53 @@ body {
 .map-sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;font-weight:600;font-size:15px;border-bottom:1px solid var(--bdr);}
 .map-sheet-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--txt-2);line-height:1;}
 #mapContainer{height:360px;width:100%;}
+/* Restaurant phrase card */
+.phrase-overlay{position:absolute;inset:0;background:var(--bg);z-index:400;display:none;flex-direction:column;}
+.phrase-overlay.open{display:flex;}
+.phrase-hdr{
+  background:var(--nv);padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.phrase-hdr-title{color:#fff;font-size:16px;font-weight:700;flex:1;}
+.phrase-hdr-close{
+  width:30px;height:30px;border:none;background:rgba(255,255,255,.15);
+  border-radius:50%;color:#fff;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.phrase-tabs{
+  display:flex;gap:0;border-bottom:2px solid var(--bdr);flex-shrink:0;background:var(--sfc);
+}
+.phrase-tab{
+  flex:1;padding:11px 4px;border:none;background:none;font-size:12.5px;
+  font-weight:600;color:var(--txt-2);cursor:pointer;text-align:center;
+  border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .15s;
+  font-family:inherit;
+}
+.phrase-tab.active{color:var(--or);border-bottom-color:var(--or);}
+.phrase-list{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.phrase-card{
+  background:var(--sfc);border-radius:14px;padding:14px 16px;cursor:pointer;
+  border:1.5px solid var(--bdr);transition:all .15s;
+  box-shadow:0 1px 4px var(--shd);
+}
+.phrase-card:active{transform:scale(.98);border-color:var(--or);}
+.phrase-user-lang{font-size:12.5px;color:var(--txt-2);margin-bottom:6px;}
+.phrase-ko{font-size:20px;font-weight:700;color:var(--txt);line-height:1.4;}
+.phrase-pron{font-size:11.5px;color:var(--or);margin-top:4px;font-style:italic;}
+.phrase-hint{font-size:10.5px;color:var(--txt-2);margin-top:8px;text-align:center;}
+/* Full-screen show-to-staff */
+.phrase-full{
+  position:absolute;inset:0;background:var(--sfc);z-index:450;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 28px;cursor:pointer;
+}
+.phrase-full.open{display:flex;}
+.phrase-full-ko{font-size:42px;font-weight:800;color:var(--txt);text-align:center;line-height:1.4;}
+.phrase-full-sub{font-size:16px;color:var(--txt-2);margin-top:16px;text-align:center;}
+.phrase-full-tip{
+  position:absolute;bottom:40px;font-size:12px;color:var(--txt-2);
+  animation:pulse-tip 2s infinite;
+}
+@keyframes pulse-tip{0%,100%{opacity:.5}50%{opacity:1}}
 </style>
 
 <div class="phone" id="phone">
@@ -294,6 +341,7 @@ body {
     </div>
     <div class="hdr-btns">
       <span class="usage-badge" id="usageBadge" title="Daily usage"></span>
+      <button class="hdr-btn" id="phraseBtn" onclick="openPhraseCard()" title="Restaurant Helper">🍽</button>
       <button class="hdr-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">☀</button>
     </div>
@@ -329,6 +377,22 @@ body {
       </div>
       <div class="drawer-body" id="drawerBody"></div>
     </div>
+  </div>
+
+  <!-- Restaurant phrase card overlay -->
+  <div class="phrase-overlay" id="phraseOverlay">
+    <div class="phrase-hdr">
+      <span class="phrase-hdr-title" id="phraseTitle">🍽️ Restaurant Helper</span>
+      <button class="phrase-hdr-close" onclick="closePhraseCard()">✕</button>
+    </div>
+    <div class="phrase-tabs" id="phraseTabs"></div>
+    <div class="phrase-list" id="phraseList"></div>
+    <div class="phrase-hint" id="phraseHint">Tap a card to show the staff 👆</div>
+  </div>
+  <div class="phrase-full" id="phraseFull" onclick="closePhraseFull()">
+    <div class="phrase-full-ko" id="phraseFullKo"></div>
+    <div class="phrase-full-sub" id="phraseFullSub"></div>
+    <div class="phrase-full-tip" id="phraseFullTip">Tap anywhere to close</div>
   </div>
 </div>
 
@@ -1220,6 +1284,113 @@ function toggleTheme() {
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   Q('themeBtn').textContent = dark ? '☀' : '🌙';
 }
+
+// ─── Restaurant Phrase Card ────────────────────────────────────────
+const PHRASE_CATS = [
+  { id:'order', label:{en:'Order',kr:'주문',ja:'注文',zh:'点餐',th:'สั่งอาหาร',vi:'Gọi món'} },
+  { id:'request', label:{en:'Request',kr:'요청',ja:'リクエスト',zh:'请求',th:'คำขอ',vi:'Yêu cầu'} },
+  { id:'allergy', label:{en:'Allergy',kr:'알레르기',ja:'アレルギー',zh:'过敏',th:'แพ้อาหาร',vi:'Dị ứng'} },
+  { id:'pay', label:{en:'Pay',kr:'계산',ja:'会計',zh:'结账',th:'จ่ายเงิน',vi:'Thanh toán'} },
+];
+const PHRASE_DATA = {
+  order: [
+    { ko:'이거 주세요', pron:'igeo juseyo',
+      en:'This one, please', th:'ขอเอาอันนี้', ja:'これください', zh:'要这个', vi:'Cho tôi cái này' },
+    { ko:'메뉴판 주세요', pron:'menyu-pan juseyo',
+      en:'Menu, please', th:'ขอเมนูหน่อย', ja:'メニューください', zh:'请给我菜单', vi:'Cho tôi xem menu' },
+    { ko:'추천 메뉴 뭐예요?', pron:'chucheon menyu mwoyeyo?',
+      en:'What do you recommend?', th:'แนะนำเมนูอะไรดี?', ja:'おすすめは何ですか？', zh:'推荐什么菜？', vi:'Bạn gợi ý món gì?' },
+    { ko:'이거 맵나요?', pron:'igeo maemnayo?',
+      en:'Is this spicy?', th:'อันนี้เผ็ดไหม?', ja:'これは辛いですか？', zh:'这个辣吗？', vi:'Cái này có cay không?' },
+    { ko:'하나 더 주세요', pron:'hana deo juseyo',
+      en:'One more, please', th:'ขอเพิ่มอีกหนึ่ง', ja:'もう一つください', zh:'再来一份', vi:'Cho thêm một cái nữa' },
+    { ko:'2인분이요', pron:'i-inbun-iyo',
+      en:'For 2 people', th:'2 ที่', ja:'2人前です', zh:'两人份', vi:'Cho 2 người' },
+  ],
+  request: [
+    { ko:'물 주세요', pron:'mul juseyo',
+      en:'Water, please', th:'ขอน้ำหน่อย', ja:'お水ください', zh:'请给我水', vi:'Cho tôi nước' },
+    { ko:'덜 맵게 해주세요', pron:'deol maepge haejuseyo',
+      en:'Less spicy, please', th:'ขอไม่เผ็ดมาก', ja:'辛さ控えめで', zh:'少辣', vi:'Ít cay hơn' },
+    { ko:'포장해 주세요', pron:'pojang-hae juseyo',
+      en:'To go, please', th:'ขอห่อกลับ', ja:'持ち帰りで', zh:'打包', vi:'Cho tôi mang về' },
+    { ko:'젓가락 주세요', pron:'jeotgarak juseyo',
+      en:'Chopsticks, please', th:'ขอตะเกียบ', ja:'お箸ください', zh:'请给我筷子', vi:'Cho tôi đũa' },
+    { ko:'숟가락 주세요', pron:'sutgarak juseyo',
+      en:'Spoon, please', th:'ขอช้อน', ja:'スプーンください', zh:'请给我勺子', vi:'Cho tôi muỗng' },
+    { ko:'화장실 어디예요?', pron:'hwajangsil eodiyeyo?',
+      en:'Where is the restroom?', th:'ห้องน้ำอยู่ไหน?', ja:'トイレはどこですか？', zh:'洗手间在哪？', vi:'Nhà vệ sinh ở đâu?' },
+  ],
+  allergy: [
+    { ko:'알레르기가 있어요', pron:'allereugi-ga isseoyo',
+      en:'I have allergies', th:'ฉันแพ้อาหาร', ja:'アレルギーがあります', zh:'我有过敏', vi:'Tôi bị dị ứng' },
+    { ko:'땅콩 못 먹어요', pron:'ttangkong mot meogeoyo',
+      en:"Can't eat peanuts", th:'กินถั่วไม่ได้', ja:'ピーナッツが食べられません', zh:'不能吃花生', vi:'Tôi không ăn được đậu phộng' },
+    { ko:'해산물 못 먹어요', pron:'haesanmul mot meogeoyo',
+      en:"Can't eat seafood", th:'กินอาหารทะเลไม่ได้', ja:'海鮮が食べられません', zh:'不能吃海鲜', vi:'Tôi không ăn được hải sản' },
+    { ko:'돼지고기 안 돼요', pron:'dwaejigogi an dwaeyo',
+      en:'No pork, please', th:'ไม่ทานหมู', ja:'豚肉はダメです', zh:'不能吃猪肉', vi:'Tôi không ăn thịt heo' },
+    { ko:'채식이에요', pron:'chaesig-ieyo',
+      en:"I'm vegetarian", th:'ฉันกินมังสวิรัติ', ja:'ベジタリアンです', zh:'我是素食者', vi:'Tôi ăn chay' },
+    { ko:'이 안에 뭐가 들어가요?', pron:'i ane mwoga deureogayo?',
+      en:"What's in this?", th:'อันนี้มีอะไรอยู่ข้างใน?', ja:'これには何が入っていますか？', zh:'这里面有什么？', vi:'Trong này có gì?' },
+  ],
+  pay: [
+    { ko:'계산해 주세요', pron:'gyesan-hae juseyo',
+      en:'Check, please', th:'ขอเช็คบิล', ja:'お会計お願いします', zh:'买单', vi:'Tính tiền' },
+    { ko:'카드 돼요?', pron:'kadeu dwaeyo?',
+      en:'Do you take cards?', th:'จ่ายบัตรได้ไหม?', ja:'カード使えますか？', zh:'可以刷卡吗？', vi:'Có quẹt thẻ được không?' },
+    { ko:'현금만 돼요?', pron:'hyeongeum-man dwaeyo?',
+      en:'Cash only?', th:'จ่ายเงินสดเท่านั้นเหรอ?', ja:'現金だけですか？', zh:'只收现金吗？', vi:'Chỉ nhận tiền mặt thôi à?' },
+    { ko:'영수증 주세요', pron:'yeongsujeung juseyo',
+      en:'Receipt, please', th:'ขอใบเสร็จ', ja:'レシートください', zh:'请给我收据', vi:'Cho tôi hóa đơn' },
+    { ko:'따로 계산해 주세요', pron:'ttaro gyesan-hae juseyo',
+      en:'Separate checks, please', th:'แยกจ่ายได้ไหม?', ja:'別々に会計お願いします', zh:'分开结账', vi:'Tính riêng giúp tôi' },
+  ],
+};
+const PHRASE_UI = {
+  title: {en:'🍽️ Restaurant Helper',kr:'🍽️ 식당 도우미',ja:'🍽️ レストランヘルパー',zh:'🍽️ 餐厅助手',th:'🍽️ ตัวช่วยร้านอาหาร',vi:'🍽️ Trợ lý nhà hàng'},
+  hint: {en:'Tap a card to show the staff 👆',kr:'카드를 눌러서 직원에게 보여주세요 👆',ja:'カードをタップしてスタッフに見せてください 👆',zh:'点击卡片给服务员看 👆',th:'กดการ์ดแล้วแสดงให้พนักงาน 👆',vi:'Bấm thẻ để đưa nhân viên xem 👆'},
+  closeTip: {en:'Tap anywhere to close',kr:'아무 곳이나 눌러서 닫기',ja:'タップして閉じる',zh:'点击任意处关闭',th:'แตะที่ใดก็ได้เพื่อปิด',vi:'Chạm để đóng'},
+};
+let phraseTab = 'order';
+
+function openPhraseCard() {
+  phraseTab = 'order';
+  renderPhraseTabs();
+  renderPhraseList();
+  Q('phraseTitle').textContent = PHRASE_UI.title[lang] || PHRASE_UI.title['en'];
+  Q('phraseHint').textContent = PHRASE_UI.hint[lang] || PHRASE_UI.hint['en'];
+  Q('phraseOverlay').classList.add('open');
+}
+function closePhraseCard() { Q('phraseOverlay').classList.remove('open'); }
+
+function renderPhraseTabs() {
+  Q('phraseTabs').innerHTML = PHRASE_CATS.map(c =>
+    `<button class="phrase-tab${c.id===phraseTab?' active':''}" onclick="switchPhraseTab('${c.id}')">${c.label[lang]||c.label['en']}</button>`
+  ).join('');
+}
+function switchPhraseTab(id) { phraseTab = id; renderPhraseTabs(); renderPhraseList(); }
+
+function renderPhraseList() {
+  const items = PHRASE_DATA[phraseTab] || [];
+  Q('phraseList').innerHTML = items.map((p,i) => {
+    const userText = p[lang] || p['en'];
+    return `<div class="phrase-card" onclick="showPhraseFull(${i})">
+      <div class="phrase-user-lang">${userText}</div>
+      <div class="phrase-ko">${p.ko}</div>
+      <div class="phrase-pron">${p.pron}</div>
+    </div>`;
+  }).join('');
+}
+function showPhraseFull(idx) {
+  const p = PHRASE_DATA[phraseTab][idx];
+  Q('phraseFullKo').textContent = p.ko;
+  Q('phraseFullSub').textContent = p[lang] || p['en'];
+  Q('phraseFullTip').textContent = PHRASE_UI.closeTip[lang] || PHRASE_UI.closeTip['en'];
+  Q('phraseFull').classList.add('open');
+}
+function closePhraseFull() { Q('phraseFull').classList.remove('open'); }
 
 function toggleLang() {
   lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
