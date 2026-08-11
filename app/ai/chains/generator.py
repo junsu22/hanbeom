@@ -16,32 +16,18 @@ PREFETCH_BUFFER_SIZE = 120
 
 def _detect_lang_instruction(question: str) -> str:
     """질문 언어를 감지하여 해당 언어로 응답하도록 지시를 반환한다."""
-    korean_chars = sum(1 for c in question if '\uac00' <= c <= '\ud7a3')
-    latin_chars = sum(1 for c in question if 'a' <= c.lower() <= 'z')
-    cjk_chars = sum(1 for c in question if '\u4e00' <= c <= '\u9fff')  # 중국어
-    jp_chars = sum(1 for c in question if '\u3040' <= c <= '\u30ff' or '\u31f0' <= c <= '\u31ff')  # 일본어
-    thai_chars = sum(1 for c in question if '\u0e01' <= c <= '\u0e5b')  # 태국어
-    # 베트남어·스페인어 등 라틴계는 diacritics로 감지
-    vn_diacritics = sum(1 for c in question if c in 'ăắằẵặâấầẩẫậđêếềểễệôốồổỗộơớờởỡợưứừửữựýỳỷỹỵ')
+    from app.ai.chains.location_handler import _detect_lang
 
-    total = len(question.strip())
-    if total == 0:
-        return ""
-
-    if korean_chars > 0 and korean_chars >= max(latin_chars, cjk_chars, jp_chars):
-        return "IMPORTANT: 반드시 한국어로만 답변하세요."
-    if jp_chars > 0:
-        return "IMPORTANT: 必ず日本語のみで回答してください。Respond ENTIRELY in Japanese."
-    if cjk_chars > 0:
-        return "IMPORTANT: 请完全用中文回答。Respond ENTIRELY in Chinese."
-    if thai_chars > 0:
-        return "IMPORTANT: กรุณาตอบเป็นภาษาไทยทั้งหมด Respond ENTIRELY in Thai."
-    if vn_diacritics > 0:
-        return "IMPORTANT: Hãy trả lời hoàn toàn bằng tiếng Việt. Respond ENTIRELY in Vietnamese."
-    if latin_chars > 0:
-        # 라틴계 언어 — 시스템 프롬프트의 "respond in the same language" 룰에 위임
-        return "IMPORTANT: Respond in the SAME language the user wrote in. Do NOT switch to English unless the user wrote in English."
-    return ""
+    lang = _detect_lang(question)
+    _INSTRUCTIONS = {
+        "ko": "IMPORTANT: 반드시 한국어로만 답변하세요.",
+        "ja": "IMPORTANT: 必ず日本語のみで回答してください。Respond ENTIRELY in Japanese.",
+        "zh": "IMPORTANT: 请完全用中文回答。Respond ENTIRELY in Chinese.",
+        "th": "IMPORTANT: กรุณาตอบเป็นภาษาไทยทั้งหมด Respond ENTIRELY in Thai.",
+        "vi": "IMPORTANT: Hãy trả lời hoàn toàn bằng tiếng Việt. Respond ENTIRELY in Vietnamese.",
+        "en": "IMPORTANT: Respond in the SAME language the user wrote in. Do NOT switch to English unless the user wrote in English.",
+    }
+    return _INSTRUCTIONS.get(lang, "")
 
 
 async def _build_messages(

@@ -7,14 +7,27 @@ import httpx
 
 
 def _detect_lang(text: str) -> str:
-    if any('฀' <= c <= '๿' for c in text):
-        return "th"
-    if any('぀' <= c <= 'ヿ' for c in text):
-        return "ja"
-    if any('가' <= c <= '힣' for c in text):
-        return "ko"
-    if any('一' <= c <= '龯' for c in text):
-        return "zh"
+    """문자 수 카운팅 기반 언어 감지 — 혼합 텍스트에서도 다수 언어 반환."""
+    ko = th = ja = zh = vn = latin = 0
+    _VN_DIACRITICS = set('ăắằẵặâấầẩẫậđêếềểễệôốồổỗộơớờởỡợưứừửữựýỳỷỹỵĂẮẰẴẶÂẤẦẨẪẬĐÊẾỀỂỄỆÔỐỒỔỖỘƠỚỜỞỠỢƯỨỪỬỮỰÝỲỶỸỴ')
+    for c in text:
+        if '\uac00' <= c <= '\ud7a3':
+            ko += 1
+        elif '\u0e01' <= c <= '\u0e5b':
+            th += 1
+        elif '\u3040' <= c <= '\u30ff':
+            ja += 1
+        elif '\u4e00' <= c <= '\u9fff':
+            zh += 1
+        elif c in _VN_DIACRITICS:
+            vn += 1
+        elif 'a' <= c.lower() <= 'z':
+            latin += 1
+    # 스크립트 고유 문자가 있으면 가장 많은 것을 반환
+    counts = {"ko": ko, "th": th, "ja": ja, "zh": zh, "vi": vn}
+    top = max(counts, key=counts.get)
+    if counts[top] > 0:
+        return top
     return "en"
 
 

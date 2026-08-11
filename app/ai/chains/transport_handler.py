@@ -137,6 +137,12 @@ _INTL_FLIGHT_RESPONSE: dict[str, str] = {
         "ลองเช็คใน Google Flights หรือ Skyscanner โดยใส่ต้นทางและวันที่ดูนะคะ!\n\n"
         "พอมาถึงเกาหลีแล้ว มีอะไรให้ช่วยบอกได้เลย 🐯"
     ),
+    "vi": (
+        "Thời gian bay phụ thuộc vào hãng hàng không và bay thẳng hay nối chuyến, "
+        "nên mình khó đưa ra con số chính xác.\n\n"
+        "Hãy kiểm tra trên Google Flights hoặc Skyscanner với ngày khởi hành của bạn nhé!\n\n"
+        "Khi đến Hàn Quốc, cần gì cứ hỏi mình 🐯"
+    ),
 }
 
 

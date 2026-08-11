@@ -1,5 +1,7 @@
 """고정 응답 메시지 상수 — 톤 일관성을 위해 한 곳에서 관리."""
 
+from app.ai.chains.location_handler import _detect_lang  # noqa: F401 — 통합 언어 감지
+
 _MSGS = {
     "chitchat": {
         "en": "Hey! I'm HanBeom 🐯 Ask me anything about life in Korea — food, transport, culture, hidden spots, admin stuff. I've got you!",
@@ -34,17 +36,6 @@ _MSGS = {
 JUDGE_UNSAFE_MSG = "For this kind of question, I'd recommend double-checking with an official source or a professional — I want to make sure you get accurate info!"
 JUDGE_WARNING_MSG = "\n\n---\n⚠️ Please double-check the above — for important matters, verify with an official source."
 
-
-def _detect_lang(text: str) -> str:
-    if any('가' <= c <= '힣' for c in text):
-        return "ko"
-    if any('ぁ' <= c <= 'ん' or 'ァ' <= c <= 'ン' for c in text):
-        return "ja"
-    if any('฀' <= c <= '๿' for c in text):
-        return "th"
-    if any('一' <= c <= '鿿' for c in text):
-        return "zh"
-    return "en"
 
 
 def get_msg(key: str, question: str) -> str:
