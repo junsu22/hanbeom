@@ -306,7 +306,7 @@ body {
 .phrase-user-lang{font-size:12.5px;color:var(--txt-2);margin-bottom:6px;}
 .phrase-ko{font-size:20px;font-weight:700;color:var(--txt);line-height:1.4;}
 .phrase-pron{font-size:11.5px;color:var(--or);margin-top:4px;font-style:italic;}
-.phrase-hint{font-size:10.5px;color:var(--txt-2);margin-top:8px;text-align:center;}
+.phrase-hint{font-size:14px;color:var(--or);font-weight:600;margin:0;padding:12px 14px;text-align:center;background:var(--sfc);border-top:1px solid var(--bdr);flex-shrink:0;}
 /* Full-screen show-to-staff */
 .phrase-full{
   position:absolute;inset:0;background:var(--sfc);z-index:450;
@@ -379,7 +379,7 @@ body {
     </div>
     <div class="hdr-btns">
       <span class="usage-badge" id="usageBadge" title="Daily usage"></span>
-      <button class="hdr-btn" id="phraseBtn" onclick="openPhraseCard()" title="Restaurant Helper">🍽</button>
+      <button class="hdr-btn" id="phraseBtn" onclick="openPhraseCard()" title="Restaurant Helper" style="font-size:11px;width:auto;padding:0 10px;border-radius:17px;">🍽 Help</button>
       <button class="hdr-btn" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="hdr-btn" id="themeBtn" onclick="toggleTheme()">☀</button>
     </div>
