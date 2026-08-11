@@ -19,7 +19,7 @@ from app.models.billing import Subscription, UsageLog
 
 router = APIRouter(prefix="/billing", tags=["Billing"])
 
-FREE_DAILY_LIMIT = 20
+FREE_DAILY_LIMIT = 100
 
 
 def _paddle_base() -> str:
