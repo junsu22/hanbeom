@@ -172,7 +172,7 @@ async function loadAll() {
   // Feedback list
   if (feedbacks.length) {
     document.getElementById('feedbackList').innerHTML = feedbacks.map(f => {
-      const date = new Date(f.created_at).toLocaleString();
+      const date = new Date(f.created_at + 'Z').toLocaleString();
       return `<div class="recent-item"><div class="recent-q">${f.language.toUpperCase()} · ${date}</div><div class="recent-a">${f.message}</div></div>`;
     }).join('');
   } else {
