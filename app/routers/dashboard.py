@@ -2,7 +2,7 @@
 
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import cast, Date, func, select
@@ -57,9 +57,8 @@ async def get_stats(
         # 미답변 비율
         no_result_rate = round((no_result_count / total_questions * 100), 1) if total_questions else 0.0
 
-        # 오늘 질문 수 (KST 기준)
-        _KST = timezone(timedelta(hours=9))
-        today_start = datetime.now(_KST).replace(hour=0, minute=0, second=0, microsecond=0)
+        # 오늘 질문 수 (UTC 기준)
+        today_start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
         today_q = await db.execute(
             select(func.count(ChatLog.id)).where(
                 ChatLog.company_code == company_code,
@@ -103,8 +102,7 @@ async def get_no_result_top(
     """미답변 TOP5 질문 (최근 N일)."""
     company_code = _check_company_code(company_code)
 
-    _KST = timezone(timedelta(hours=9))
-    since = datetime.now(_KST) - timedelta(days=days)
+    since = datetime.utcnow() - timedelta(days=days)
 
     stmt = (
         select(
@@ -135,8 +133,7 @@ async def get_traffic(
     """일별 트래픽 추이 (최근 N일)."""
     company_code = _check_company_code(company_code)
 
-    _KST = timezone(timedelta(hours=9))
-    since = datetime.now(_KST) - timedelta(days=days)
+    since = datetime.utcnow() - timedelta(days=days)
 
     stmt = (
         select(
@@ -160,8 +157,7 @@ async def get_intent_distribution(
     """인텐트별 분포 (최근 N일)."""
     company_code = _check_company_code(company_code)
 
-    _KST = timezone(timedelta(hours=9))
-    since = datetime.now(_KST) - timedelta(days=days)
+    since = datetime.utcnow() - timedelta(days=days)
 
     stmt = (
         select(
@@ -185,8 +181,7 @@ async def get_hourly(
     """시간대별 사용 패턴 (최근 N일, KST)."""
     company_code = _check_company_code(company_code)
 
-    _KST = timezone(timedelta(hours=9))
-    since = datetime.now(_KST) - timedelta(days=days)
+    since = datetime.utcnow() - timedelta(days=days)
 
     stmt = (
         select(
