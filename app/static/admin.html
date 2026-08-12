@@ -84,6 +84,11 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0f1117;color:#e
     <h3>❓ Top Unanswered (Last 7 days)</h3>
     <div class="bar-chart" id="noResultChart"></div>
   </div>
+
+  <div class="section">
+    <h3>💬 User Feedback</h3>
+    <div class="recent" id="feedbackList"></div>
+  </div>
 </div>
 
 <script>
@@ -118,12 +123,13 @@ function api(path) {
 }
 
 async function loadAll() {
-  const [stats, traffic, intents, hourly, noResult] = await Promise.all([
+  const [stats, traffic, intents, hourly, noResult, feedbacks] = await Promise.all([
     api('/dashboard/stats?company_code=' + COMPANY).then(r=>r.json()),
     api('/dashboard/traffic?company_code=' + COMPANY + '&days=14').then(r=>r.json()),
     api('/dashboard/intent-distribution?company_code=' + COMPANY + '&days=14').then(r=>r.json()),
     api('/dashboard/hourly?company_code=' + COMPANY + '&days=14').then(r=>r.json()),
     api('/dashboard/no-result-top?company_code=' + COMPANY + '&days=7').then(r=>r.json()),
+    api('/feedback').then(r=>r.json()),
   ]);
 
   // Stat cards
@@ -161,6 +167,16 @@ async function loadAll() {
     ).join('');
   } else {
     document.getElementById('noResultChart').innerHTML = '<div style="color:#555;font-size:13px">No unanswered questions 🎉</div>';
+  }
+
+  // Feedback list
+  if (feedbacks.length) {
+    document.getElementById('feedbackList').innerHTML = feedbacks.map(f => {
+      const date = new Date(f.created_at).toLocaleString();
+      return `<div class="recent-item"><div class="recent-q">${f.language.toUpperCase()} · ${date}</div><div class="recent-a">${f.message}</div></div>`;
+    }).join('');
+  } else {
+    document.getElementById('feedbackList').innerHTML = '<div style="color:#555;font-size:13px">No feedback yet</div>';
   }
 
   document.getElementById('lastUpdate').textContent = 'Updated ' + new Date().toLocaleTimeString();
