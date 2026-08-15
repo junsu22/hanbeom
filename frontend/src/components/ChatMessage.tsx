@@ -20,7 +20,7 @@ export default function ChatMessage({ message, isLatest }: Props) {
         display: "flex",
         flexDirection: isBot ? "row" : "row-reverse",
         gap: 10,
-        padding: "10px 0",
+        padding: "4px 0",
         alignItems: "flex-start",
         animationDelay: isLatest ? "0s" : "0s",
       }}
@@ -105,7 +105,7 @@ export default function ChatMessage({ message, isLatest }: Props) {
             wordBreak: "break-word",
           }}
         >
-          {message.content || (
+          {message.content.replace(/\n{3,}/g, "\n\n") || (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8, opacity: 0.6 }}>
               <span style={{ display: "flex", gap: 3 }}>
                 <span className="bounce-dot" style={{ width: 5, height: 5 }} />
