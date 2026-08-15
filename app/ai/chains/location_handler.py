@@ -34,6 +34,8 @@ def _detect_lang(text: str) -> str:
 _LOCATION_KEYWORDS = [
     "맛집", "카페", "음식점", "술집", "근처",
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
+    "약국", "편의점", "병원", "마트", "슈퍼", "은행", "ATM", "주유소",
+    "pharmacy", "convenience store", "hospital", "supermarket", "bank",
 ]
 _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명",
                    "what is", "how to", "how do i", "why", "what does", "order food"]
@@ -59,6 +61,12 @@ _KAKAO_CATEGORY_MAP = {
     "술집": "FD6", "포장마차": "FD6", "치킨": "FD6", "피자": "FD6",
     "카페": "CE7", "커피": "CE7", "coffee": "CE7", "cafe": "CE7",
     "restaurant": "FD6", "food": "FD6",
+    "약국": "PM9", "pharmacy": "PM9",
+    "편의점": "CS2", "convenience store": "CS2",
+    "병원": "HP8", "hospital": "HP8",
+    "마트": "MT1", "슈퍼": "MT1", "supermarket": "MT1",
+    "은행": "BK9", "bank": "BK9", "ATM": "BK9",
+    "주유소": "OL7",
 }
 
 _LOCATION_I18N: dict[str, dict] = {
