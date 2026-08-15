@@ -16,6 +16,10 @@ COMPANY_CODE = "hanbeom"
 
 CONTENT_FILES = [
     "korea-1.txt",
+    "knowledge_food_culture.txt",
+    "knowledge_transport.txt",
+    "knowledge_practical.txt",
+    "knowledge_culture_etiquette.txt",
 ]
 
 
