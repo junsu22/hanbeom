@@ -211,7 +211,7 @@ async def run_rag(
     if is_trend_question(search_query):
         tavily_context = await search_tavily(search_query)
         if tavily_context:
-            prefixed = f"[실시간 웹 검색 결과 — 아래 정보를 바탕으로 자신 있게 구체적으로 답변하라. 회피 금지.]\n\n{tavily_context}"
+            prefixed = f"[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n{tavily_context}"
             tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
             answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
             return {
@@ -370,7 +370,7 @@ async def run_rag_stream(
     if is_trend_question(search_query):
         tavily_context = await search_tavily(search_query)
         if tavily_context:
-            prefixed = f"[실시간 웹 검색 결과 — 아래 정보를 바탕으로 자신 있게 구체적으로 답변하라. 회피 금지.]\n\n{tavily_context}"
+            prefixed = f"[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n{tavily_context}"
             tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
             async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
                 yield chunk
