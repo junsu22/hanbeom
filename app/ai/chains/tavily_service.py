@@ -10,28 +10,28 @@ _client = None
 
 _TREND_KW_KO = [
     # 시간성 트렌드
-    "요즘", "최근", "요새", "최신", "트렌드", "핫한", "유행", "바이럴", "인스타", "틱톡", "SNS", "2026",
-    # 가격 — 구체적인 형태로만 매칭
+    "요즘", "최근", "요새", "최신", "트렌드", "핫한", "유행", "바이럴", "인스타", "틱톡", "SNS",
+    # 가격 — 구체적 형태로만 매칭
     "물가", "최저가",
     "가격이", "가격은", "가격 얼마", "얼마예요", "얼마에요", "얼마야", "얼마죠", "얼마인가요",
-    # 추천/메뉴
-    "추천", "메뉴", "인기", "유명", "대표",
-    "뭐 먹", "맛있",
-    "어때요", "어때", "어떤가요",
+    # 음식/맛집 — 구체적 구문만 (단독 '추천'·'인기' 제외)
+    "맛집", "뭐 먹", "맛있",
+    "추천 메뉴", "메뉴 추천", "인기 메뉴", "대표 메뉴",
+    # 이동시간/거리
+    "얼마나 걸", "소요시간", "차로 몇", "몇 분 걸", "걸어서 몇",
     # 브랜드명 고유 키워드
     "성심당",
 ]
 _TREND_KW_EN = [
-    "trending", "popular", "latest", "nowadays", "these days",
-    "current price", "how much", "tiktok", "instagram", "viral",
-    "recommend", "must try", "must eat", "best", "what to eat",
-    "what's good", "what's famous", "famous for",
+    "trending", "viral", "tiktok", "instagram",
+    "what to eat", "must try", "must eat", "what's famous",
+    "how long does it take", "how far", "travel time",
 ]
 
 _EXCLUDE_KW = [
     "교통비", "지하철 요금", "버스 요금", "택시비",
     "지하철 타는", "버스 타는", "환승", "길찾기", "네비",
-    "지하철 가격", "버스 가격", "얼마나 걸", "얼마나 멀",
+    "지하철 가격", "버스 가격",
 ]
 
 _TAVILY_TIMEOUT = 5.5
