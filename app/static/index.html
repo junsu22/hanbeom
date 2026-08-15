@@ -1123,7 +1123,7 @@ function renderMarkdown(text) {
     }
     t = joined.join('\n');
   }
-  t = t.replace(/\n{2,}/g, '<br><br>');
+  t = t.replace(/\n{2,}/g, '<br>');
 
   // 5. raw URL auto-link — runs BEFORE restoring placeholders so href attrs don't exist yet
   t = t.replace(/(https?:\/\/[^\s<"]+)/g,
