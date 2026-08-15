@@ -105,7 +105,7 @@ export default function ChatMessage({ message, isLatest }: Props) {
             wordBreak: "break-word",
           }}
         >
-          {message.content.replace(/\n{3,}/g, "\n\n") || (
+          {message.content.replace(/\n{2,}/g, "\n\n") || (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8, opacity: 0.6 }}>
               <span style={{ display: "flex", gap: 3 }}>
                 <span className="bounce-dot" style={{ width: 5, height: 5 }} />
