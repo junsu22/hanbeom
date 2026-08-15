@@ -1141,6 +1141,8 @@ function renderMarkdown(text) {
 
   // 7. newlines → <br>
   t = t.replace(/\n/g, '<br>');
+  // 8. remove redundant <br> after display:block spans
+  t = t.replace(/<\/span><br>/g, '</span>');
   return t;
 }
 
