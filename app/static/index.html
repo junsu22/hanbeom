@@ -512,13 +512,20 @@ let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let deviceId = localStorage.getItem('hb_device');
 if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('hb_device', deviceId); }
-let gpsLocation = null;
+let gpsLocation = (() => {
+  try {
+    const cached = localStorage.getItem('hb_gps');
+    if (cached) return JSON.parse(cached);
+  } catch {}
+  return null;
+})();
 
 function initGPS() {
   if (!navigator.geolocation) return;
   navigator.geolocation.watchPosition(
     pos => {
       gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
     },
     err => {
       console.warn('[GPS] error:', err.code, err.message);
