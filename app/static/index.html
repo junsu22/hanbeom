@@ -522,11 +522,13 @@ let gpsLocation = (() => {
 
 function initGPS() {
   if (!navigator.geolocation) return;
+  const onPos = pos => {
+    gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
+  };
+  navigator.geolocation.getCurrentPosition(onPos, () => {}, { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 });
   navigator.geolocation.watchPosition(
-    pos => {
-      gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
-    },
+    onPos,
     err => {
       console.warn('[GPS] error:', err.code, err.message);
       if (err.code === 1) {
