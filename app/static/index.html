@@ -1089,12 +1089,12 @@ function renderMarkdown(text) {
   );
   // **bold** 단독 줄 → 블록 헤더
   t = t.replace(/^(\*\*[^*\n]+?\*\*)$/gm, (m) =>
-    '<strong style="display:block;margin-top:10px;margin-bottom:2px;">' + m.slice(2,-2) + '</strong>'
+    '<span style="display:block;font-weight:700;margin-top:8px;margin-bottom:1px;">' + m.slice(2,-2) + '</span>'
   );
 
   t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   t = t.replace(/_([^_\n]+)_/g, '<em style="opacity:0.65;font-size:0.88em;">$1</em>');
-  t = t.replace(/^#{2,4}\s+(.+)$/gm, '<strong style="display:block;margin-top:8px;margin-bottom:3px;">$1</strong>');
+  t = t.replace(/^#{2,4}\s+(.+)$/gm, '<span style="display:block;font-weight:700;margin-top:8px;margin-bottom:1px;">$1</span>');
   t = t.replace(/^(\d+)\.\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 22px;position:relative;line-height:1.5;margin-top:6px;"><span style="position:absolute;left:2px;color:var(--or);font-weight:600;">$1.</span>$2</span>');
   t = t.replace(/^[•\-*]\s+(.+)$/gm, '<span style="display:block;padding:2px 0 2px 14px;position:relative;line-height:1.5;"><span style="position:absolute;left:2px;color:var(--or);">•</span>$1</span>');
   t = t.replace(/^---$/gm, '<hr style="border:none;border-top:1px solid var(--bdr);margin:8px 0;">');
