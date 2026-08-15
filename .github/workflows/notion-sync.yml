@@ -1,0 +1,55 @@
+name: Notion 커밋 로그 동기화
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  sync-to-notion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Notion에 커밋 로그 추가
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_PAGE_ID: 3baf3919-b1b5-80d8-89d1-cbb522e1223e
+        run: |
+          COMMIT_SHA="${{ github.sha }}"
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          COMMIT_MSG="${{ github.event.head_commit.message }}"
+          COMMIT_AUTHOR="${{ github.event.head_commit.author.name }}"
+          COMMIT_DATE="${{ github.event.head_commit.timestamp }}"
+          # YYYY.MM.DD HH:MM 형식으로 변환
+          FORMATTED_DATE=$(date -d "$COMMIT_DATE" "+%Y.%m.%d %H:%M" 2>/dev/null || echo "$COMMIT_DATE")
+
+          # 한 줄 메시지만 사용 (멀티라인 커밋 메시지 대비)
+          FIRST_LINE=$(echo "$COMMIT_MSG" | head -1)
+
+          PAYLOAD=$(cat <<EOF
+          {
+            "children": [
+              {
+                "type": "bulleted_list_item",
+                "bulleted_list_item": {
+                  "rich_text": [
+                    {
+                      "type": "text",
+                      "text": { "content": "${FORMATTED_DATE} [${SHORT_SHA}] ${FIRST_LINE} (${COMMIT_AUTHOR})" }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+          EOF
+          )
+
+          curl -s -X PATCH \
+            "https://api.notion.com/v1/blocks/${NOTION_PAGE_ID}/children" \
+            -H "Authorization: Bearer ${NOTION_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "Notion-Version: 2022-06-28" \
+            -d "$PAYLOAD"
