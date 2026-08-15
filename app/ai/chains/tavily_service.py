@@ -10,11 +10,14 @@ _TREND_KW_KO = [
     "바이럴", "인스타", "틱톡", "SNS", "성심당", "2026",
     "물가", "가격이", "얼마야", "얼마예요", "얼마에요", "얼마인가요",
     "최저가", "요즘 뭐", "요즘 어디",
+    "유명해", "유명한", "추천해", "추천 메뉴", "대표 메뉴", "대표 빵", "뭐 먹", "뭐가 맛있", "무슨 빵",
+    "맛있는 거", "뭐 사", "뭐 살", "뭐가 유명",
 ]
 _TREND_KW_EN = [
     "trending", "popular now", "latest", "nowadays", "these days",
     "current price", "how much does", "how much is", "tiktok", "instagram", "viral",
-    "what's popular", "what is trending",
+    "what's popular", "what is trending", "what's famous", "what's good", "recommend",
+    "must try", "must eat", "best menu", "what to eat", "what to buy",
 ]
 
 _EXCLUDE_KW = [
@@ -49,8 +52,8 @@ def _sync_search(query: str) -> str | None:
     augmented = f"2026년 한국 {query}"
     result = client.get_search_context(
         query=augmented,
-        search_depth="basic",
-        max_tokens=3000,
+        search_depth="advanced",
+        max_tokens=4000,
     )
     return result if result else None
 

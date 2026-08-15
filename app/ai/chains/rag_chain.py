@@ -208,10 +208,11 @@ async def run_rag(
                 "intent": intent,
             }
 
-    if is_trend_question(clean_q):
-        tavily_context = await search_tavily(clean_q)
+    if is_trend_question(search_query):
+        tavily_context = await search_tavily(search_query)
         if tavily_context:
-            tavily_doc = Document(page_content=tavily_context, metadata={"source": "tavily_web"})
+            prefixed = f"[실시간 웹 검색 결과 — 아래 정보를 바탕으로 자신 있게 구체적으로 답변하라. 회피 금지.]\n\n{tavily_context}"
+            tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
             answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
             return {
                 "answer": answer,
@@ -366,10 +367,11 @@ async def run_rag_stream(
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
 
-    if is_trend_question(clean_q):
-        tavily_context = await search_tavily(clean_q)
+    if is_trend_question(search_query):
+        tavily_context = await search_tavily(search_query)
         if tavily_context:
-            tavily_doc = Document(page_content=tavily_context, metadata={"source": "tavily_web"})
+            prefixed = f"[실시간 웹 검색 결과 — 아래 정보를 바탕으로 자신 있게 구체적으로 답변하라. 회피 금지.]\n\n{tavily_context}"
+            tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
             async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
                 yield chunk
             yield {"__intent__": "trend"}
