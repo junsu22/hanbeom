@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 _KST = timezone(timedelta(hours=9))
 
 import httpx
-from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from sse_starlette.sse import EventSourceResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,6 +19,7 @@ from app.models.user import User
 from app.routers.billing import check_chat_access
 from app.schemas.chat import ChatRequest, ChatResponse
 from app.services.no_result import detect_no_result, save_no_result
+from app.services.notion_logger import log_qa
 from app.services.slack_notifier import notify_no_result
 
 _KAKAO_KEY = os.getenv("KAKAO_REST_API_KEY", "")
@@ -68,6 +69,15 @@ _LANG_INSTRUCTIONS = {
 }
 
 
+def _get_client_ip(http_request: Request) -> str:
+    forwarded = http_request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    if http_request.client:
+        return http_request.client.host
+    return ""
+
+
 def _now_kst() -> datetime:
     return datetime.now(_KST)
 
@@ -115,6 +125,7 @@ router = APIRouter(prefix="/chat", tags=["Chat"])
 @router.post("", response_model=ChatResponse)
 async def chat(
     request: ChatRequest,
+    http_request: Request,
     bg: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     user: User | None = Depends(get_optional_user),
@@ -175,6 +186,10 @@ async def chat(
         await db.rollback()
         logger.error("ChatLog 저장 실패: %s", e)
 
+    log_qa(
+        request.question, result["answer"], result.get("intent", "rag"),
+        request.language or "en", _get_client_ip(http_request),
+    )
     return ChatResponse(**result)
 
 
@@ -204,6 +219,7 @@ async def translate_text(
 @router.post("/stream")
 async def chat_stream(
     request: ChatRequest,
+    http_request: Request,
     user: User | None = Depends(get_optional_user),
     _access: None = Depends(check_chat_access),
     _rl: None = Depends(rate_limit_chat),
@@ -212,6 +228,7 @@ async def chat_stream(
 
     history = [t.model_dump() for t in request.conversation_history]
     user_id = user.id if user else None
+    client_ip = _get_client_ip(http_request)
     _now = _now_kst()
     location_context = f"Today is {_date_context(_now)}, local time {_now.strftime('%H:%M')} KST (Seoul)."
     if request.lat is not None and request.lng is not None:
@@ -273,6 +290,11 @@ async def chat_stream(
                     await db.commit()
             except Exception as e:
                 logger.error("ChatLog 저장 실패 (stream): %s", e)
+
+            log_qa(
+                request.question, answer_only, detected_intent,
+                request.language or "en", client_ip,
+            )
 
         except Exception as e:
             logger.error("스트리밍 오류: %s", e)
