@@ -6,22 +6,27 @@ import os
 _client = None
 
 _TREND_KW_KO = [
-    "요즘", "최근", "요새", "최신", "트렌드", "핫한", "유행", "인기있는", "인기 있는",
-    "바이럴", "인스타", "틱톡", "SNS", "성심당", "2026",
-    "물가", "가격이", "얼마야", "얼마예요", "얼마에요", "얼마인가요",
-    "최저가", "요즘 뭐", "요즘 어디",
-    "유명해", "유명한", "추천해", "추천 메뉴", "대표 메뉴", "대표 빵", "뭐 먹", "뭐가 맛있", "무슨 빵",
-    "맛있는 거", "뭐 사", "뭐 살", "뭐가 유명",
+    # 시간성 트렌드
+    "요즘", "최근", "요새", "최신", "트렌드", "핫한", "유행", "바이럴", "인스타", "틱톡", "SNS", "2026",
+    # 가격
+    "물가", "가격", "얼마", "최저가",
+    # 추천/메뉴 — 짧은 키워드로 변형에 모두 대응
+    "추천", "메뉴", "인기", "유명", "대표",
+    "뭐 먹", "뭐가", "뭐 사", "뭐 살", "무슨",
+    "맛있", "어때", "어떠",
+    # 브랜드명 고유 키워드
+    "성심당",
 ]
 _TREND_KW_EN = [
-    "trending", "popular now", "latest", "nowadays", "these days",
-    "current price", "how much does", "how much is", "tiktok", "instagram", "viral",
-    "what's popular", "what is trending", "what's famous", "what's good", "recommend",
-    "must try", "must eat", "best menu", "what to eat", "what to buy",
+    "trending", "popular", "latest", "nowadays", "these days",
+    "current price", "how much", "tiktok", "instagram", "viral",
+    "recommend", "must try", "must eat", "best", "what to eat",
+    "what to buy", "what's good", "what's famous", "famous for",
 ]
 
 _EXCLUDE_KW = [
     "교통비", "지하철 요금", "버스 요금", "택시비",
+    "지하철 타는", "버스 타는", "환승", "길찾기", "네비",
 ]
 
 
