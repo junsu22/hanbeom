@@ -39,6 +39,7 @@ from app.ai.chains.transport_handler import (
     is_intl_flight_query,
     _INTL_FLIGHT_RESPONSE,
 )
+from app.ai.chains.tavily_service import is_trend_question, search_tavily
 from app.ai.chains.verifier import self_verify, llm_judge
 from app.ai.chains.weather_handler import (
     _is_weather_query,
@@ -207,6 +208,17 @@ async def run_rag(
                 "intent": intent,
             }
 
+    if is_trend_question(clean_q):
+        tavily_context = await search_tavily(clean_q)
+        if tavily_context:
+            tavily_doc = Document(page_content=tavily_context, metadata={"source": "tavily_web"})
+            answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
+            return {
+                "answer": answer,
+                "sources": [{"content": tavily_context[:200], "source": "tavily_web"}],
+                "intent": "trend",
+            }
+
     documents = await hybrid_search(search_query, company_code)
 
     if documents:
@@ -353,6 +365,15 @@ async def run_rag_stream(
     search_query = question
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
+
+    if is_trend_question(clean_q):
+        tavily_context = await search_tavily(clean_q)
+        if tavily_context:
+            tavily_doc = Document(page_content=tavily_context, metadata={"source": "tavily_web"})
+            async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
+                yield chunk
+            yield {"__intent__": "trend"}
+            return
 
     documents = await hybrid_search(search_query, company_code)
 
