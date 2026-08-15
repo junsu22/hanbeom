@@ -520,6 +520,24 @@ let gpsLocation = (() => {
   return null;
 })();
 
+function tryGetGPS(ms = 1500) {
+  if (gpsLocation) return Promise.resolve(gpsLocation);
+  if (!navigator.geolocation) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const t = setTimeout(() => resolve(null), ms);
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        clearTimeout(t);
+        gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
+        resolve(gpsLocation);
+      },
+      () => { clearTimeout(t); resolve(null); },
+      { enableHighAccuracy: false, timeout: ms, maximumAge: 60000 }
+    );
+  });
+}
+
 function initGPS() {
   if (!navigator.geolocation) return;
   const onPos = pos => {
@@ -1225,6 +1243,7 @@ async function askAI(question) {
     const headers = { 'Content-Type': 'application/json' };
     if (accessToken) headers['X-Hb-Token'] = accessToken;
     if (deviceId) headers['X-Hb-Device'] = deviceId;
+    const gps = await tryGetGPS(1500);
     const res = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
       headers,
@@ -1233,7 +1252,7 @@ async function askAI(question) {
         company_code: COMPANY,
         conversation_history: history,
         language: lang,
-        ...(gpsLocation ? { lat: gpsLocation.lat, lng: gpsLocation.lng } : {}),
+        ...(gps ? { lat: gps.lat, lng: gps.lng } : {}),
       }),
     });
     if (res.status === 429) { rmTyping(); showUpgradeModal(); return null; }
