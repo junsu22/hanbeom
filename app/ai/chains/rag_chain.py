@@ -45,6 +45,7 @@ from app.ai.chains.weather_handler import (
     _get_weather,
     _WEATHER_I18N,
 )
+from app.services.notion_logger import log_qa
 
 
 _CIRCLED_NUMS = "①②③④⑤⑥⑦⑧⑨"
@@ -185,6 +186,7 @@ async def run_rag(
 
     if intent == "chitchat":
         answer = await generate_chitchat(question)
+        log_qa(question, answer, intent, _detect_lang(question))
         return {"answer": answer, "sources": [], "intent": intent}
 
     if intent in FIXED_RESPONSES:
@@ -228,6 +230,7 @@ async def run_rag(
         for doc in documents
     ]
 
+    log_qa(question, answer, intent, _detect_lang(question))
     return {"answer": answer, "sources": sources, "intent": intent}
 
 
@@ -341,6 +344,7 @@ async def run_rag_stream(
 
     if intent == "chitchat":
         answer = await generate_chitchat(question)
+        log_qa(question, answer, intent, _detect_lang(question))
         yield answer
         yield {"__intent__": intent}
         return
@@ -393,4 +397,5 @@ async def run_rag_stream(
         if not is_safe:
             yield JUDGE_WARNING_MSG
 
+    log_qa(question, full_answer, intent, _detect_lang(question))
     yield {"__intent__": intent}
