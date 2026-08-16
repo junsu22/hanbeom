@@ -360,7 +360,7 @@ def _is_transit_fare_query(question: str) -> bool:
 # ─── 길찾기 ──────────────────────────────────────────────────────────────────
 
 _NAV_KEYWORDS = [
-    "어떻게 가요", "어떻게 가", "어떻게 갈", "가는 법", "가는 방법", "가려면",
+    "어떻게 가요", "어떻게 가", "어떻게 갈", "가려면",
     "대중교통으로", "지하철로 가", "길찾기",
     "how to get to", "how do i get to", "directions to", "transit to",
     "take the subway to", "take the bus to",
@@ -368,6 +368,11 @@ _NAV_KEYWORDS = [
     "怎么去", "如何去", "坐地铁",
     "ไปยังไง", "เดินทางไป", "วิธีไป",
 ]
+
+# 부정/면제 맥락이면 길찾기 라우터 진입 금지 (예: "안가는 방법", "군대 면제")
+_NAV_NEGATION_RE = re.compile(
+    r"안\s*가[는법방]|못\s*가[는법방]|군대\s*면제|면제.*방법|대체복무|병역\s*면제|안\s*가요|못\s*가요"
+)
 
 _NAV_I18N: dict[str, dict] = {
     "en": {
@@ -409,7 +414,10 @@ _NAV_I18N: dict[str, dict] = {
 
 
 def _is_navigation_query(question: str) -> bool:
-    return any(kw in question.lower() for kw in _NAV_KEYWORDS)
+    q = question.lower()
+    if _NAV_NEGATION_RE.search(q):
+        return False
+    return any(kw in q for kw in _NAV_KEYWORDS)
 
 
 def _extract_nav_dest(question: str) -> str:
