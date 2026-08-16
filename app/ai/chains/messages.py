@@ -18,11 +18,11 @@ _MSGS = {
         "th": "อืม นั่นนอกขอบเขตที่ฉันถนัดนิดนึง! ฉันเก่งเรื่องชีวิตในเกาหลี วัฒนธรรม การท่องเที่ยว ลองถามเรื่องเกาหลีดูนะ 🐯",
     },
     "sensitive": {
-        "en": "That's a sensitive topic I'd rather not answer directly. For important personal or legal matters, it's best to consult a professional in person.",
-        "ko": "민감한 주제라 직접 답변드리기 어려워요. 중요한 개인적·법적 사안은 전문가에게 직접 상담하시는 게 좋아요.",
-        "ja": "それはデリケートなテーマなので直接お答えするのは難しいです。重要な個人的・法的な問題は専門家に直接ご相談ください。",
-        "zh": "这是个敏感话题，不太方便直接回答。重要的个人或法律事项，建议直接咨询专业人士。",
-        "th": "นั่นเป็นหัวข้อละเอียดอ่อนที่ฉันไม่สะดวกตอบโดยตรง สำหรับเรื่องส่วนตัวหรือกฎหมายที่สำคัญ ควรปรึกษาผู้เชี่ยวชาญโดยตรงนะ",
+        "en": "That's outside what I can help with — it involves personal safety, medical diagnosis, or legal disputes. For those, please reach out to the right professional 🐯",
+        "ko": "그 부분은 제가 도움드리기 어려워요 — 개인 안전, 의료 진단, 법적 분쟁처럼 전문가가 필요한 영역이에요. 한국 생활, 여행, 행정 정보는 얼마든지 도와드릴게요 🐯",
+        "ja": "それは医療診断や法的紛争など専門家が必要な領域なので、お答えが難しいです。韓国の生活・旅行・行政情報はお気軽にどうぞ 🐯",
+        "zh": "这涉及医疗诊断或法律纠纷，需要专业人士处理，我无法直接回答。韩国生活、旅行和行政问题随时可以问我 🐯",
+        "th": "เรื่องนั้นเกี่ยวข้องกับการวินิจฉัยโรคหรือข้อพิพาททางกฎหมายซึ่งต้องการผู้เชี่ยวชาญ ฉันช่วยไม่ได้ แต่เรื่องชีวิตในเกาหลี ท่องเที่ยว หรือราชการ ถามได้เลย 🐯",
     },
     "no_result": {
         "en": "I don't have info on that yet! But feel free to ask me about Korean food, transport, etiquette, hidden spots, or admin stuff 🐯",

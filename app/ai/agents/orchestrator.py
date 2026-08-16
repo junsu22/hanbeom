@@ -19,14 +19,21 @@ CLASSIFY_PROMPT = """Analyze the user message and return JSON only.
 chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer
   e.g. "hi", "thanks", "I'm tired", "what day is it?", "are you sure?"
 
-sensitive: questions that AI should not answer directly
-  - requests for personal data, security violations, legal disputes (lawsuits/damages)
-  - medical diagnosis, prescription, legal advice requiring a licensed professional
-  ⚠️ Practical travel questions are NOT sensitive — classify as rag:
+sensitive: ONLY these narrow categories — everything else is rag
+  - requests for personal data or hacking/security violations
+  - active medical diagnosis or prescription (e.g. "내 병 진단해줘")
+  - legal disputes requiring a licensed attorney (e.g. "소송 어떻게 이겨요")
+  - self-harm, suicide, or violent/criminal activity
+  ⚠️ General knowledge questions are NEVER sensitive — always classify as rag:
     "보험 없이 응급실 가면 얼마예요?" → travel cost info → rag
     "병원비 얼마예요?" → travel cost info → rag
     "밤에 카드 결제가 갑자기 안 돼요" → practical payment issue → rag
-    "카드가 안 돼요" → payment troubleshooting → rag
+    "국적 받으면 군대가야해?" → citizenship/military general info → rag
+    "귀화하면 병역 의무있어?" → naturalization military info → rag
+    "외국인도 군대가야해?" → military service general info → rag
+    "비자 종류 뭐 있어요?" → visa info → rag
+    "영주권 어떻게 받아요?" → residency info → rag
+    "한국 국적 취득 조건이 뭐야?" → citizenship info → rag
 
 out_of_scope: questions completely unrelated to Korea or Korean life
   - stock/investment picks, global weather, celebrity gossip unrelated to Korea
@@ -37,7 +44,7 @@ rag: questions that can be answered from registered Korea-related documents (def
   - Korean transport: subway, bus, T-money, taxi, KakaoMap
   - Korean food: restaurants, ordering, must-eat dishes, convenience stores
   - Korean culture & etiquette: tipping, drinking customs, age culture, manners
-  - Korean admin: ARC (foreigner registration), bank account, health insurance, visa, SIM card
+  - Korean admin: ARC (foreigner registration), bank account, health insurance, visa, SIM card, military service obligation, citizenship/naturalization, residency
   - Hidden gems & travel spots: local neighborhoods, markets, hiking, cafés
   - Korean language tips: phrases, expressions
   - Any Korea life question, whether in English or Korean
