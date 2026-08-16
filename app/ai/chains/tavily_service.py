@@ -6,6 +6,14 @@ import os
 
 logger = logging.getLogger(__name__)
 
+# 모듈 로드 시 API 키 존재 여부를 즉시 출력 (Railway 로그에서 확인 가능)
+_startup_key = os.getenv("TAVILY_API_KEY", "")
+print(
+    f"[Tavily STARTUP] API key: {'SET ✓ (len={})'.format(len(_startup_key)) if _startup_key else '*** MISSING ✗ — Tavily will be disabled ***'}",
+    flush=True,
+)
+del _startup_key
+
 _client = None
 
 _TREND_KW_KO = [
@@ -74,14 +82,26 @@ def _sync_search(query: str) -> str | None:
 
 async def search_tavily(query: str) -> str | None:
     """Tavily 검색을 비동기로 실행. 타임아웃·실패 시 None 반환."""
+    key = os.getenv("TAVILY_API_KEY", "")
+    if not key:
+        print(f"[Tavily SKIP] TAVILY_API_KEY 없음 — query: {query[:60]}", flush=True)
+        return None
+    print(f"[Tavily CALL] query: {query[:80]}", flush=True)
     try:
-        return await asyncio.wait_for(
+        result = await asyncio.wait_for(
             asyncio.to_thread(_sync_search, query),
             timeout=_TAVILY_TIMEOUT,
         )
+        print(
+            f"[Tavily RESULT] {'OK — {} chars'.format(len(result)) if result else 'EMPTY (None returned)'}",
+            flush=True,
+        )
+        return result
     except asyncio.TimeoutError:
+        print(f"[Tavily TIMEOUT] {_TAVILY_TIMEOUT}s 초과 — query: {query[:60]}", flush=True)
         logger.warning("Tavily 검색 타임아웃 (%.1fs): %s", _TAVILY_TIMEOUT, query[:60])
         return None
     except Exception as e:
+        print(f"[Tavily ERROR] {type(e).__name__}: {e}", flush=True)
         logger.warning("Tavily 검색 실패: %s", e)
         return None

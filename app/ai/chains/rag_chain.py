@@ -208,17 +208,19 @@ async def run_rag(
                 "intent": intent,
             }
 
-    if is_trend_question(search_query):
-        tavily_context = await search_tavily(search_query)
-        if tavily_context:
-            prefixed = f"[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n{tavily_context}"
-            tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
-            answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
-            return {
-                "answer": answer,
-                "sources": [{"content": tavily_context[:200], "source": "tavily_web"}],
-                "intent": "trend",
-            }
+    # [Hard Trigger] is_trend_question 게이트 제거 — Tavily 항상 최우선 시도
+    print(f"[RAG] Tavily hard-trigger: is_trend={is_trend_question(search_query)} query={search_query[:60]}", flush=True)
+    tavily_context = await search_tavily(search_query)
+    if tavily_context:
+        prefixed = f"[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n{tavily_context}"
+        tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
+        answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
+        return {
+            "answer": answer,
+            "sources": [{"content": tavily_context[:200], "source": "tavily_web"}],
+            "intent": "trend",
+        }
+    print("[RAG] Tavily returned None — ChromaDB fallback", flush=True)
 
     documents = await hybrid_search(search_query, company_code)
 
@@ -367,15 +369,17 @@ async def run_rag_stream(
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
 
-    if is_trend_question(search_query):
-        tavily_context = await search_tavily(search_query)
-        if tavily_context:
-            prefixed = f"[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n{tavily_context}"
-            tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
-            async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
-                yield chunk
-            yield {"__intent__": "trend"}
-            return
+    # [Hard Trigger] is_trend_question 게이트 제거 — Tavily 항상 최우선 시도
+    print(f"[RAG stream] Tavily hard-trigger: is_trend={is_trend_question(search_query)} query={search_query[:60]}", flush=True)
+    tavily_context = await search_tavily(search_query)
+    if tavily_context:
+        prefixed = f"[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n{tavily_context}"
+        tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
+        async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
+            yield chunk
+        yield {"__intent__": "trend"}
+        return
+    print("[RAG stream] Tavily returned None — ChromaDB fallback", flush=True)
 
     documents = await hybrid_search(search_query, company_code)
 
