@@ -382,36 +382,36 @@ _NAV_I18N: dict[str, dict] = {
     "en": {
         "title": "🗺️ Getting to",
         "summary": "Tap a button to open transit directions",
-        "google": "Google Maps", "naver": "Naver Maps",
-        "tip": "Naver Maps is more accurate for Korean transit 🇰🇷",
+        "google": "Google Maps", "kakao": "Kakao Maps",
+        "tip": "Kakao Maps gives accurate Korean transit routes 🇰🇷",
         "no_dest": "📍 Where do you want to go? (e.g. 'how to get to Gyeongbokgung')",
     },
     "ko": {
         "title": "🗺️",
         "summary": "버튼을 눌러 지도 앱으로 바로 열어보세요",
-        "google": "구글 지도", "naver": "네이버 지도",
-        "tip": "한국에서는 네이버 지도가 더 정확해요 🇰🇷",
+        "google": "구글 지도", "kakao": "카카오맵",
+        "tip": "한국에서는 카카오맵이 대중교통 경로를 더 정확하게 안내해요 🇰🇷",
         "no_dest": "📍 어디로 가시나요? (예: '경복궁 어떻게 가요')",
     },
     "ja": {
         "title": "🗺️",
         "summary": "ボタンをタップしてマップを開いてください",
-        "google": "Google マップ", "naver": "Naver マップ",
-        "tip": "韓国では Naver マップがより正確です 🇰🇷",
+        "google": "Google マップ", "kakao": "カカオマップ",
+        "tip": "韓国では Kakao Maps の方が正確です 🇰🇷",
         "no_dest": "📍 どこへ行きますか？(例：「景福宮の行き方」)",
     },
     "zh": {
         "title": "🗺️ 前往",
         "summary": "点击按钮在地图中查看路线",
-        "google": "谷歌地图", "naver": "Naver地图",
-        "tip": "在韩国，Naver地图更准确 🇰🇷",
+        "google": "谷歌地图", "kakao": "Kakao地图",
+        "tip": "在韩国，Kakao地图的公共交通路线更准确 🇰🇷",
         "no_dest": "📍 您要去哪里？(例如：「怎么去景福宫」)",
     },
     "th": {
         "title": "🗺️ เดินทางไป",
         "summary": "กดปุ่มเพื่อเปิดแผนที่และดูเส้นทาง",
-        "google": "Google Maps", "naver": "Naver Maps",
-        "tip": "Naver Maps แม่นยำกว่าสำหรับระบบขนส่งเกาหลี 🇰🇷",
+        "google": "Google Maps", "kakao": "Kakao Maps",
+        "tip": "Kakao Maps แม่นยำกว่าสำหรับระบบขนส่งเกาหลี 🇰🇷",
         "no_dest": "📍 คุณต้องการไปที่ไหน? (เช่น 'วิธีไปคยองบกกุง')",
     },
 }
@@ -501,7 +501,11 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     else:
         gmaps = f"https://www.google.com/maps/dir/?api=1&destination={quote(dest_text)}&travelmode=transit"
 
-    naver = f"https://map.naver.com/v5/search/{quote(dest_text)}"
+    # Kakao Maps 길찾기 URL — sName/eName으로 출발지·목적지 파라미터 전달 (검색 URL 아님)
+    if origin_text:
+        kakao = f"https://map.kakao.com/?sName={quote(origin_text)}&eName={quote(dest_text)}&map_type=route"
+    else:
+        kakao = f"https://map.kakao.com/?eName={quote(dest_text)}&map_type=route"
 
     # 타이틀: A → B 표시 (출발지 있을 때)
     title_display = f"{origin_text} → {dest_text}" if origin_text else dest_text
@@ -509,6 +513,6 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     return (
         f"**{i18n['title']} {title_display}**\n"
         f"_{i18n['summary']}_\n\n"
-        f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n"
+        f"[{i18n['google']}]({gmaps})  [{i18n['kakao']}]({kakao})\n\n"
         f"_{i18n['tip']}_"
     )
