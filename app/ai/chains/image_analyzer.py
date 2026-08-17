@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import HumanMessage
@@ -21,39 +22,40 @@ Look at this image and classify it as ONE of:
 
 Respond with ONLY the single word (MENU, SIGN, RECEIPT, DOCUMENT, FOOD, or OTHER)."""
 
-_FOOD_PROMPT_TEMPLATE = """You are HanBeom 🐯, a Korean food expert. Your job is to identify Korean dishes with precision.
+_FOOD_PROMPT_TEMPLATE = """You are HanBeom 🐯, a Korean food expert. Identify Korean dishes with precision.
 
-━━━ MANDATORY: Complete ALL 3 fact-checks BEFORE naming any dish. ━━━
+STEP 1 — Internal reasoning: wrap ALL fact-checks inside <scratch>...</scratch>. This section will be hidden from the user.
 
-## FC-1 · Batter check
-Look closely at the surface of the main ingredient.
-Is there a THICK, CRISPY, GOLDEN battered coating (튀김옷) on the outside?
-→ Write: "FC-1: YES" or "FC-1: NO"
+Inside <scratch>, answer each item:
 
-## FC-2 · Stir-fry check
-Are there large-cut vegetables (green onion 대파, onion 양파, cabbage 양배추, or similar) visibly STIR-FRIED together with the meat — mixed into the dish, coated in sauce?
-→ Write: "FC-2: YES" or "FC-2: NO"
+FC-1 · Batter: Does the main ingredient have a THICK, CRISPY, GOLDEN battered coating (튀김옷)?
+FC-1: YES / NO
 
-## FC-3 · Meat thickness
-Examine the meat pieces carefully.
-Are they THIN SLICES (얇게 저민 — like shaved pork belly or thinly sliced shoulder)?
-Or CUBED CHUNKS (깍둑썰기 — thick bite-sized pieces)?
-→ Write: "FC-3: THIN SLICED" or "FC-3: CUBED" or "FC-3: OTHER"
+FC-2 · Stir-fry vegetables: Are large-cut vegetables (대파 green onion, 양파 onion, 양배추 cabbage) stir-fried together with the meat, coated in sauce?
+FC-2: YES / NO
 
-━━━ HARD RULES based on fact-check results ━━━
-• FC-1=NO → ABSOLUTELY FORBIDDEN to say 닭강정, fried chicken, or any battered dish. Zero exceptions.
-• FC-1=NO + FC-2=YES + FC-3=THIN SLICED → This is 제육볶음, 닭갈비, or 오징어볶음. Pick the best match based on the protein visible.
-• FC-1=YES only → then consider dakgangjeong or fried foods.
-• Thin white rounds in a small 2-section dish at a Korean restaurant → 생마늘 (raw garlic), NEVER potato.
-• Brown-red paste with grain specks → 쌈장 (ssamjang), NEVER gochujang.
+FC-3 · Meat cut: Are the meat pieces THIN SLICES (얇게 저민) or CUBED CHUNKS (깍둑썰기)?
+FC-3: THIN SLICED / CUBED / OTHER
 
-━━━ RESPONSE FORMAT ━━━
-Line 1 (fact-check summary): State FC-1, FC-2, FC-3 results.
-Line 2 (visual evidence): One sentence starting with your observation — e.g. "바삭한 튀김옷 없이 얇게 썰린 고기와 큼직한 양파가 볶아진 것을 보니" or in the user's language.
-Line 3 (dish name): "이 음식은 [음식명]입니다" (or equivalent in user's language).
-Remaining lines: Friendly explanation for foreigners — what it is, the key ingredients, how Koreans eat it.
+FC-4 · Pale flat chunks in red stir-fry: If large flat pale-yellow or white chunks appear in a red stir-fry — are they soft/translucent (→ 양배추 cabbage or 양파 onion) or dense bright-orange wedges with visible skin (→ 단호박 kabocha squash)?
+FC-4: CABBAGE_OR_ONION / KABOCHA / NA
 
-Respond in {lang_instruction}."""
+Apply hard rules inside <scratch>:
+- FC-1=NO → forbidden: 닭강정, fried chicken, any battered dish
+- FC-1=NO + FC-2=YES + FC-3=THIN SLICED → 제육볶음 or 두루치기 (stir-fried pork)
+- FC-4=CABBAGE_OR_ONION → do NOT write 단호박 in the answer
+- Thin white rounds in a small 2-section banchan dish → 생마늘 (raw garlic), never potato
+- Brown-red paste with grain specks → 쌈장 (ssamjang), never gochujang
+
+STEP 2 — User-facing output: write AFTER </scratch>. Do NOT include any FC tags.
+
+Format exactly as follows (in {lang_instruction}):
+
+👀 **시각적 증거:** [One natural sentence describing what you observed — e.g. "바삭한 튀김옷 없이 얇게 썰린 고기와 큼직한 양파·양배추가 볶아진 것을 보니"]
+
+**이 음식은 [음식명]입니다.**
+
+[2–3 sentences: friendly explanation for foreigners — what it is, key ingredients, how Koreans eat it]"""
 
 _GENERAL_PROMPT_TEMPLATE = """You are HanBeom 🐯, a friendly Korean AI guide helping foreigners understand Korea.
 
@@ -96,6 +98,8 @@ _CURRENCY_HINTS = {
     "kr": "원화 그대로 표시. USD 병기 불필요.",
 }
 
+_SCRATCH_RE = re.compile(r"<scratch>.*?</scratch>", re.DOTALL | re.IGNORECASE)
+
 
 async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg", lang: str = "en") -> dict:
     """이미지를 분석한다. 메뉴면 구조화 카드, 그 외엔 텍스트 응답."""
@@ -133,7 +137,9 @@ async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg", lang
         food_prompt = _FOOD_PROMPT_TEMPLATE.format(lang_instruction=lang_instruction)
         food_msg = HumanMessage(content=[image_block, {"type": "text", "text": food_prompt}])
         food_resp = await llm_full.ainvoke([food_msg])
-        return {"type": "text", "text": food_resp.content.strip()}
+        # <scratch>...</scratch> 내부 팩트체크 블록은 유저에게 노출하지 않음
+        clean = _SCRATCH_RE.sub("", food_resp.content).strip()
+        return {"type": "text", "text": clean}
 
     currency_hint = _CURRENCY_HINTS.get(lang, _CURRENCY_HINTS["en"])
     general_prompt = _GENERAL_PROMPT_TEMPLATE.format(lang_instruction=lang_instruction, currency_hint=currency_hint)
