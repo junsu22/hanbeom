@@ -37,21 +37,28 @@ FC-2: YES / NO
 FC-3 · Meat cut: Are the meat pieces THIN SLICES (얇게 저민) or CUBED CHUNKS (깍둑썰기)?
 FC-3: THIN SLICED / CUBED / OTHER
 
-FC-4 · Protein type: What is the main protein — pork (돼지), chicken (닭), squid (오징어), beef (소고기), or other?
-FC-4: PORK / CHICKEN / SQUID / BEEF / OTHER
+FC-4 · Protein color & texture (look carefully at the cut surface of the meat):
+- Pork (돼지): dark pink/red color, often marbled fat, thin slices or small pieces
+- Chicken (닭): pale white/cream interior when cut, no visible marbling
+- Cannot tell: ambiguous
+FC-4: PORK / CHICKEN / SQUID / BEEF / AMBIGUOUS
+
+FC-5 · Kabocha presence: Is 단호박 (kabocha squash — bright orange-yellow dense flesh, visible skin edge) clearly present?
+FC-5: YES / NO
+Note: 단호박 appears in BOTH 닭갈비 AND 단호박 제육볶음. It does NOT automatically mean 닭갈비.
 
 DISH DECISION (required — apply rules strictly):
-Rule A: FC-1=NO → BANNED dish names: 닭강정, 강정, fried chicken, dakgangjeong. No exceptions.
-Rule B: FC-1=NO + FC-4=CHICKEN + FC-2=YES → dish is 닭갈비 (dak-galbi, stir-fried marinated chicken). Common with 단호박, 양배추, 대파, 고구마.
-Rule C: FC-1=NO + FC-4=PORK + FC-3=THIN SLICED → dish is 제육볶음 or 두루치기.
-Rule D: FC-1=NO + FC-4=CHICKEN + FC-2=NO → dish is 닭볶음탕 or 찜닭.
+Rule A: FC-1=NO → BANNED dish names: 닭강정, 강정, dakgangjeong. No exceptions.
+Rule B: FC-1=NO + FC-4=CHICKEN (confirmed by pale white cut surface) + FC-2=YES → 닭갈비. Only when chicken color is CLEARLY confirmed.
+Rule C: FC-1=NO + FC-4=PORK → 제육볶음 or 두루치기 (단호박 제육볶음 if FC-5=YES).
+Rule D: FC-4=AMBIGUOUS → do NOT assume chicken. Default to 제육볶음 if red sauce + stir-fried.
 Rule E: Thin white rounds in a small 2-section banchan dish → 생마늘 (raw garlic), never potato.
 Rule F: Brown-red paste with grain specks → 쌈장, never gochujang.
 
 VIOLATION CHECK (mandatory):
 My tentative dish name: [write it]
-Does it violate Rule A (contains 닭강정/강정 when FC-1=NO)? YES/NO
-If YES → revise immediately. Apply Rule B or D instead.
+Does it violate Rule A (닭강정/강정 when FC-1=NO)? YES/NO — if YES revise immediately.
+Is FC-4 truly CHICKEN based on visible pale cut surface? YES/NO — if NO/AMBIGUOUS, do not apply Rule B.
 Final confirmed dish name: [write confirmed name]
 
 STEP 2 — User-facing output: write AFTER </scratch>. Do NOT include FC tags or rule labels.
