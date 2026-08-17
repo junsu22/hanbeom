@@ -32,7 +32,8 @@ export default function ChatInput({ onSend, disabled }: Props) {
   const [input, setInput] = useState("");
   const [imageData, setImageData] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const galleryInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -151,12 +152,12 @@ export default function ChatInput({ onSend, disabled }: Props) {
               padding: "10px 10px 10px 16px",
             }}
           >
-            {/* Image upload button */}
+            {/* Gallery button */}
             <button
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => galleryInputRef.current?.click()}
               disabled={disabled}
-              aria-label="이미지 첨부"
-              title="이미지 첨부"
+              aria-label="갤러리에서 선택"
+              title="갤러리에서 선택"
               style={{
                 width: 34,
                 height: 34,
@@ -178,10 +179,46 @@ export default function ChatInput({ onSend, disabled }: Props) {
                 <polyline points="21 15 16 10 5 21" />
               </svg>
             </button>
+            {/* Gallery input — no capture, iOS shows Photo Library + Browse */}
             <input
-              ref={fileInputRef}
+              ref={galleryInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/gif,image/webp,image/heic,.jpg,.jpeg,.png,.gif,.webp,.heic"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={handleFileChange}
+            />
+            {/* Camera button */}
+            <button
+              onClick={() => cameraInputRef.current?.click()}
+              disabled={disabled}
+              aria-label="카메라로 촬영"
+              title="카메라로 촬영"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: "transparent",
+                border: "1px solid var(--border)",
+                color: "var(--text3)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: disabled ? "not-allowed" : "pointer",
+                flexShrink: 0,
+                transition: "color 0.15s, border-color 0.15s",
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </button>
+            {/* Camera input — capture="environment" forces camera */}
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
               style={{ display: "none" }}
               onChange={handleFileChange}
             />
