@@ -25,6 +25,7 @@ export interface Message {
   content: string;
   sources?: Source[];
   intent?: string;
+  imageData?: string; // base64 data URL (user-uploaded image, frontend-only)
 }
 
 export interface IngestResult {

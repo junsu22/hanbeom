@@ -14,6 +14,8 @@ interface Session {
   name: string;
 }
 
+const CHAT_KEY = "hb_messages";
+
 const CHAT_QUICK_QUESTIONS = [
   { icon: "📄", text: "업로드한 문서의 핵심을 요약해줘" },
   { icon: "🔍", text: "최근에 바뀐 정책이나 규정이 있어?" },
@@ -60,6 +62,26 @@ export default function ChatPage() {
     checkAuth();
   }, [router]);
 
+  // 인증 완료 후 localStorage에서 대화 내역 복원
+  useEffect(() => {
+    if (!session) return;
+    try {
+      const saved = localStorage.getItem(CHAT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Message[];
+        if (Array.isArray(parsed) && parsed.length > 0) setMessages(parsed);
+      }
+    } catch { /* ignore */ }
+  }, [session]);
+
+  // messages 변경 시 localStorage에 실시간 동기화
+  useEffect(() => {
+    if (messages.length === 0) return; // 빈 상태로 스토리지를 덮어쓰지 않음
+    try {
+      localStorage.setItem(CHAT_KEY, JSON.stringify(messages));
+    } catch { /* quota exceeded — ignore */ }
+  }, [messages]);
+
   // Sync theme
   useEffect(() => {
     const current = document.documentElement.getAttribute("data-theme");
@@ -80,14 +102,17 @@ export default function ChatPage() {
 
   const handleLogout = useCallback(() => {
     clearToken();
-    try { sessionStorage.removeItem("wb_session"); } catch { /* ignore */ }
+    try {
+      sessionStorage.removeItem("wb_session");
+      localStorage.removeItem(CHAT_KEY);
+    } catch { /* ignore */ }
     router.replace("/");
   }, [router]);
 
-  const handleSend = useCallback(async (question: string) => {
+  const handleSend = useCallback(async (question: string, imageData?: string) => {
     if (!session) return;
 
-    const userMsg: Message = { role: "user", content: question };
+    const userMsg: Message = { role: "user", content: question, imageData };
     setMessages((prev) => [...prev, userMsg]);
     setIsStreaming(true);
 
@@ -173,7 +198,10 @@ export default function ChatPage() {
         userName={session.name}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onClearChat={() => setMessages([])}
+        onClearChat={() => {
+            setMessages([]);
+            try { localStorage.removeItem(CHAT_KEY); } catch { /* ignore */ }
+          }}
         onLogout={handleLogout}
         indexedFiles={indexedFiles}
         onIndexedUpdate={setIndexedFiles}
