@@ -36,6 +36,13 @@ _LOCATION_KEYWORDS = [
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
     "약국", "편의점", "병원", "마트", "슈퍼", "은행", "ATM", "주유소",
     "pharmacy", "convenience store", "hospital", "supermarket", "bank",
+    # 특수 업종·장소 추천 (샵·가게·시설류)
+    "샵", "가게", "상점", "업소", "가자", "갈만한",
+    "shop", "store", "center", "센터",
+    "클럽", "club", "스튜디오", "studio",
+    "학원", "academy", "다이빙", "diving",
+    "스포츠", "sports", "수영", "헬스", "gym",
+    "렌탈", "rental", "체험", "투어", "tour",
 ]
 _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명",
                    "what is", "how to", "how do i", "why", "what does", "order food"]
