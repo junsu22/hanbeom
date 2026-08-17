@@ -28,6 +28,7 @@ from app.ai.chains.messages import (
 from app.ai.chains.transport_handler import (
     _is_taxi_query,
     _extract_dest_text,
+    _extract_nav_origin,
     _get_route,
     _calc_taxi_fare,
     _format_taxi_result,
@@ -99,12 +100,22 @@ async def run_rag(
     if _is_taxi_query(clean_q):
         lang = _detect_lang(clean_q)
         i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
-        if lat is None or lng is None:
-            return {"answer": i18n_t["no_gps"], "sources": [], "intent": "taxi"}
         dest_text = _extract_dest_text(clean_q)
         dest_coords = await _geocode_place(dest_text)
+        # 출발지: 텍스트 명시("명동역에서") > GPS — 명시 출발지 최우선
+        origin_text = _extract_nav_origin(clean_q)
+        if origin_text:
+            origin_coords = await _geocode_place(origin_text)
+            if origin_coords is None and lat is not None and lng is not None:
+                origin_coords = (lat, lng)
+        elif lat is not None and lng is not None:
+            origin_coords = (lat, lng)
+        else:
+            origin_coords = None
+        if origin_coords is None:
+            return {"answer": i18n_t["no_gps"], "sources": [], "intent": "taxi"}
         if dest_coords:
-            route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
+            route = await _get_route(origin_coords[0], origin_coords[1], dest_coords[0], dest_coords[1])
             result = _calc_taxi_fare(*route)
             return {"answer": _format_taxi_result(dest_text, result, lang), "sources": [], "intent": "taxi"}
         return {"answer": i18n_t["no_dest"], "sources": [], "intent": "taxi"}
@@ -266,13 +277,23 @@ async def run_rag_stream(
     if _is_taxi_query(clean_q):
         lang = _detect_lang(clean_q)
         i18n_t = _TAXI_I18N.get(lang, _TAXI_I18N["en"])
-        if lat is None or lng is None:
-            yield i18n_t["no_gps"]
-            return
         dest_text = _extract_dest_text(clean_q)
         dest_coords = await _geocode_place(dest_text)
+        # 출발지: 텍스트 명시("명동역에서") > GPS — 명시 출발지 최우선
+        origin_text = _extract_nav_origin(clean_q)
+        if origin_text:
+            origin_coords = await _geocode_place(origin_text)
+            if origin_coords is None and lat is not None and lng is not None:
+                origin_coords = (lat, lng)
+        elif lat is not None and lng is not None:
+            origin_coords = (lat, lng)
+        else:
+            origin_coords = None
+        if origin_coords is None:
+            yield i18n_t["no_gps"]
+            return
         if dest_coords:
-            route = await _get_route(lat, lng, dest_coords[0], dest_coords[1])
+            route = await _get_route(origin_coords[0], origin_coords[1], dest_coords[0], dest_coords[1])
             result = _calc_taxi_fare(*route)
             yield _format_taxi_result(dest_text, result, lang)
         else:

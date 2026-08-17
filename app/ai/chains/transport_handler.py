@@ -361,6 +361,7 @@ def _is_transit_fare_query(question: str) -> bool:
 
 _NAV_KEYWORDS = [
     "어떻게 가요", "어떻게 가", "어떻게 갈", "가려면",
+    "가는 길", "가는 방법", "가는 법", "이동 방법",
     "대중교통으로", "지하철로 가", "길찾기",
     "how to get to", "how do i get to", "directions to", "transit to",
     "take the subway to", "take the bus to",
@@ -368,6 +369,9 @@ _NAV_KEYWORDS = [
     "怎么去", "如何去", "坐地铁",
     "ไปยังไง", "เดินทางไป", "วิธีไป",
 ]
+
+# A에서 B까지 명시 패턴 — 교통 키워드 없이도 길찾기로 강제 분류
+_AB_ROUTE_RE = re.compile(r'\S+에서\s+.+?까지')
 
 # 부정/면제 맥락이면 길찾기 라우터 진입 금지 (예: "안가는 방법", "군대 면제")
 _NAV_NEGATION_RE = re.compile(
@@ -413,17 +417,35 @@ _NAV_I18N: dict[str, dict] = {
 }
 
 
+def _extract_nav_origin(question: str) -> str | None:
+    """'A에서 B까지' 패턴에서 출발지(A)를 추출한다."""
+    m = re.search(r'(.+?)\s*에서\s+', question)
+    if m:
+        origin = m.group(1).strip()
+        _non_origins = {"거기", "여기", "저기", "어디", "집", "학교", "회사"}
+        if len(origin) >= 2 and origin not in _non_origins:
+            return origin
+    return None
+
+
 def _is_navigation_query(question: str) -> bool:
     q = question.lower()
     if _NAV_NEGATION_RE.search(q):
         return False
+    # A에서 B까지 명시 패턴은 키워드 없어도 길찾기로 강제 분류
+    if _AB_ROUTE_RE.search(question):
+        return True
     return any(kw in q for kw in _NAV_KEYWORDS)
 
 
 def _extract_nav_dest(question: str) -> str:
+    # A에서 B까지 패턴: B(목적지)만 추출
+    m = re.search(r'에서\s+(.+?)\s*까지', question)
+    if m:
+        return m.group(1).strip()
     remove_nav = sorted([
-        "어떻게 가요", "어떻게 가", "어떻게 갈", "가는 법", "가는 방법", "가려면",
-        "대중교통으로", "지하철로 가", "버스로 가", "길찾기",
+        "어떻게 가요", "어떻게 가", "어떻게 갈", "가는 법", "가는 방법", "가는 길", "가려면",
+        "이동 방법", "대중교통으로", "지하철로 가", "버스로 가", "길찾기",
         "how to get to", "how do i get to", "how to go to", "directions to",
         "transit to", "take the subway to", "take the bus to",
         "行き方", "どうやって行く", "電車で行く",
@@ -437,6 +459,8 @@ def _extract_nav_dest(question: str) -> str:
 
 
 async def _build_nav_response(question: str, lat: float | None, lng: float | None, lang: str) -> str:
+    # A→B 패턴: 출발지·목적지 각각 추출 (명시 출발지가 GPS보다 최우선)
+    origin_text = _extract_nav_origin(question)
     dest_text = _extract_nav_dest(question)
     if not dest_text:
         return _NAV_I18N.get(lang, _NAV_I18N["en"])["no_dest"]
@@ -444,11 +468,28 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     dest_coords = await _geocode_place(dest_text)
     i18n = _NAV_I18N.get(lang, _NAV_I18N["en"])
 
-    if lat is not None and lng is not None and dest_coords:
+    # 출발지 좌표: 텍스트 명시 > GPS (명시된 출발지 최우선)
+    if origin_text:
+        origin_coords = await _geocode_place(origin_text)
+        if origin_coords is None and lat is not None and lng is not None:
+            origin_coords = (lat, lng)  # geocoding 실패 시 GPS fallback
+    elif lat is not None and lng is not None:
+        origin_coords = (lat, lng)
+    else:
+        origin_coords = None
+
+    if origin_coords and dest_coords:
         gmaps = (
             f"https://www.google.com/maps/dir/?api=1"
-            f"&origin={lat},{lng}"
+            f"&origin={origin_coords[0]},{origin_coords[1]}"
             f"&destination={dest_coords[0]},{dest_coords[1]}"
+            f"&travelmode=transit"
+        )
+    elif origin_coords:
+        gmaps = (
+            f"https://www.google.com/maps/dir/?api=1"
+            f"&origin={origin_coords[0]},{origin_coords[1]}"
+            f"&destination={quote(dest_text)}"
             f"&travelmode=transit"
         )
     elif dest_coords:
@@ -462,8 +503,11 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
 
     naver = f"https://map.naver.com/v5/search/{quote(dest_text)}"
 
+    # 타이틀: A → B 표시 (출발지 있을 때)
+    title_display = f"{origin_text} → {dest_text}" if origin_text else dest_text
+
     return (
-        f"**{i18n['title']} {dest_text}**\n"
+        f"**{i18n['title']} {title_display}**\n"
         f"_{i18n['summary']}_\n\n"
         f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n"
         f"_{i18n['tip']}_"
