@@ -182,7 +182,6 @@ export default function ChatInput({ onSend, disabled }: Props) {
               ref={fileInputRef}
               type="file"
               accept="image/*"
-              capture="environment"
               style={{ display: "none" }}
               onChange={handleFileChange}
             />
