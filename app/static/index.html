@@ -396,9 +396,16 @@ body {
     <div class="chips" id="chipsEtiq"></div>
   </div>
 
-  <div class="input-area">
-    <button class="cam-btn" onclick="Q('imgInput').click()" title="Scan menu">📷</button>
-    <input type="file" id="imgInput" accept="image/*" capture="environment" style="display:none" onchange="scanMenu(this)">
+  <div class="input-area" style="position:relative">
+    <div style="position:relative;flex-shrink:0">
+      <button class="cam-btn" onclick="toggleImgMenu()" title="이미지 첨부">📷</button>
+      <div id="imgMenu" style="display:none;position:absolute;bottom:calc(100% + 8px);left:0;background:var(--bg,#fff);border:1px solid #ddd;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.15);overflow:hidden;min-width:130px;z-index:99">
+        <label for="camInput" onclick="closeImgMenu()" style="display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;font-size:.875rem;border-bottom:1px solid #eee">📷 사진 찍기</label>
+        <label for="imgInput" onclick="closeImgMenu()" style="display:flex;align-items:center;gap:8px;padding:11px 14px;cursor:pointer;font-size:.875rem">🖼️ 보관함</label>
+      </div>
+    </div>
+    <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none" onchange="scanMenu(this)">
+    <input type="file" id="imgInput" accept="image/*" style="display:none" onchange="scanMenu(this)">
     <input class="input-field" id="inp" type="text"
       placeholder="Ask anything..."
       onkeydown="onKey(event)" />
@@ -489,6 +496,17 @@ body {
 </div>
 <script>
 const Q = id => document.getElementById(id);
+
+function toggleImgMenu() {
+  const m = Q('imgMenu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+function closeImgMenu() {
+  Q('imgMenu').style.display = 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.cam-btn') && !Q('imgMenu').contains(e.target)) closeImgMenu();
+});
 
 function updateStatusTime() {
   const el = document.getElementById('status-time');
@@ -1271,7 +1289,7 @@ async function askAI(question) {
 }
 
 function chip(type) {
-  if (type === 'menu') { Q('imgInput').click(); return; }
+  if (type === 'menu') { toggleImgMenu(); return; }
   if (QUESTION_SHEETS[type]) { openDrawer(type); return; }
   // etiquette chips (tip/drink/age) — send directly with canned fallback
   const d = DATA[type]; if (!d) return;
