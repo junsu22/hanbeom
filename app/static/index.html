@@ -1705,9 +1705,11 @@ function renderMenuCard(items) {
         </div>
         ${d.must_try ? '<span style="font-size:11px;background:#FFF3E8;color:#E07B2A;padding:2px 8px;border-radius:10px;font-weight:600;">⭐ Must try</span>' : ''}
       </div>
-      <div style="font-size:13px;font-weight:600;color:var(--or);margin-bottom:4px;">${d.name_english}${d.price ? ' · ' + d.price : ''}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+        <span style="font-size:13px;font-weight:600;color:var(--or);">${d.name_english}${d.price ? ' · ' + d.price : ''}</span>
+        ${d.description_korean ? `<button id="desc-toggle-${i}" onclick="toggleDescLang(${i})" style="font-size:10px;padding:1px 7px;border-radius:6px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt-2);cursor:pointer;line-height:1.6;flex-shrink:0;">KR</button>` : ''}
+      </div>
       <div style="margin-bottom:8px;">
-        ${d.description_korean ? `<div style="display:flex;justify-content:flex-end;margin-bottom:3px;"><button id="desc-toggle-${i}" onclick="toggleDescLang(${i})" style="font-size:10px;padding:1px 7px;border-radius:6px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt-2);cursor:pointer;line-height:1.6;">KR</button></div>` : ''}
         <div id="desc-en-${i}" style="font-size:12.5px;color:var(--txt-2);line-height:1.5;">${d.description}</div>
         <div id="desc-kr-${i}" style="font-size:12.5px;color:var(--txt-2);line-height:1.5;display:none;">${d.description_korean || ''}</div>
       </div>

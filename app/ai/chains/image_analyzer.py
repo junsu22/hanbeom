@@ -159,7 +159,7 @@ async def analyze_image(image_bytes: bytes, media_type: str = "image/jpeg", lang
     image_type = detect_resp.content.strip().upper()
 
     if image_type == "MENU":
-        result = await analyze_menu(image_bytes, media_type)
+        result = await analyze_menu(image_bytes, media_type, lang)
         return {"type": "menu", **result}
 
     llm_full = ChatAnthropic(

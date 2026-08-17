@@ -7,6 +7,13 @@ from langchain_core.messages import HumanMessage
 
 from app.config import settings
 
+_MENU_LANG_MAP = {
+    "ko": "Korean (한국어)", "kr": "Korean (한국어)",
+    "en": "English", "zh": "Chinese (中文)",
+    "ja": "Japanese (日本語)", "vi": "Vietnamese (Tiếng Việt)",
+    "th": "Thai (ภาษาไทย)",
+}
+
 MENU_ANALYZE_PROMPT = """You are HanBeom 🐯, a Korean culture expert helping foreigners understand Korean menus.
 
 Analyze this Korean menu image and return a JSON array of dishes you can see.
@@ -16,7 +23,7 @@ For each dish, return:
   "name_korean": "Korean name (한글)",
   "name_roman": "Romanization (e.g. Bibimbap)",
   "name_english": "English translation",
-  "description": "1-2 sentence friendly description in English",
+  "description": "1-2 sentence friendly description in the user's language (see LANGUAGE HARD RULE above)",
   "description_korean": "1-2 sentence friendly description in Korean (한국어)",
   "price": "price if visible, else null",
   "spicy": 0-3 (0=not spicy, 1=mild 🌶, 2=medium 🌶🌶, 3=hot 🌶🌶🌶),
@@ -62,8 +69,12 @@ Example output:
 ]"""
 
 
-async def analyze_menu(image_bytes: bytes, media_type: str = "image/jpeg") -> dict:
+async def analyze_menu(image_bytes: bytes, media_type: str = "image/jpeg", lang: str = "en") -> dict:
     """메뉴 이미지를 분석하여 구조화된 결과를 반환한다."""
+    lang_name = _MENU_LANG_MAP.get(lang, "English")
+    lang_rule = f'LANGUAGE HARD RULE: Write the "description" field in {lang_name}. Do NOT default to English unless English was requested. "description_korean" is always Korean (한국어).\n\n'
+    prompt = lang_rule + MENU_ANALYZE_PROMPT
+
     b64 = base64.standard_b64encode(image_bytes).decode("utf-8")
 
     llm = ChatAnthropic(
@@ -84,7 +95,7 @@ async def analyze_menu(image_bytes: bytes, media_type: str = "image/jpeg") -> di
         },
         {
             "type": "text",
-            "text": MENU_ANALYZE_PROMPT,
+            "text": prompt,
         },
     ])
 
