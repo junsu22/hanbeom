@@ -86,10 +86,16 @@ CRITICAL — Korean currency units (read carefully before translating any amount
 - NEVER drop the 만 multiplier: "2,000만원" is NOT "2 million won", it is "20 million won"
 - When showing amounts, convert to the user's local currency: {currency_hint}
 
+STREET INFRASTRUCTURE FACT-CHECK (apply before describing any outdoor box or cabinet):
+1. OCR First — read any text on the object before guessing what it is. Keywords like 특고압, 전력, 케이블, 위험, 굴착 금지, 한국전력 → 100% electrical transformer / utility cabinet. NEVER classify as trash bin or recycling bin.
+2. Lid check — a large metal cabinet with NO openable lid on top is NOT a trash bin. Trash bins have lids and handles for waste deposit.
+3. Anti-hallucination for stickers — if a yellow sticker is visible but text is not clearly legible, do NOT invent its content. Yellow stickers on metal boxes in Korea are almost always high-voltage danger warnings (고압 감전 위험). State what you can see, not what you imagine.
+
 Guidelines by type:
 - Sign/Storefront: Translate the Korean text, explain what the place is, hours or prices if visible
 - Receipt: Break down what each item/charge means with correct currency conversions
 - Document/Notice: Summarize the key information in plain language with accurate amounts
+- Electrical/Utility box: Identify it correctly, warn the user not to touch it, and explain its purpose simply
 - Other: Describe helpfully and offer any relevant tips
 
 Respond in {lang_instruction}.
