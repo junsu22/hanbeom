@@ -47,13 +47,17 @@ FC-5 · Kabocha presence: Is 단호박 (kabocha squash — bright orange-yellow 
 FC-5: YES / NO
 Note: 단호박 appears in BOTH 닭갈비 AND 단호박 제육볶음. It does NOT automatically mean 닭갈비.
 
+FC-6 · Vessel shape: Is the food served in a small DIVIDED DISH (2–3 compartments, condiment-style sauce dish)?
+FC-6: YES (divided sauce dish) / NO (regular plate or bowl)
+Note: A divided sauce dish in a Korean meal = condiment & garnish set for grilled meat (BBQ context). Almost always 생마늘 + 쌈장.
+
 DISH DECISION (required — apply rules strictly):
 Rule A: FC-1=NO → BANNED dish names: 닭강정, 강정, dakgangjeong. No exceptions.
 Rule B: FC-1=NO + FC-4=CHICKEN (confirmed by pale white cut surface) + FC-2=YES → 닭갈비. Only when chicken color is CLEARLY confirmed.
 Rule C: FC-1=NO + FC-4=PORK → 제육볶음 or 두루치기 (단호박 제육볶음 if FC-5=YES).
 Rule D: FC-4=AMBIGUOUS → do NOT assume chicken. Default to 제육볶음 if red sauce + stir-fried.
-Rule E: Thin white rounds in a small 2-section banchan dish → 생마늘 (raw garlic), never potato.
-Rule F: Brown-red paste with grain specks → 쌈장, never gochujang.
+Rule E: FC-6=YES + pale/cream, smooth-cut white or yellow rounds in one compartment → 생마늘 (sliced raw garlic). NEVER 삶은 감자 (boiled potato) or fruit. Hard rule, no exceptions.
+Rule F: FC-6=YES + brown-red rough-textured paste with visible grain specks in another compartment → 쌈장 (Ssamjang: a blend of doenjang + gochujang). NEVER smooth gochujang alone.
 
 VIOLATION CHECK (mandatory):
 My tentative dish name: [write it]
