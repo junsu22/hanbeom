@@ -382,36 +382,36 @@ _NAV_I18N: dict[str, dict] = {
     "en": {
         "title": "🗺️ Getting to",
         "summary": "Tap a button to open transit directions",
-        "google": "Google Maps", "kakao": "Kakao Maps",
-        "tip": "Kakao Maps gives accurate Korean transit routes 🇰🇷",
+        "google": "Google Maps", "naver": "Naver Maps",
+        "tip": "Naver Maps is recommended for Korean transit 🇰🇷",
         "no_dest": "📍 Where do you want to go? (e.g. 'how to get to Gyeongbokgung')",
     },
     "ko": {
         "title": "🗺️",
         "summary": "버튼을 눌러 지도 앱으로 바로 열어보세요",
-        "google": "구글 지도", "kakao": "카카오맵",
-        "tip": "한국에서는 카카오맵이 대중교통 경로를 더 정확하게 안내해요 🇰🇷",
+        "google": "구글 지도", "naver": "네이버 지도",
+        "tip": "한국 대중교통은 네이버 지도가 더 정확해요 🇰🇷",
         "no_dest": "📍 어디로 가시나요? (예: '경복궁 어떻게 가요')",
     },
     "ja": {
         "title": "🗺️",
         "summary": "ボタンをタップしてマップを開いてください",
-        "google": "Google マップ", "kakao": "カカオマップ",
-        "tip": "韓国では Kakao Maps の方が正確です 🇰🇷",
+        "google": "Google マップ", "naver": "Naver マップ",
+        "tip": "韓国の公共交通には Naver Maps がおすすめです 🇰🇷",
         "no_dest": "📍 どこへ行きますか？(例：「景福宮の行き方」)",
     },
     "zh": {
         "title": "🗺️ 前往",
         "summary": "点击按钮在地图中查看路线",
-        "google": "谷歌地图", "kakao": "Kakao地图",
-        "tip": "在韩国，Kakao地图的公共交通路线更准确 🇰🇷",
+        "google": "谷歌地图", "naver": "Naver地图",
+        "tip": "在韩国，Naver地图的公共交通路线更准确 🇰🇷",
         "no_dest": "📍 您要去哪里？(例如：「怎么去景福宫」)",
     },
     "th": {
         "title": "🗺️ เดินทางไป",
         "summary": "กดปุ่มเพื่อเปิดแผนที่และดูเส้นทาง",
-        "google": "Google Maps", "kakao": "Kakao Maps",
-        "tip": "Kakao Maps แม่นยำกว่าสำหรับระบบขนส่งเกาหลี 🇰🇷",
+        "google": "Google Maps", "naver": "Naver Maps",
+        "tip": "Naver Maps แนะนำสำหรับระบบขนส่งเกาหลี 🇰🇷",
         "no_dest": "📍 คุณต้องการไปที่ไหน? (เช่น 'วิธีไปคยองบกกุง')",
     },
 }
@@ -501,26 +501,25 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     else:
         gmaps = f"https://www.google.com/maps/dir/?api=1&destination={quote(dest_text)}&travelmode=transit"
 
-    # Kakao Maps 웹 길찾기 URL
-    # /link/route/ 는 앱 전용 딥링크 → 데스크탑 웹에서 404 발생
-    # 웹 호환 형식: ?sName=&sx=lng&sy=lat&eName=&ex=lng&ey=lat
-    # Kakao 좌표계: sx/ex = 경도(lng), sy/ey = 위도(lat)
+    # Naver Maps 웹 길찾기 URL
+    # 형식: /v5/directions?from={name}&fromX={lng}&fromY={lat}&to={name}&toX={lng}&toY={lat}&menu=route
+    # Naver 좌표계: X=경도(lng), Y=위도(lat)
     origin_label = origin_text or "현재 위치"
     if origin_coords and dest_coords:
-        kakao = (
-            f"https://map.kakao.com/"
-            f"?sName={quote(origin_label)}&sx={origin_coords[1]}&sy={origin_coords[0]}"
-            f"&eName={quote(dest_text)}&ex={dest_coords[1]}&ey={dest_coords[0]}"
+        naver = (
+            f"https://map.naver.com/v5/directions"
+            f"?from={quote(origin_label)}&fromX={origin_coords[1]}&fromY={origin_coords[0]}"
+            f"&to={quote(dest_text)}&toX={dest_coords[1]}&toY={dest_coords[0]}"
+            f"&menu=route"
         )
     elif dest_coords:
-        kakao = (
-            f"https://map.kakao.com/"
-            f"?eName={quote(dest_text)}&ex={dest_coords[1]}&ey={dest_coords[0]}"
+        naver = (
+            f"https://map.naver.com/v5/directions"
+            f"?to={quote(dest_text)}&toX={dest_coords[1]}&toY={dest_coords[0]}"
+            f"&menu=route"
         )
-    elif origin_text:
-        kakao = f"https://map.kakao.com/?sName={quote(origin_text)}&eName={quote(dest_text)}"
     else:
-        kakao = f"https://map.kakao.com/?eName={quote(dest_text)}"
+        naver = f"https://map.naver.com/v5/search/{quote(dest_text)}"
 
     # 타이틀: A → B 표시 (출발지 있을 때)
     title_display = f"{origin_text} → {dest_text}" if origin_text else dest_text
@@ -528,6 +527,6 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     return (
         f"**{i18n['title']} {title_display}**\n"
         f"_{i18n['summary']}_\n\n"
-        f"[{i18n['google']}]({gmaps})  [{i18n['kakao']}]({kakao})\n\n"
+        f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n"
         f"_{i18n['tip']}_"
     )
