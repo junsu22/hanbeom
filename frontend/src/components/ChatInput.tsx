@@ -31,8 +31,11 @@ async function compressImage(file: File): Promise<string> {
 export default function ChatInput({ onSend, disabled }: Props) {
   const [input, setInput] = useState("");
   const [imageData, setImageData] = useState<string | null>(null);
+  const [showMenu, setShowMenu] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -151,41 +154,101 @@ export default function ChatInput({ onSend, disabled }: Props) {
               padding: "10px 10px 10px 16px",
             }}
           >
-            {/* Gallery button */}
-            <button
-              onClick={() => galleryInputRef.current?.click()}
-              disabled={disabled}
-              aria-label="갤러리에서 선택"
-              title="갤러리에서 선택"
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 10,
-                background: "transparent",
-                border: "1px solid var(--border)",
-                color: imageData ? "var(--accent)" : "var(--text3)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                cursor: disabled ? "not-allowed" : "pointer",
-                flexShrink: 0,
-                transition: "color 0.15s, border-color 0.15s",
-              }}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
-            </button>
-            {/* Gallery input — no capture, iOS shows Photo Library + Browse */}
-            <input
-              ref={galleryInputRef}
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={handleFileChange}
-            />
+            {/* Image attach button + popup menu */}
+            <div style={{ position: "relative", flexShrink: 0 }}>
+              <button
+                ref={menuBtnRef}
+                onClick={() => !disabled && setShowMenu((v) => !v)}
+                disabled={disabled}
+                aria-label="이미지 첨부"
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  background: "transparent",
+                  border: "1px solid var(--border)",
+                  color: imageData ? "var(--accent)" : "var(--text3)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: disabled ? "not-allowed" : "pointer",
+                  transition: "color 0.15s, border-color 0.15s",
+                }}
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </button>
+
+              {/* Popup menu */}
+              {showMenu && (
+                <>
+                  {/* backdrop */}
+                  <div
+                    onClick={() => setShowMenu(false)}
+                    style={{ position: "fixed", inset: 0, zIndex: 99 }}
+                  />
+                  <div
+                    style={{
+                      position: "absolute",
+                      bottom: "calc(100% + 8px)",
+                      left: 0,
+                      zIndex: 100,
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 12,
+                      boxShadow: "0 4px 20px var(--shadow)",
+                      overflow: "hidden",
+                      minWidth: 140,
+                    }}
+                  >
+                    <button
+                      onClick={() => { setShowMenu(false); cameraInputRef.current?.click(); }}
+                      style={{
+                        width: "100%",
+                        padding: "11px 16px",
+                        background: "transparent",
+                        border: "none",
+                        borderBottom: "1px solid var(--border)",
+                        color: "var(--text)",
+                        fontSize: "0.875rem",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <span style={{ fontSize: 16 }}>📷</span> 사진 찍기
+                    </button>
+                    <button
+                      onClick={() => { setShowMenu(false); galleryInputRef.current?.click(); }}
+                      style={{
+                        width: "100%",
+                        padding: "11px 16px",
+                        background: "transparent",
+                        border: "none",
+                        color: "var(--text)",
+                        fontSize: "0.875rem",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
+                        cursor: "pointer",
+                        textAlign: "left",
+                      }}
+                    >
+                      <span style={{ fontSize: 16 }}>🖼️</span> 보관함
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {/* Hidden inputs */}
+              <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handleFileChange} />
+              <input ref={galleryInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileChange} />
+            </div>
 
             <textarea
               ref={textareaRef}
