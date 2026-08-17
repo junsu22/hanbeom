@@ -501,11 +501,23 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     else:
         gmaps = f"https://www.google.com/maps/dir/?api=1&destination={quote(dest_text)}&travelmode=transit"
 
-    # Kakao Maps 길찾기 URL — sName/eName으로 출발지·목적지 파라미터 전달 (검색 URL 아님)
-    if origin_text:
-        kakao = f"https://map.kakao.com/?sName={quote(origin_text)}&eName={quote(dest_text)}&map_type=route"
+    # Kakao Maps 길찾기 URL (공식 규격)
+    # 좌표 모두 있음 → /link/route/sp_lat,sp_lng,sp_name,ep_lat,ep_lng,ep_name
+    # 도착지 좌표만  → /link/to/ep_name,ep_lat,ep_lng
+    # 좌표 없음      → /?sName=&eName= fallback
+    origin_label = origin_text or "현재 위치"
+    if origin_coords and dest_coords:
+        kakao = (
+            f"https://map.kakao.com/link/route/"
+            f"{origin_coords[0]},{origin_coords[1]},{quote(origin_label)},"
+            f"{dest_coords[0]},{dest_coords[1]},{quote(dest_text)}"
+        )
+    elif dest_coords:
+        kakao = f"https://map.kakao.com/link/to/{quote(dest_text)},{dest_coords[0]},{dest_coords[1]}"
+    elif origin_text:
+        kakao = f"https://map.kakao.com/?sName={quote(origin_text)}&eName={quote(dest_text)}"
     else:
-        kakao = f"https://map.kakao.com/?eName={quote(dest_text)}&map_type=route"
+        kakao = f"https://map.kakao.com/?eName={quote(dest_text)}"
 
     # 타이틀: A → B 표시 (출발지 있을 때)
     title_display = f"{origin_text} → {dest_text}" if origin_text else dest_text
