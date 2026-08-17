@@ -33,6 +33,12 @@ Rules:
 - Return ONLY valid JSON array, no other text
 - If you cannot read the menu at all, return: {"error": "Cannot read menu clearly"}
 
+ANTI-HALLUCINATION for menu item names:
+- NEVER invent etymology by splitting brand names into fictional person names or word parts (e.g. "리카노" is NOT "리카도 + 카노", it is a branded 아메리카노 variant)
+- Korean café drinks ending in -카노 (e.g. 메가리카노, 아샷추카노) = brand-specific large-size Americano. Describe as "large-size Americano (아메리카노)" in name_english
+- If a menu name is a known Korean franchise item you do not recognize, state it plainly without guessing its linguistic origin
+- description must focus on ingredients and size only — never speculate about the word's etymology
+
 Example output:
 [
   {
