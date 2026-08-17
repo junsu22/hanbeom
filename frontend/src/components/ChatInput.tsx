@@ -181,7 +181,7 @@ export default function ChatInput({ onSend, disabled }: Props) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/gif,image/webp,image/heic,.jpg,.jpeg,.png,.gif,.webp,.heic"
               style={{ display: "none" }}
               onChange={handleFileChange}
             />
