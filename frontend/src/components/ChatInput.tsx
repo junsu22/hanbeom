@@ -204,50 +204,45 @@ export default function ChatInput({ onSend, disabled }: Props) {
                       minWidth: 140,
                     }}
                   >
-                    <button
-                      onClick={() => { setShowMenu(false); cameraInputRef.current?.click(); }}
+                    {/* label+htmlFor 방식 — iOS Safari에서 programmatic click 제한 우회 */}
+                    <label
+                      htmlFor="hb-camera-input"
+                      onClick={() => setShowMenu(false)}
                       style={{
-                        width: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 10,
                         padding: "11px 16px",
-                        background: "transparent",
-                        border: "none",
                         borderBottom: "1px solid var(--border)",
                         color: "var(--text)",
                         fontSize: "0.875rem",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 10,
                         cursor: "pointer",
-                        textAlign: "left",
                       }}
                     >
                       <span style={{ fontSize: 16 }}>📷</span> 사진 찍기
-                    </button>
-                    <button
-                      onClick={() => { setShowMenu(false); galleryInputRef.current?.click(); }}
+                    </label>
+                    <label
+                      htmlFor="hb-gallery-input"
+                      onClick={() => setShowMenu(false)}
                       style={{
-                        width: "100%",
-                        padding: "11px 16px",
-                        background: "transparent",
-                        border: "none",
-                        color: "var(--text)",
-                        fontSize: "0.875rem",
                         display: "flex",
                         alignItems: "center",
                         gap: 10,
+                        padding: "11px 16px",
+                        color: "var(--text)",
+                        fontSize: "0.875rem",
                         cursor: "pointer",
-                        textAlign: "left",
                       }}
                     >
                       <span style={{ fontSize: 16 }}>🖼️</span> 보관함
-                    </button>
+                    </label>
                   </div>
                 </>
               )}
 
-              {/* Hidden inputs */}
-              <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handleFileChange} />
-              <input ref={galleryInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileChange} />
+              {/* Hidden inputs — id로 label과 연결 */}
+              <input id="hb-camera-input" ref={cameraInputRef} type="file" accept="image/*" capture="environment" style={{ display: "none" }} onChange={handleFileChange} />
+              <input id="hb-gallery-input" ref={galleryInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileChange} />
             </div>
 
             <textarea
