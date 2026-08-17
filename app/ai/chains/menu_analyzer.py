@@ -39,6 +39,12 @@ ANTI-HALLUCINATION for menu item names:
 - If a menu name is a known Korean franchise item you do not recognize, state it plainly without guessing its linguistic origin
 - description must focus on ingredients and size only — never speculate about the word's etymology
 
+CONTEXTUAL OCR AUTO-CORRECTION (kiosk glare and reflection may distort characters):
+- If a menu item name makes no sense as food or drink, correct it using visually similar Korean characters before filling in name_korean
+- '골' NEVER appears in Korean café menus — if you read '골아메리카노', correct to '꿀아메리카노' (Honey Americano); glare turns ㄲ/꿀 into 골
+- '콜브루' → correct to '콜드브루(Cold Brew)'; '큐브라떼' misreads → verify as 큐브(Cube) latte or 콜드브루라떼
+- Always output the corrected name_korean; do not preserve the raw OCR error
+
 Example output:
 [
   {
