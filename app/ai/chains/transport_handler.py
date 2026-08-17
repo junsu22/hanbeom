@@ -501,19 +501,22 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     else:
         gmaps = f"https://www.google.com/maps/dir/?api=1&destination={quote(dest_text)}&travelmode=transit"
 
-    # Kakao Maps 길찾기 URL (공식 규격)
-    # 좌표 모두 있음 → /link/route/sp_lat,sp_lng,sp_name,ep_lat,ep_lng,ep_name
-    # 도착지 좌표만  → /link/to/ep_name,ep_lat,ep_lng
-    # 좌표 없음      → /?sName=&eName= fallback
+    # Kakao Maps 웹 길찾기 URL
+    # /link/route/ 는 앱 전용 딥링크 → 데스크탑 웹에서 404 발생
+    # 웹 호환 형식: ?sName=&sx=lng&sy=lat&eName=&ex=lng&ey=lat
+    # Kakao 좌표계: sx/ex = 경도(lng), sy/ey = 위도(lat)
     origin_label = origin_text or "현재 위치"
     if origin_coords and dest_coords:
         kakao = (
-            f"https://map.kakao.com/link/route/"
-            f"{origin_coords[0]},{origin_coords[1]},{quote(origin_label)},"
-            f"{dest_coords[0]},{dest_coords[1]},{quote(dest_text)}"
+            f"https://map.kakao.com/"
+            f"?sName={quote(origin_label)}&sx={origin_coords[1]}&sy={origin_coords[0]}"
+            f"&eName={quote(dest_text)}&ex={dest_coords[1]}&ey={dest_coords[0]}"
         )
     elif dest_coords:
-        kakao = f"https://map.kakao.com/link/to/{quote(dest_text)},{dest_coords[0]},{dest_coords[1]}"
+        kakao = (
+            f"https://map.kakao.com/"
+            f"?eName={quote(dest_text)}&ex={dest_coords[1]}&ey={dest_coords[0]}"
+        )
     elif origin_text:
         kakao = f"https://map.kakao.com/?sName={quote(origin_text)}&eName={quote(dest_text)}"
     else:
