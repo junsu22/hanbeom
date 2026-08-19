@@ -79,6 +79,11 @@ def _date_context(now: datetime) -> str:
     return f"{now.strftime('%B %d, %Y')} ({season} in Korea)"
 
 
+def _is_korea_coords(lat: float, lng: float) -> bool:
+    """한국 영역(제주~백두산 범위) 내 좌표인지 검증."""
+    return 33.0 <= lat <= 38.9 and 124.6 <= lng <= 130.9
+
+
 async def _get_location_context(lat: float, lng: float) -> str:
     now = _now_kst()
     date_str = _date_context(now)
@@ -126,8 +131,10 @@ async def chat(
     history = [t.model_dump() for t in request.conversation_history]
     _now = _now_kst()
     location_context = f"Today is {_date_context(_now)}, local time {_now.strftime('%H:%M')} KST (Seoul)."
-    if request.lat is not None and request.lng is not None:
-        location_context = await _get_location_context(request.lat, request.lng)
+    req_lat = request.lat if (request.lat is not None and request.lng is not None and _is_korea_coords(request.lat, request.lng)) else None
+    req_lng = request.lng if req_lat is not None else None
+    if req_lat is not None:
+        location_context = await _get_location_context(req_lat, req_lng)
     question = request.question
 
     # 가드레일: 욕설/부적절 입력 차단
@@ -147,8 +154,8 @@ async def chat(
         company_code=request.company_code,
         conversation_history=history,
         location_context=location_context,
-        lat=request.lat,
-        lng=request.lng,
+        lat=req_lat,
+        lng=req_lng,
     )
 
     is_no_result = detect_no_result(result["answer"])
@@ -216,8 +223,10 @@ async def chat_stream(
     user_id = user.id if user else None
     _now = _now_kst()
     location_context = f"Today is {_date_context(_now)}, local time {_now.strftime('%H:%M')} KST (Seoul)."
-    if request.lat is not None and request.lng is not None:
-        location_context = await _get_location_context(request.lat, request.lng)
+    req_lat = request.lat if (request.lat is not None and request.lng is not None and _is_korea_coords(request.lat, request.lng)) else None
+    req_lng = request.lng if req_lat is not None else None
+    if req_lat is not None:
+        location_context = await _get_location_context(req_lat, req_lng)
 
     stream_question = request.question
 
@@ -240,8 +249,8 @@ async def chat_stream(
                 company_code=request.company_code,
                 conversation_history=history,
                 location_context=location_context,
-                lat=request.lat,
-                lng=request.lng,
+                lat=req_lat,
+                lng=req_lng,
             ):
                 # intent 메타데이터 수신
                 if isinstance(chunk, dict) and "__intent__" in chunk:

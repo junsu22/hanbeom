@@ -36,6 +36,10 @@ _LOCATION_KEYWORDS = [
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
     "약국", "편의점", "병원", "마트", "슈퍼", "은행", "ATM", "주유소",
     "pharmacy", "convenience store", "hospital", "supermarket", "bank",
+    # 의료 전문과
+    "치과", "안과", "피부과", "이비인후과", "정형외과", "내과", "소아과",
+    "산부인과", "비뇨기과", "신경과", "정신과", "한의원", "의원", "클리닉",
+    "dentist", "dental", "clinic", "dermatology", "ophthalmology",
     # 특수 업종·장소 추천 (샵·가게·시설류)
     "샵", "가게", "상점", "업소", "가자", "갈만한",
     "shop", "store", "center", "센터",
