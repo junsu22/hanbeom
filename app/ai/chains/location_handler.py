@@ -334,7 +334,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         if not cat_code:
             _FOOD_QUERY_KW = {"맛집", "식당", "음식점", "레스토랑", "술집", "포장마차", "먹을",
                               "카페", "커피", "restaurant", "food", "cafe", "coffee"}
-            if not any(kw in query.lower() for kw in _FOOD_QUERY_KW):
+            q_lower = query.lower()
+            is_food_query = (any(kw in q_lower for kw in _FOOD_QUERY_KW)
+                             or any(ft in q_lower for ft in _FOOD_TERMS))
+            if not is_food_query:
                 docs = [d for d in docs if d.get("category_group_code") not in ("FD6", "CE7")]
         if not docs:
             return ""
