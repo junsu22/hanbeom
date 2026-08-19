@@ -154,6 +154,10 @@ _FOOD_TERMS = {
     "아이스크림", "빙수", "타코", "부리또", "커리", "burger", "pizza",
     "hamburger", "chicken", "sushi", "steak", "pasta", "sandwich", "ramen",
     "noodle", "rice", "bbq", "grill",
+    # 요리 종류 (일식집·중식당 등 XX집/XX당 패턴 포함)
+    "일식", "중식", "한식", "양식", "분식", "해산물", "해물", "육류",
+    "태국", "인도", "베트남", "멕시코", "이탈리아", "프랑스", "스페인",
+    "japanese", "chinese", "korean food", "western food", "thai", "indian", "vietnamese",
 }
 
 _PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요",
