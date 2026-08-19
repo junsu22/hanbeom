@@ -43,7 +43,8 @@ _LOCATION_KEYWORDS = [
     # 생활 편의시설
     "문구점", "문구", "서점", "책방", "꽃집", "화원", "세탁소", "미용실", "이발소",
     "사진관", "인쇄소", "복사", "안경점", "안경", "신발", "옷가게", "의류",
-    "대리점", "통신사", "stationery", "bookstore", "laundry", "hair salon", "barbershop",
+    "대리점", "통신사", "수선집", "수선실", "수선", "세탁", "repair", "alteration",
+    "stationery", "bookstore", "laundry", "hair salon", "barbershop",
     # 공공기관
     "시청", "구청", "동사무소", "주민센터", "경찰서", "소방서", "우체국",
     "출입국", "immigration", "city hall", "police station", "post office",
