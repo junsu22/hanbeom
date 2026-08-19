@@ -75,6 +75,7 @@ _REQUEST_VERBS = [
     "추천해줘요", "추천해줘", "추천해주세요",
     "찾아줘요", "찾아줘", "찾아주세요",
     "어디야", "어디 있어", "어디있어", "어디로", "어디에", "있어?", "있나요", "알려줄래",
+    "가는길", "가는 길", "오는길", "가려면", "가려고",
     "where is", "where's", "how do i get to", "how to get to",
     "recommend me", "recommend", "suggest", "find me", "show me",
     "where can i find", "where can i get", "i want", "i need",
