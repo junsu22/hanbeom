@@ -538,11 +538,11 @@ let gpsLocation = (() => {
   return null;
 })();
 
-function tryGetGPS(ms = 1500) {
-  if (gpsLocation) return Promise.resolve(gpsLocation);
-  if (!navigator.geolocation) return Promise.resolve(null);
+function tryGetGPS(ms = 2000) {
+  if (!navigator.geolocation) return Promise.resolve(gpsLocation || null);
   return new Promise(resolve => {
-    const t = setTimeout(() => resolve(null), ms);
+    // 항상 새로 시도 — 탭 전환 후 iOS 권한 만료 대응
+    const t = setTimeout(() => resolve(gpsLocation || null), ms);
     navigator.geolocation.getCurrentPosition(
       pos => {
         clearTimeout(t);
@@ -550,8 +550,8 @@ function tryGetGPS(ms = 1500) {
         try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
         resolve(gpsLocation);
       },
-      () => { clearTimeout(t); resolve(null); },
-      { enableHighAccuracy: true, timeout: ms, maximumAge: 10000 }
+      () => { clearTimeout(t); resolve(gpsLocation || null); },
+      { enableHighAccuracy: true, timeout: ms, maximumAge: 5000 }
     );
   });
 }
