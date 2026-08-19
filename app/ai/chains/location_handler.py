@@ -44,6 +44,9 @@ _LOCATION_KEYWORDS = [
     "문구점", "문구", "서점", "책방", "꽃집", "화원", "세탁소", "미용실", "이발소",
     "사진관", "인쇄소", "복사", "안경점", "안경", "신발", "옷가게", "의류",
     "대리점", "통신사", "stationery", "bookstore", "laundry", "hair salon", "barbershop",
+    # 공공기관
+    "시청", "구청", "동사무소", "주민센터", "경찰서", "소방서", "우체국",
+    "출입국", "immigration", "city hall", "police station", "post office",
     # 브랜드·체인점 (가장 가까운 지점 검색)
     "아트박스", "다이소", "올리브영", "artbox", "daiso",
     "CGV", "cgv", "롯데시네마", "메가박스", "영화관", "cinema", "movie theater",
@@ -67,7 +70,8 @@ _REQUEST_VERBS = [
     "알려줘요", "알려줘", "알려주세요",
     "추천해줘요", "추천해줘", "추천해주세요",
     "찾아줘요", "찾아줘", "찾아주세요",
-    "어디야", "어디 있어", "있어?", "있나요", "알려줄래",
+    "어디야", "어디 있어", "어디있어", "어디로", "어디에", "있어?", "있나요", "알려줄래",
+    "where is", "where's", "how do i get to", "how to get to",
     "recommend me", "recommend", "suggest", "find me", "show me",
     "where can i find", "where can i get", "i want", "i need",
     "can you find", "please find", "looking for",
