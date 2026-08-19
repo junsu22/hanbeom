@@ -235,7 +235,7 @@ def _extract_nearby_place(question: str) -> str | None:
     candidate_lower = candidate.lower()
     if (candidate_lower in _KAKAO_CATEGORY_MAP
             or candidate_lower in {kw.lower() for kw in _LOCATION_KEYWORDS}
-            or candidate_lower in _FOOD_TERMS):
+            or any(ft in candidate_lower for ft in _FOOD_TERMS)):
         return None
     return candidate
 
