@@ -84,16 +84,59 @@ _REQUEST_VERBS = [
 _LOCATION_MODIFIERS = ["근처", "근차", "근쳐", "금처", "주변", "인근", "가까운", "nearby", "near me", "near here", "around here", "close to me"]
 
 _KAKAO_CATEGORY_MAP = {
+    # FD6: 음식점
     "맛집": "FD6", "식당": "FD6", "음식점": "FD6", "레스토랑": "FD6",
-    "술집": "FD6", "포장마차": "FD6", "치킨": "FD6", "피자": "FD6",
+    "술집": "FD6", "포장마차": "FD6", "치킨집": "FD6", "피자집": "FD6",
+    "고깃집": "FD6", "삼겹살": "FD6", "갈비집": "FD6",
+    "냉면집": "FD6", "국밥집": "FD6", "분식집": "FD6",
+    "restaurant": "FD6", "food": "FD6", "bbq": "FD6",
+    # CE7: 카페
     "카페": "CE7", "커피": "CE7", "coffee": "CE7", "cafe": "CE7",
-    "restaurant": "FD6", "food": "FD6",
+    "디저트카페": "CE7", "빙수": "CE7",
+    # PM9: 약국
     "약국": "PM9", "pharmacy": "PM9",
+    # CS2: 편의점
     "편의점": "CS2", "convenience store": "CS2",
-    "병원": "HP8", "hospital": "HP8",
-    "마트": "MT1", "슈퍼": "MT1", "supermarket": "MT1",
+    # HP8: 병원·의원 (치과·안과 등 모든 전문과 포함)
+    "병원": "HP8", "의원": "HP8", "한의원": "HP8", "클리닉": "HP8",
+    "치과": "HP8", "안과": "HP8", "피부과": "HP8", "이비인후과": "HP8",
+    "정형외과": "HP8", "내과": "HP8", "소아과": "HP8",
+    "산부인과": "HP8", "비뇨기과": "HP8", "신경과": "HP8", "정신과": "HP8",
+    "hospital": "HP8", "dental": "HP8", "dentist": "HP8",
+    # MT1: 대형마트
+    "마트": "MT1", "슈퍼": "MT1", "대형마트": "MT1",
+    "supermarket": "MT1", "mart": "MT1",
+    # BK9: 은행·ATM
     "은행": "BK9", "bank": "BK9", "ATM": "BK9",
-    "주유소": "OL7",
+    # OL7: 주유소·충전소
+    "주유소": "OL7", "충전소": "OL7", "gas station": "OL7",
+    # AC5: 학원
+    "학원": "AC5", "academy": "AC5",
+    # PK6: 주차장
+    "주차장": "PK6", "주차": "PK6", "parking": "PK6",
+    # SW8: 지하철역
+    "지하철역": "SW8", "지하철": "SW8", "subway": "SW8", "metro": "SW8",
+    # CT1: 문화시설 (영화관·미술관·박물관·도서관)
+    "영화관": "CT1", "cgv": "CT1", "롯데시네마": "CT1", "메가박스": "CT1",
+    "cinema": "CT1", "movie theater": "CT1",
+    "미술관": "CT1", "박물관": "CT1", "도서관": "CT1",
+    "museum": "CT1", "gallery": "CT1", "library": "CT1",
+    # AG2: 부동산 중개업소
+    "부동산": "AG2", "공인중개사": "AG2", "중개사": "AG2", "real estate": "AG2",
+    # PO3: 공공기관
+    "시청": "PO3", "구청": "PO3", "동사무소": "PO3", "주민센터": "PO3",
+    "경찰서": "PO3", "소방서": "PO3", "우체국": "PO3",
+    "정부청사": "PO3", "법원": "PO3", "검찰청": "PO3", "세무서": "PO3",
+    "고용센터": "PO3", "보건소": "PO3", "출입국": "PO3",
+    "city hall": "PO3", "police station": "PO3", "post office": "PO3", "immigration": "PO3",
+    # AT4: 관광명소
+    "관광지": "AT4", "명소": "AT4", "관광명소": "AT4",
+    "tourist": "AT4", "attraction": "AT4",
+    # AD5: 숙박
+    "호텔": "AD5", "모텔": "AD5", "게스트하우스": "AD5",
+    "여관": "AD5", "민박": "AD5", "펜션": "AD5",
+    "hotel": "AD5", "motel": "AD5", "hostel": "AD5",
+    "accommodation": "AD5", "guesthouse": "AD5",
 }
 
 _LOCATION_I18N: dict[str, dict] = {
