@@ -134,6 +134,17 @@ _LABEL_I18N: dict[str, dict] = {
     "vi": {"addr": "Địa chỉ", "phone": "SĐT", "map": "KakaoMap"},
 }
 
+_FOOD_TERMS = {
+    "햄버거", "버거", "피자", "치킨", "삼겹살", "족발", "보쌈", "갈비", "불고기",
+    "냉면", "국밥", "떡볶이", "짜장면", "짬뽕", "라면", "김밥", "순대", "곱창",
+    "초밥", "스시", "파스타", "스테이크", "샌드위치", "돈까스", "쌀국수", "칼국수",
+    "만두", "샤브샤브", "우동", "소바", "라멘", "비빔밥", "덮밥", "정식", "찌개",
+    "탕", "구이", "볶음", "튀김", "전골", "도시락", "빵", "케이크", "디저트",
+    "아이스크림", "빙수", "타코", "부리또", "커리", "burger", "pizza",
+    "hamburger", "chicken", "sushi", "steak", "pasta", "sandwich", "ramen",
+    "noodle", "rice", "bbq", "grill",
+}
+
 _PLACE_STRIP_PARTICLES = ["은요", "는요", "이요", "있어요", "있나요", "있어", "에서", "에", "요",
                           "놀러가려는데", "놀러가는데", "가려는데", "가는데", "갈건데", "갈거야"]
 _NON_PLACE_ROOTS = {
@@ -217,7 +228,16 @@ def _extract_nearby_place(question: str) -> str | None:
         if re.search(r"(?:줘|해|주세|세요)$", root):
             continue
         words.append(w)
-    return words[0] if words else None
+    if not words:
+        return None
+    candidate = words[0]
+    # 음식·카테고리 키워드 자체는 장소명이 아님 (e.g. "햄버거", "카페", "맛집")
+    candidate_lower = candidate.lower()
+    if (candidate_lower in _KAKAO_CATEGORY_MAP
+            or candidate_lower in {kw.lower() for kw in _LOCATION_KEYWORDS}
+            or candidate_lower in _FOOD_TERMS):
+        return None
+    return candidate
 
 
 async def _geocode_place(place: str) -> tuple[float, float] | None:
