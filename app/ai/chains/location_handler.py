@@ -45,10 +45,11 @@ _LOCATION_KEYWORDS = [
     "사진관", "인쇄소", "복사", "안경점", "안경", "신발", "옷가게", "의류",
     "대리점", "통신사", "수선집", "수선실", "수선", "세탁", "repair", "alteration",
     "stationery", "bookstore", "laundry", "hair salon", "barbershop",
-    # 공공기관 · 부동산
+    # 공공기관 · 부동산 · 교통시설
     "시청", "구청", "동사무소", "주민센터", "경찰서", "소방서", "우체국",
     "출입국", "immigration", "city hall", "police station", "post office",
     "부동산", "공인중개사", "중개사", "real estate",
+    "공항", "기차역", "버스터미널", "터미널", "고속버스", "airport", "train station", "bus terminal",
     # 브랜드·체인점 (가장 가까운 지점 검색)
     "아트박스", "다이소", "올리브영", "artbox", "daiso",
     "CGV", "cgv", "롯데시네마", "메가박스", "영화관", "cinema", "movie theater",
