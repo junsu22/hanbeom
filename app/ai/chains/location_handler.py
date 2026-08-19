@@ -47,6 +47,7 @@ _LOCATION_KEYWORDS = [
     "stationery", "bookstore", "laundry", "hair salon", "barbershop",
     # 공공기관 · 부동산 · 교통시설
     "시청", "구청", "동사무소", "주민센터", "경찰서", "소방서", "우체국",
+    "정부청사", "법원", "검찰청", "세무서", "고용센터", "보건소",
     "출입국", "immigration", "city hall", "police station", "post office",
     "부동산", "공인중개사", "중개사", "real estate",
     "공항", "기차역", "버스터미널", "터미널", "고속버스", "airport", "train station", "bus terminal",
