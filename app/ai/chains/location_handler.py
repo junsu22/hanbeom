@@ -65,7 +65,7 @@ _REQUEST_VERBS = [
     "where can i find", "where can i get", "i want", "i need",
     "can you find", "please find", "looking for",
 ]
-_LOCATION_MODIFIERS = ["근처", "주변", "인근", "가까운", "nearby", "near me", "near here", "around here", "close to me"]
+_LOCATION_MODIFIERS = ["근처", "근차", "근쳐", "금처", "주변", "인근", "가까운", "nearby", "near me", "near here", "around here", "close to me"]
 
 _KAKAO_CATEGORY_MAP = {
     "맛집": "FD6", "식당": "FD6", "음식점": "FD6", "레스토랑": "FD6",
