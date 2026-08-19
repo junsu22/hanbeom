@@ -148,7 +148,7 @@ async def run_rag(
         else:
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
-        if not kakao_query or len(kakao_query) <= 2:
+        if not kakao_query:
             kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
@@ -331,7 +331,7 @@ async def run_rag_stream(
         else:
             search_lat, search_lng = lat, lng
         kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
-        if not kakao_query or len(kakao_query) <= 2:
+        if not kakao_query:
             kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
