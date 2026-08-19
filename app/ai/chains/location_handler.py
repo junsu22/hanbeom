@@ -43,7 +43,7 @@ _LOCATION_KEYWORDS = [
     # 생활 편의시설
     "문구점", "문구", "서점", "책방", "꽃집", "화원", "세탁소", "미용실", "이발소",
     "사진관", "인쇄소", "복사", "안경점", "안경", "신발", "옷가게", "의류",
-    "stationery", "bookstore", "laundry", "hair salon", "barbershop",
+    "대리점", "통신사", "stationery", "bookstore", "laundry", "hair salon", "barbershop",
     # 특수 업종·장소 추천 (샵·가게·시설류)
     "샵", "가게", "상점", "업소", "가자", "갈만한",
     "shop", "store", "center", "센터",
