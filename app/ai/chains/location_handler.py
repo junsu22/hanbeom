@@ -185,12 +185,12 @@ _LOCATION_I18N: dict[str, dict] = {
 }
 
 _LABEL_I18N: dict[str, dict] = {
-    "ko": {"addr": "주소", "phone": "전화", "map": "카카오맵"},
-    "en": {"addr": "Address", "phone": "Phone", "map": "KakaoMap"},
-    "ja": {"addr": "住所", "phone": "電話", "map": "KakaoMap"},
-    "zh": {"addr": "地址", "phone": "电话", "map": "KakaoMap"},
-    "th": {"addr": "ที่อยู่", "phone": "โทร", "map": "KakaoMap"},
-    "vi": {"addr": "Địa chỉ", "phone": "SĐT", "map": "KakaoMap"},
+    "ko": {"addr": "주소", "phone": "전화", "map": "카카오맵", "nav": "길찾기"},
+    "en": {"addr": "Address", "phone": "Phone", "map": "KakaoMap", "nav": "Directions"},
+    "ja": {"addr": "住所", "phone": "電話", "map": "KakaoMap", "nav": "ルート案内"},
+    "zh": {"addr": "地址", "phone": "电话", "map": "KakaoMap", "nav": "导航"},
+    "th": {"addr": "ที่อยู่", "phone": "โทร", "map": "KakaoMap", "nav": "นำทาง"},
+    "vi": {"addr": "Địa chỉ", "phone": "SĐT", "map": "KakaoMap", "nav": "Chỉ đường"},
 }
 
 _FOOD_TERMS = {
@@ -403,6 +403,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                 line += f"\n  {labels['phone']}: {phone}"
             if url:
                 line += f"\n  {labels['map']}: {url}"
+            if d.get("y") and d.get("x"):
+                from urllib.parse import quote as _url_quote
+                nav_url = f"https://map.kakao.com/link/to/{_url_quote(name)},{d['y']},{d['x']}"
+                line += f"\n  🗺️ [{labels['nav']}]({nav_url})"
             lines.append(line)
             if d.get("y") and d.get("x"):
                 place_data.append({
