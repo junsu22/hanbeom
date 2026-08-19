@@ -551,7 +551,7 @@ function tryGetGPS(ms = 1500) {
         resolve(gpsLocation);
       },
       () => { clearTimeout(t); resolve(null); },
-      { enableHighAccuracy: false, timeout: ms, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: ms, maximumAge: 10000 }
     );
   });
 }
@@ -562,7 +562,7 @@ function initGPS() {
     gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
   };
-  navigator.geolocation.getCurrentPosition(onPos, () => {}, { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 });
+  navigator.geolocation.getCurrentPosition(onPos, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
   navigator.geolocation.watchPosition(
     onPos,
     err => {
@@ -571,7 +571,7 @@ function initGPS() {
         showToast('📍 Enable location in browser settings for nearby search.');
       }
     },
-    { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
   );
 }
 
