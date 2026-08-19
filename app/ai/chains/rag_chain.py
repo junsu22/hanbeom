@@ -142,14 +142,17 @@ async def run_rag(
         lang = _detect_lang(clean_q)
         i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
         nearby_place = _extract_nearby_place(clean_q) if lang == "ko" else None
+        kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
+        if not kakao_query:
+            kakao_query = i18n_loc["fallback_kw"]
+        # nearby_place가 검색어와 같으면 위치 접두사가 아닌 검색어 자체 (오타 포함)
+        if nearby_place and nearby_place == kakao_query:
+            nearby_place = None
         if nearby_place:
             coords = await _geocode_place(nearby_place)
             search_lat, search_lng = coords if coords else (lat, lng)
         else:
             search_lat, search_lng = lat, lng
-        kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
-        if not kakao_query:
-            kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
             header_kw = _extract_header_keyword(clean_q)
@@ -325,14 +328,17 @@ async def run_rag_stream(
         lang = _detect_lang(clean_q)
         i18n_loc = _LOCATION_I18N.get(lang, _LOCATION_I18N["en"])
         nearby_place = _extract_nearby_place(clean_q) if lang == "ko" else None
+        kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
+        if not kakao_query:
+            kakao_query = i18n_loc["fallback_kw"]
+        # nearby_place가 검색어와 같으면 위치 접두사가 아닌 검색어 자체 (오타 포함)
+        if nearby_place and nearby_place == kakao_query:
+            nearby_place = None
         if nearby_place:
             coords = await _geocode_place(nearby_place)
             search_lat, search_lng = coords if coords else (lat, lng)
         else:
             search_lat, search_lng = lat, lng
-        kakao_query = _clean_kakao_query(clean_q, strip_location_modifiers=True)
-        if not kakao_query:
-            kakao_query = i18n_loc["fallback_kw"]
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
             header_kw = _extract_header_keyword(clean_q)
