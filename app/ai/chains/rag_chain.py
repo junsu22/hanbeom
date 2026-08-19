@@ -156,7 +156,7 @@ async def run_rag(
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
             header_kw = _extract_header_keyword(clean_q)
-            if nearby_place:
+            if nearby_place and nearby_place != header_kw:
                 display = f"{nearby_place} {i18n_loc['near']} {header_kw}"
                 note = f"_({i18n_loc['dist_note'].format(place=nearby_place)})_\n\n"
             else:
@@ -342,7 +342,7 @@ async def run_rag_stream(
         kakao_results = await _search_kakao_places(kakao_query, lat=search_lat, lng=search_lng, lang=lang)
         if kakao_results:
             header_kw = _extract_header_keyword(clean_q)
-            if nearby_place:
+            if nearby_place and nearby_place != header_kw:
                 display = f"{nearby_place} {i18n_loc['near']} {header_kw}"
                 note = f"_({i18n_loc['dist_note'].format(place=nearby_place)})_\n\n"
             else:
