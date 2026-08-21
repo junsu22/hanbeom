@@ -67,6 +67,7 @@ body {
   width:46px;height:46px;background:var(--or-lt);border-radius:50%;
   display:flex;align-items:center;justify-content:center;
   font-size:26px;flex-shrink:0;border:2px solid rgba(255,255,255,.15);
+  user-select:none;-webkit-user-select:none;
 }
 .hdr-info { flex:1; }
 .hdr-name { color:#fff;font-size:17px;font-weight:700;letter-spacing:-.4px; }
@@ -375,7 +376,7 @@ body {
   </div>
 
   <div class="chat-header">
-    <div class="hdr-avatar"><img src="/static/character.png" alt="한범이"></div>
+    <div class="hdr-avatar"><img src="/static/character.png" alt="한범이" draggable="false"></div>
     <div class="hdr-info">
       <div class="hdr-name">한범이</div>
       <div class="hdr-sub"><span class="online"></span>Korea AI Friend · 온라인</div>
