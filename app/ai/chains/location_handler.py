@@ -33,6 +33,7 @@ def _detect_lang(text: str) -> str:
 
 _LOCATION_KEYWORDS = [
     "맛집", "카페", "음식점", "술집", "근처",
+    "막창", "곱창", "대창", "항정살", "막창집", "곱창집",
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
     "약국", "편의점", "병원", "마트", "슈퍼", "은행", "ATM", "주유소",
     "pharmacy", "convenience store", "hospital", "supermarket", "bank",
@@ -89,6 +90,8 @@ _KAKAO_CATEGORY_MAP = {
     "맛집": "FD6", "식당": "FD6", "음식점": "FD6", "레스토랑": "FD6",
     "술집": "FD6", "포장마차": "FD6", "치킨집": "FD6", "피자집": "FD6",
     "고깃집": "FD6", "삼겹살": "FD6", "갈비집": "FD6",
+    "곱창": "FD6", "막창": "FD6", "대창": "FD6", "항정살": "FD6",
+    "곱창집": "FD6", "막창집": "FD6", "내장": "FD6",
     "냉면집": "FD6", "국밥집": "FD6", "분식집": "FD6",
     "restaurant": "FD6", "food": "FD6", "bbq": "FD6",
     # CE7: 카페
@@ -197,6 +200,7 @@ _LABEL_I18N: dict[str, dict] = {
 _FOOD_TERMS = {
     "햄버거", "버거", "피자", "치킨", "삼겹살", "족발", "보쌈", "갈비", "불고기",
     "냉면", "국밥", "떡볶이", "짜장면", "짬뽕", "라면", "김밥", "순대", "곱창",
+    "막창", "대창", "항정살", "소곱창", "돼지막창",
     "초밥", "스시", "파스타", "스테이크", "샌드위치", "돈까스", "쌀국수", "칼국수",
     "만두", "샤브샤브", "우동", "소바", "라멘", "비빔밥", "덮밥", "정식", "찌개",
     "탕", "구이", "볶음", "튀김", "전골", "도시락", "빵", "케이크", "디저트",
@@ -354,19 +358,24 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                 if docs:
                     break
         else:
-            params: dict = {"query": query, "size": 5}
-            if lat is not None and lng is not None:
-                params["x"] = lng
-                params["y"] = lat
-                params["radius"] = 2000
-                params["sort"] = "distance"
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.get(
-                    _KAKAO_API_URL,
-                    params=params,
-                    headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
-                )
-            docs = resp.json().get("documents", [])
+            docs = []
+            radii = (1000, 2000) if (lat is not None and lng is not None) else (0,)
+            for radius in radii:
+                params: dict = {"query": query, "size": 5}
+                if lat is not None and lng is not None:
+                    params["x"] = lng
+                    params["y"] = lat
+                    params["radius"] = radius
+                    params["sort"] = "distance"
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.get(
+                        _KAKAO_API_URL,
+                        params=params,
+                        headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+                    )
+                docs = resp.json().get("documents", [])
+                if docs:
+                    break
 
         if not docs:
             return ""
@@ -396,7 +405,11 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             phone = d.get("phone", "")
             url = d.get("place_url", "").replace("http://", "https://")
             dist = d.get("distance", "")
-            dist_str = f" — {dist}m" if dist else ""
+            if dist:
+                dist_int = int(dist)
+                dist_str = f" — {dist_int / 1000:.1f}km" if dist_int >= 1000 else f" — {dist_int}m"
+            else:
+                dist_str = ""
             cat_str = f" ({cat})" if cat else ""
             labels = _LABEL_I18N.get(lang, _LABEL_I18N["en"])
             line = f"- {name}{dist_str}{cat_str}\n  {labels['addr']}: {addr}"
