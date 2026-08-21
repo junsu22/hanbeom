@@ -63,6 +63,7 @@ _LOCATION_KEYWORDS = [
     "렌탈", "rental", "체험", "투어", "tour",
 ]
 _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명",
+                   "어떻게", "이용", "절차", "사용법", "이용법",
                    "what is", "how to", "how do i", "why", "what does", "order food"]
 
 _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
