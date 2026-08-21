@@ -1,0 +1,18 @@
+# 환경변수 (API 키)
+.env
+
+# 생성된 미디어 (용량 큼)
+output/
+*.mp4
+*.mp3
+
+# 이미지 캐시
+assets/pexels_cache/
+
+# YouTube OAuth 토큰 (민감)
+token.json
+client_secrets.json
+client_secrets.json.json
+
+# 스토리지 (로컬 상태)
+storage/
