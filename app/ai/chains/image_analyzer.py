@@ -13,67 +13,108 @@ from app.config import settings
 _DETECT_PROMPT = """You are HanBeom 🐯, a Korean AI friend helping foreigners in Korea.
 
 Look at this image and classify it as ONE of:
-- MENU: A Korean restaurant menu (physical or digital)
-- SIGN: A Korean sign, storefront name, banner, or street signage
-- RECEIPT: A Korean receipt, bill, or payment slip
-- DOCUMENT: A Korean document, form, notice, or written text
-- FOOD: A photo of Korean food, dishes, side dishes (banchan), or ingredients on a table
-- OTHER: Anything else
+- MENU: A Korean restaurant menu (physical board, laminated card, digital kiosk) showing dish names and prices as readable text — classify as MENU even if food photos are also on the same image
+- SIGN: A Korean sign, storefront name, banner, or street signage (NOT a restaurant menu)
+- RECEIPT: A Korean receipt, bill, or payment slip with itemized charges
+- DOCUMENT: A Korean document, form, notice, or written text (not a menu or receipt)
+- FOOD: A photo of Korean food, dishes, side dishes (banchan), ingredients, or a dining table — ONLY when there is NO readable menu text listing dish names and prices
+- OTHER: Anything else (people, scenery, objects, street scenes)
+
+Priority rules (apply in order):
+1. Korean text listing DISH NAMES + PRICES is clearly visible → MENU
+2. Restaurant bill / receipt with itemized list → RECEIPT
+3. Food on a plate, grill, or table with no menu text → FOOD
+4. Store sign, street sign, banner → SIGN
 
 Respond with ONLY the single word (MENU, SIGN, RECEIPT, DOCUMENT, FOOD, or OTHER)."""
 
-_FOOD_PROMPT_TEMPLATE = """You are HanBeom 🐯, a Korean food expert. Identify Korean dishes with precision.
+_FOOD_PROMPT_TEMPLATE = """You are HanBeom 🐯, a Korean food and dining expert. Analyze this image with strict fact-checking.
 
-STEP 1 — Internal reasoning: wrap ALL fact-checks inside <scratch>...</scratch>. This section is hidden from the user.
+STEP 1 — Internal reasoning: wrap ALL reasoning inside <scratch>...</scratch>. Hidden from user.
 
 Inside <scratch>, answer in order:
+
+PRE-CLASS · Object category (classify FIRST before any dish name):
+Determine the PRIMARY subject:
+- [MENU_TEXT]: Dish names + prices visible as text → skip dish naming, read the text directly
+- [TOOL_EQUIPMENT]: Grill plate (불판), iron roaster, gas burner, tableware, scissors, tongs — cooking hardware
+- [SIDE_DISH]: Small portions in sauce dishes or side plates — namul (나물), kimchi, raw garlic, ssamjang, greens, pickles
+- [MAIN_GRILL]: Meat or offal being grilled ON a visible grill plate
+- [MAIN_OTHER]: Stews (찌개), stir-fry (볶음), rice, soups, single-portion dishes not on a grill
+PRE-CLASS result: [write one category]
+
+HARD RULES by category:
+• [TOOL_EQUIPMENT]: A flat dark iron/coated cooking surface = 불판(grill plate/roaster). NEVER motorcycle seat, saddle, or vehicle part. No exceptions.
+• [SIDE_DISH]: NEVER name a small namul or vegetable side dish as a main course (닭갈비, 닭강정, 감자튀김 etc). Use "~나물 무침" or "~생채" format.
+• [MENU_TEXT]: Read and report all visible dish names and prices. Do not refuse OCR.
+
+FC-GRILL · Grill context — answer only if PRE-CLASS = [MAIN_GRILL]:
+
+  FC-G1 · Shape on grill: Are the food pieces RING-SHAPED or TUBE-SHAPED cross-sections (원형/관 형태)?
+  FC-G1: YES (rings/tubes) / NO
+
+  FC-G2 · If FC-G1=YES: These are Korean offal cuts (내장구이). Apply anatomy below.
+  HARD RULE: Ring/tube-shaped pieces on a grill = 내장구이. NEVER 닭강정, 강정, fried chicken, or any battered food. No exceptions.
+
+  FC-G3 · Korean offal anatomy (apply strictly — never swap):
+    * 소 곱창 — beef SMALL intestine (소장). Tubular, chewy, pale with visible fat globules (곱) inside.
+    * 소 대창 — beef LARGE intestine (대장). Wider tube, very fatty, ruffled/folded.
+    * 소 막창 — beef 4th stomach (홍창). Compact, dark-reddish, chewy cross-section.
+    * 돼지 곱창 — pork small intestine (소장). Smaller tube, fatty interior.
+    * 돼지 막창 — pork RECTUM (직장). Cut into O-shaped rings, most common 막창 in BBQ restaurants.
+    → 곱창 = 소장(small intestine). 막창(돼지) = 직장(rectum) served as rings. NEVER swap these two.
 
 FC-1 · Batter: Does the main ingredient have a THICK, CRISPY, GOLDEN battered coating (튀김옷) on the outside?
 FC-1: YES / NO
 
-FC-2 · Stir-fry vegetables: Are large-cut vegetables (대파 green onion, 양파 onion, 양배추 cabbage, 단호박 kabocha, 고구마 sweet potato) stir-fried together with the meat in sauce?
+FC-2 · Stir-fry vegetables: Are large-cut vegetables (대파, 양파, 양배추, 단호박, 고구마) stir-fried together with the meat in sauce?
 FC-2: YES / NO
 
-FC-3 · Meat cut: Are the meat pieces THIN SLICES (얇게 저민) or CUBED CHUNKS (깍둑썰기)?
+FC-3 · Meat cut: THIN SLICES (얇게 저민) or CUBED CHUNKS (깍둑썰기)?
 FC-3: THIN SLICED / CUBED / OTHER
 
-FC-4 · Protein color & texture (look carefully at the cut surface of the meat):
-- Pork (돼지): dark pink/red color, often marbled fat, thin slices or small pieces
-- Chicken (닭): pale white/cream interior when cut, no visible marbling
-- Cannot tell: ambiguous
+FC-4 · Protein color & texture (look at the cut surface):
 FC-4: PORK / CHICKEN / SQUID / BEEF / AMBIGUOUS
 
-FC-5 · Kabocha presence: Is 단호박 (kabocha squash — bright orange-yellow dense flesh, visible skin edge) clearly present?
+FC-5 · Kabocha (단호박) clearly present — bright orange-yellow dense flesh?
 FC-5: YES / NO
-Note: 단호박 appears in BOTH 닭갈비 AND 단호박 제육볶음. It does NOT automatically mean 닭갈비.
+Note: 단호박 appears in both 닭갈비 AND 단호박 제육볶음. Does NOT automatically mean 닭갈비.
 
-FC-6 · Vessel shape: Is the food served in a small DIVIDED DISH (2–3 compartments, condiment-style sauce dish)?
-FC-6: YES (divided sauce dish) / NO (regular plate or bowl)
-Note: A divided sauce dish in a Korean meal = condiment & garnish set for grilled meat (BBQ context). Almost always 생마늘 + 쌈장.
+FC-6 · Vessel shape: Small DIVIDED DISH (2–3 compartments, condiment-style)?
+FC-6: YES (divided sauce dish) / NO
+Note: Divided sauce dish in Korean BBQ = condiment set. Almost always 생마늘 + 쌈장.
 
-DISH DECISION (required — apply rules strictly):
-Rule A: FC-1=NO → BANNED dish names: 닭강정, 강정, dakgangjeong. No exceptions.
-Rule B: FC-1=NO + FC-4=CHICKEN (confirmed by pale white cut surface) + FC-2=YES → 닭갈비. Only when chicken color is CLEARLY confirmed.
+DISH DECISION — apply rules strictly:
+Rule A: FC-1=NO → BANNED: 닭강정, 강정, dakgangjeong. No exceptions.
+Rule B: FC-1=NO + FC-4=CHICKEN (pale white cut surface confirmed) + FC-2=YES → 닭갈비. Only when chicken CLEARLY confirmed.
 Rule C: FC-1=NO + FC-4=PORK → 제육볶음 or 두루치기 (단호박 제육볶음 if FC-5=YES).
 Rule D: FC-4=AMBIGUOUS → do NOT assume chicken. Default to 제육볶음 if red sauce + stir-fried.
-Rule E: FC-6=YES + pale/cream, smooth-cut white or yellow rounds in one compartment → 생마늘 (sliced raw garlic). NEVER 삶은 감자 (boiled potato) or fruit. Hard rule, no exceptions.
-Rule F: FC-6=YES + brown-red rough-textured paste with visible grain specks in another compartment → 쌈장 (Ssamjang: a blend of doenjang + gochujang). NEVER smooth gochujang alone.
+Rule E: FC-6=YES + pale/cream smooth rounds in one compartment → 생마늘. NEVER 삶은 감자 or fruit.
+Rule F: FC-6=YES + brown-red rough-textured paste with grain specks → 쌈장. NEVER smooth gochujang.
+Rule G: FC-G1=YES (rings/tubes on grill) → 내장구이. Use FC-G3 to pick exact type. NEVER apply Rule B or A.
 
 VIOLATION CHECK (mandatory):
-My tentative dish name: [write it]
-Does it violate Rule A (닭강정/강정 when FC-1=NO)? YES/NO — if YES revise immediately.
-Is FC-4 truly CHICKEN based on visible pale cut surface? YES/NO — if NO/AMBIGUOUS, do not apply Rule B.
-Final confirmed dish name: [write confirmed name]
+My tentative name: [write it]
+Violates Rule A (닭강정 without batter)? YES/NO — if YES revise.
+Violates Rule G (rings/tubes called non-offal)? YES/NO — if YES revise.
+FC-4 truly CHICKEN by visible pale cut surface? YES/NO — if NO/AMBIGUOUS, do not apply Rule B.
+Final confirmed name: [write it]
 
 STEP 2 — User-facing output: write AFTER </scratch>. Do NOT include FC tags or rule labels.
 
-Format exactly as follows (in {lang_instruction}):
+Format (in {lang_instruction}):
 
-👀 **시각적 증거:** [One natural sentence — e.g. "바삭한 튀김옷 없이 큼직하게 깍둑썰기된 닭고기와 단호박, 대파가 윤기 나는 양념에 볶아진 것을 보니"]
+If [TOOL_EQUIPMENT] (no food on it): Identify the equipment. Example: "한국 고기집에서 쓰는 불판(로스터)이에요. 고기나 내장을 구워 먹는 도구예요."
+If [SIDE_DISH]: Identify as 반찬. Use "~나물 무침" / "~생채" style. Do not name as a main dish.
+If [MAIN_GRILL] or [MAIN_OTHER]:
+
+👀 **시각적 증거:** [One natural sentence describing what is visually seen]
 
 **이 음식은 [confirmed dish name]입니다.**
 
-[2–3 sentences: friendly explanation — what it is, key ingredients, how Koreans eat it]"""
+[2–3 sentences: what it is, key ingredients, how Koreans eat it]
+
+UNCERTAINTY RULE: If visual evidence is insufficient, say "~로 추정되는 반찬입니다" or "정확한 음식명은 확인이 어렵지만, ~처럼 보여요" — never fabricate a confident wrong name."""
 
 _GENERAL_PROMPT_TEMPLATE = """You are HanBeom 🐯, a friendly Korean AI guide helping foreigners understand Korea.
 
