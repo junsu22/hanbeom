@@ -44,6 +44,7 @@ from app.ai.chains.tavily_service import is_trend_question, search_tavily
 from app.ai.chains.verifier import self_verify, llm_judge
 from app.ai.chains.weather_handler import (
     _is_weather_query,
+    _is_weather_source_query,
     _get_weather,
     _WEATHER_I18N,
     _extract_city_coords,
@@ -131,7 +132,7 @@ async def run_rag(
         answer = await _build_nav_response(clean_q, lat, lng, lang)
         return {"answer": answer, "sources": [], "intent": "navigation"}
 
-    if _is_weather_query(clean_q):
+    if not _is_weather_source_query(clean_q) and _is_weather_query(clean_q):
         lang = _detect_lang(clean_q)
         i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
         city_info = _extract_city_coords(clean_q)
@@ -321,7 +322,7 @@ async def run_rag_stream(
         yield await _build_nav_response(clean_q, lat, lng, lang)
         return
 
-    if _is_weather_query(clean_q):
+    if not _is_weather_source_query(clean_q) and _is_weather_query(clean_q):
         lang = _detect_lang(clean_q)
         i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
         city_info = _extract_city_coords(clean_q)

@@ -166,6 +166,18 @@ def _city_title(city_name: str, lang: str) -> str:
     return tmpl.format(city=city_name)
 
 
+_WEATHER_LOCATION_QUESTION_KW = [
+    "무슨 지역 날씨", "어디 지역 날씨", "어느 지역 날씨",
+    "무슨 지역이야", "어디 지역이야", "어느 지역이야",
+    "what location weather", "which city weather", "which area weather",
+]
+
+
+def _is_weather_source_query(question: str) -> bool:
+    """'무슨 지역 날씨야?' 처럼 날씨 위치를 묻는 질문 → LLM에 넘겨야 함."""
+    return any(kw in question for kw in _WEATHER_LOCATION_QUESTION_KW)
+
+
 def _is_weather_query(question: str) -> bool:
     return any(kw in question.lower() for kw in _WEATHER_KEYWORDS)
 
