@@ -46,6 +46,8 @@ from app.ai.chains.weather_handler import (
     _is_weather_query,
     _get_weather,
     _WEATHER_I18N,
+    _extract_city_coords,
+    _city_title,
 )
 
 
@@ -132,7 +134,13 @@ async def run_rag(
     if _is_weather_query(clean_q):
         lang = _detect_lang(clean_q)
         i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
-        if lat is not None and lng is not None:
+        city_info = _extract_city_coords(clean_q)
+        if city_info:
+            city_lat, city_lng, city_name = city_info
+            weather = await _get_weather(city_lat, city_lng, lang=lang)
+            if weather:
+                return {"answer": f"{_city_title(city_name, lang)}\n\n{weather}", "sources": [], "intent": "weather"}
+        elif lat is not None and lng is not None:
             weather = await _get_weather(lat, lng, lang=lang)
             if weather:
                 return {"answer": f"{i18n['title']}\n\n{weather}", "sources": [], "intent": "weather"}
@@ -316,7 +324,14 @@ async def run_rag_stream(
     if _is_weather_query(clean_q):
         lang = _detect_lang(clean_q)
         i18n = _WEATHER_I18N.get(lang, _WEATHER_I18N["en"])
-        if lat is not None and lng is not None:
+        city_info = _extract_city_coords(clean_q)
+        if city_info:
+            city_lat, city_lng, city_name = city_info
+            weather = await _get_weather(city_lat, city_lng, lang=lang)
+            if weather:
+                yield f"{_city_title(city_name, lang)}\n\n{weather}"
+                return
+        elif lat is not None and lng is not None:
             weather = await _get_weather(lat, lng, lang=lang)
             if weather:
                 yield f"{i18n['title']}\n\n{weather}"
