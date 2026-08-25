@@ -25,7 +25,7 @@ def _detect_lang_instruction(question: str) -> str:
         "zh": "IMPORTANT: 请完全用中文回答。Respond ENTIRELY in Chinese.",
         "th": "IMPORTANT: กรุณาตอบเป็นภาษาไทยทั้งหมด Respond ENTIRELY in Thai.",
         "vi": "IMPORTANT: Hãy trả lời hoàn toàn bằng tiếng Việt. Respond ENTIRELY in Vietnamese.",
-        "en": "IMPORTANT: Respond in the SAME language the user wrote in. Do NOT switch to English unless the user wrote in English.",
+        "en": "IMPORTANT: Respond ENTIRELY in English. Do NOT switch to Korean.",
     }
     return _INSTRUCTIONS.get(lang, "")
 
