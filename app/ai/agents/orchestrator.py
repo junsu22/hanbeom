@@ -16,8 +16,9 @@ CLASSIFY_PROMPT = """Analyze the user message and return JSON only.
 
 ## 1. intent classification (must be one of the following)
 
-chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer
+chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer, user sharing their nationality/language/background
   e.g. "hi", "thanks", "I'm tired", "what day is it?", "are you sure?"
+  e.g. "I'm from France", "I'm Algerian", "algerian", "I speak English and Arabic", "algeria speaks french english and mainly arabic not korean"
 
 sensitive: ONLY these narrow categories — everything else is rag
   - requests for personal data or hacking/security violations
@@ -39,6 +40,8 @@ out_of_scope: questions completely unrelated to Korea or Korean life
   - stock/investment picks, global weather, celebrity gossip unrelated to Korea
   - questions about countries or topics with no connection to Korean culture, life, or travel
   ⚠️ Any question about Korea — food, transport, culture, etiquette, admin, hidden spots, language, living tips — must be classified as rag, even if vague
+  ⚠️ User sharing their own nationality, country, or language background is NEVER out_of_scope — it is chitchat (self-introduction)
+    "I'm Algerian", "algerian", "I'm from France", "I speak Arabic not Korean" → chitchat, NOT out_of_scope
 
 rag: questions that can be answered from registered Korea-related documents (default)
   - Korean transport: subway, bus, T-money, taxi, KakaoMap
