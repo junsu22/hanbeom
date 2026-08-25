@@ -65,7 +65,9 @@ _LOCATION_KEYWORDS = [
 ]
 _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명",
                    "어떻게", "이용", "절차", "사용법", "이용법",
-                   "what is", "how to", "how do i", "why", "what does", "order food"]
+                   "what is", "how to", "how do i", "why", "what does", "order food",
+                   "tip", "tipping", "etiquette", "custom", "do koreans", "are koreans",
+                   "should i", "can i", "do i need", "is it"]
 
 _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 _KAKAO_ADDRESS_API_URL = "https://dapi.kakao.com/v2/local/search/address.json"
