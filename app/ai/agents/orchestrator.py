@@ -19,6 +19,7 @@ CLASSIFY_PROMPT = """Analyze the user message and return JSON only.
 chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer, user sharing their nationality/language/background
   e.g. "hi", "thanks", "I'm tired", "what day is it?", "are you sure?"
   e.g. "I'm from France", "I'm Algerian", "algerian", "I speak English and Arabic", "algeria speaks french english and mainly arabic not korean"
+  ⚠️ For ALL chitchat, clarifying_question MUST be "" (empty string). Never generate a clarifying question for chitchat — especially not for nationality/language self-introduction.
 
 sensitive: ONLY these narrow categories — everything else is rag
   - requests for personal data or hacking/security violations
