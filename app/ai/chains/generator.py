@@ -60,6 +60,22 @@ async def _build_messages(
                 messages.append(AIMessage(content=turn["content"]))
 
     messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n[질문]\n{question}"))
+
+    # 비한국어 질문: assistant prefill로 언어 강제 (한국어 문서 간섭 차단)
+    if "\n\n[" not in question:
+        from app.ai.chains.location_handler import _detect_lang
+        lang = _detect_lang(question)
+        _PREFILLS = {
+            "en": "Here is the information in English:\n",
+            "ja": "日本語でお答えします：\n",
+            "zh": "中文回答如下：\n",
+            "th": "นี่คือข้อมูลเป็นภาษาไทย:\n",
+            "vi": "Đây là thông tin bằng tiếng Việt:\n",
+        }
+        prefill = _PREFILLS.get(lang, "")
+        if prefill:
+            messages.append(AIMessage(content=prefill))
+
     return messages
 
 
