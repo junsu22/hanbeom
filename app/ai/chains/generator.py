@@ -38,6 +38,13 @@ async def _build_messages(
 ) -> list:
     # Prompt Caching 적용된 시스템 메시지
     system_content = await build_system_messages(company_code)
+
+    # 언어 지시문을 시스템 메시지에 추가 (한국어 문서 간섭 방지)
+    if "\n\n[" not in question:
+        lang_instruction = _detect_lang_instruction(question)
+        if lang_instruction:
+            system_content.append({"type": "text", "text": lang_instruction})
+
     system_msg = SystemMessage(content=system_content)
 
     context = "\n\n---\n\n".join(doc.page_content for doc in documents)
@@ -52,13 +59,7 @@ async def _build_messages(
             else:
                 messages.append(AIMessage(content=turn["content"]))
 
-    if "\n\n[" in question:
-        lang_instruction = ""
-    else:
-        lang_instruction = _detect_lang_instruction(question)
-
-    lang_suffix = f"\n\n{lang_instruction}" if lang_instruction else ""
-    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n[질문]\n{question}{lang_suffix}"))
+    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n[질문]\n{question}"))
     return messages
 
 
