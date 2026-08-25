@@ -100,6 +100,10 @@ async def _classify(state: OrchestratorState) -> dict:
                 break
         clarifying_question = ""
 
+    # chitchat은 clarifying_question 없이 바로 응답
+    if intent == "chitchat":
+        clarifying_question = ""
+
     return {"intent": intent, "clarifying_question": clarifying_question}
 
 
