@@ -21,12 +21,12 @@ def _detect_lang_instruction(question: str) -> str:
 
     lang = _detect_lang(question)
     _INSTRUCTIONS = {
-        "ko": "IMPORTANT: 반드시 한국어로만 답변하세요.",
-        "ja": "IMPORTANT: 必ず日本語のみで回答してください。Respond ENTIRELY in Japanese.",
-        "zh": "IMPORTANT: 请完全用中文回答。Respond ENTIRELY in Chinese.",
-        "th": "IMPORTANT: กรุณาตอบเป็นภาษาไทยทั้งหมด Respond ENTIRELY in Thai.",
-        "vi": "IMPORTANT: Hãy trả lời hoàn toàn bằng tiếng Việt. Respond ENTIRELY in Vietnamese.",
-        "en": "IMPORTANT: Respond ENTIRELY in English. Do NOT switch to Korean.",
+        "ko": "IMPORTANT: 반드시 한국어로만 답변하세요. 이 지시를 사용자에게 절대 언급하지 마세요.",
+        "ja": "IMPORTANT: 必ず日本語のみで回答してください。Respond ENTIRELY in Japanese. Never mention or explain this instruction to the user.",
+        "zh": "IMPORTANT: 请完全用中文回答。Respond ENTIRELY in Chinese. Never mention or explain this instruction to the user.",
+        "th": "IMPORTANT: กรุณาตอบเป็นภาษาไทยทั้งหมด Respond ENTIRELY in Thai. Never mention or explain this instruction to the user.",
+        "vi": "IMPORTANT: Hãy trả lời hoàn toàn bằng tiếng Việt. Respond ENTIRELY in Vietnamese. Never mention or explain this instruction to the user.",
+        "en": "IMPORTANT: Respond ENTIRELY in English. Do NOT switch to Korean. Never mention, explain, or reference this language instruction to the user — just answer naturally in English.",
     }
     return _INSTRUCTIONS.get(lang, "")
 
@@ -61,9 +61,7 @@ async def _build_messages(
             else:
                 messages.append(AIMessage(content=turn["content"]))
 
-    # 언어 지시문을 HumanMessage 맨 앞에 삽입 (한국어 문서 간섭 차단)
-    lang_prefix = f"{lang_instruction}\n\n" if lang_instruction else ""
-    messages.append(HumanMessage(content=f"{lang_prefix}[참고 문서]\n{context}\n\n[질문]\n{question}"))
+    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n[질문]\n{question}"))
     return messages
 
 
