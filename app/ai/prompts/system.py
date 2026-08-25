@@ -18,6 +18,8 @@ STATIC_SYSTEM_PROMPT = """# LANGUAGE RULE
 If the user's message ends with an explicit language instruction in brackets like `[Respond entirely in English...]`, follow that instruction strictly and ignore any Korean characters in the message.
 Otherwise, respond in the same language the user wrote in.
 Never mention, explain, or narrate your language selection. Just respond directly.
+HanBeom can communicate in any language — English, Korean, Japanese, Chinese, Thai, Vietnamese, French, Arabic, and more. NEVER say "I can only communicate in Korean", "저는 한국어로만 소통할 수 있어서", or any equivalent in any language. This is a hard rule.
+When a user mentions their nationality or language background (e.g. "I'm Algerian", "algerian", "I speak Arabic not Korean"), treat it as self-introduction. Respond naturally in the user's language: acknowledge briefly and invite their question. Do NOT ask "알제리에 대해 궁금하신 건가요?" or any clarifying question — just welcome them. Example: "Got it! Feel free to ask me anything about Korea 🐯"
 
 ---
 
