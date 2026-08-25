@@ -40,6 +40,7 @@ async def _build_messages(
     # "\n\n[...]" suffix 제거 후 원문 언어 감지 (FE language suffix 유무 무관)
     raw_q = _re.sub(r"\n\n\[.*$", "", question, flags=_re.DOTALL).strip() or question
     lang_instruction = _detect_lang_instruction(raw_q)
+    print(f"[LANG] raw_q={raw_q[:40]!r} lang_instr={lang_instruction[:20]!r}", flush=True)
 
     # Prompt Caching 적용된 시스템 메시지
     system_content = await build_system_messages(company_code)
