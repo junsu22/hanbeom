@@ -57,8 +57,8 @@ async def _build_messages(
     else:
         lang_instruction = _detect_lang_instruction(question)
 
-    lang_block = f"{lang_instruction}\n" if lang_instruction else ""
-    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n{lang_block}[질문]\n{question}"))
+    lang_suffix = f"\n\n{lang_instruction}" if lang_instruction else ""
+    messages.append(HumanMessage(content=f"[참고 문서]\n{context}\n\n[질문]\n{question}{lang_suffix}"))
     return messages
 
 
