@@ -1,5 +1,6 @@
 """답변 생성: Claude Haiku + SSE 스트리밍 + Prompt Caching."""
 
+import re as _re
 from collections.abc import AsyncGenerator
 
 from langchain_core.documents import Document
@@ -36,14 +37,14 @@ async def _build_messages(
     company_code: str,
     conversation_history: list[dict] | None = None,
 ) -> list:
+    # "\n\n[...]" suffix 제거 후 원문 언어 감지 (FE language suffix 유무 무관)
+    raw_q = _re.sub(r"\n\n\[.*$", "", question, flags=_re.DOTALL).strip() or question
+    lang_instruction = _detect_lang_instruction(raw_q)
+
     # Prompt Caching 적용된 시스템 메시지
     system_content = await build_system_messages(company_code)
-
-    # 언어 지시문을 시스템 메시지에 추가 (한국어 문서 간섭 방지)
-    if "\n\n[" not in question:
-        lang_instruction = _detect_lang_instruction(question)
-        if lang_instruction:
-            system_content.append({"type": "text", "text": lang_instruction})
+    if lang_instruction:
+        system_content.append({"type": "text", "text": lang_instruction})
 
     system_msg = SystemMessage(content=system_content)
 
@@ -59,13 +60,8 @@ async def _build_messages(
             else:
                 messages.append(AIMessage(content=turn["content"]))
 
-    # 언어 지시문을 HumanMessage 맨 앞에 직접 삽입 (한국어 문서 간섭 차단)
-    lang_prefix = ""
-    if "\n\n[" not in question:
-        lang_instruction = _detect_lang_instruction(question)
-        if lang_instruction:
-            lang_prefix = f"{lang_instruction}\n\n"
-
+    # 언어 지시문을 HumanMessage 맨 앞에 삽입 (한국어 문서 간섭 차단)
+    lang_prefix = f"{lang_instruction}\n\n" if lang_instruction else ""
     messages.append(HumanMessage(content=f"{lang_prefix}[참고 문서]\n{context}\n\n[질문]\n{question}"))
     return messages
 
