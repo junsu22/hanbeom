@@ -16,6 +16,10 @@
 🥇 **SmolLaunchpad Daily Winners #1** — Aug 19, 2026 (57 upvotes)  
 🥈 **Smol Startup Daily Winners #2** — Aug 23, 2026 (70 upvotes)
 
+<a href="https://smolstartup.com/projects/hanbeom" target="_blank" title="Smol Startup Top 2 Daily Winner">
+  <img src="https://smolstartup.com/smolstartup/images/badges/top2-light.svg" alt="Smol Startup Top 2 Daily Winner" style="width: 195px; height: auto;" />
+</a>
+
 </div>
 
 ---
