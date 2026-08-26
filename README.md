@@ -11,15 +11,20 @@
 
 **지하철, 음식, 예절, 숨은 명소 — 한국 생활 전반을 도와주는 AI 친구**
 
+---
+
+🥇 **SmolLaunchpad Daily Winners #1** — Aug 19, 2026 (57 upvotes)  
+🥈 **Smol Startup Daily Winners #2** — Aug 23, 2026 (70 upvotes)
+
 </div>
 
 ---
 
 ## 기능
 
-- **AI 채팅** — 한국 생활 질문에 RAG 기반 답변 (EN/KR/JP/ZH/TH)
+- **AI 채팅** — 한국 생활 질문에 RAG 기반 답변 (EN/KO/JA/ZH/TH/VI)
 - **메뉴 OCR** — 한국 메뉴판 사진 → 음식 설명·맵기·알레르기·할랄 분석
-- **다국어 UI** — 언어 토글 순환 (EN → KR → JP → ZH → TH)
+- **다국어 UI** — 언어 토글 순환 (EN → KO → JA → ZH → TH → VI)
 
 ## 스택
 

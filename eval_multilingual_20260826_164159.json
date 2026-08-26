@@ -1,0 +1,320 @@
+{
+  "measured_at": "2026-08-26T16:41:59.210026",
+  "summary": {
+    "ja": {
+      "passed": 8,
+      "total": 8,
+      "pct": 100
+    },
+    "zh": {
+      "passed": 8,
+      "total": 8,
+      "pct": 100
+    },
+    "th": {
+      "passed": 3,
+      "total": 3,
+      "pct": 100
+    },
+    "en": {
+      "passed": 7,
+      "total": 7,
+      "pct": 100
+    },
+    "vi": {
+      "passed": 6,
+      "total": 6,
+      "pct": 100
+    }
+  },
+  "details": [
+    {
+      "lang": "ja",
+      "label": "팁 문화",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5564,
+      "answer_preview": "韓国のレストランではチップは**必要ありません** 🐯\n\n韓国の飲食店では、チップの文化がほぼ存在しないので、請求額をそのまま支払えば大丈夫です。\n\n**基本的なルール**\n\n- **通常のレストラン** — チップ不要。請求額をそのまま払"
+    },
+    {
+      "lang": "ja",
+      "label": "T-money 카드",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5408,
+      "answer_preview": "T-moneyカードについてご説明しますね。\n\n**T-moneyカードとは**\n\nT-moneyカードは、韓国の交通系ICカードです。地下鉄、バス、タクシーなど、ほぼすべての公共交通機関で使えます。また、コンビニやカフェなどの店舗でも支払"
+    },
+    {
+      "lang": "ja",
+      "label": "인천공항 → 서울 이동",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5830,
+      "answer_preview": "仁川空港からソウル市内への行き方をご説明します。\n\n## 最も便利な方法：空港鉄道A'REX（直通列車）\n\n**ソウル駅まで最速でアクセス**\n\n- **所要時間：** 約43分（直通列車）\n- **料金：** 9,500円（T-money"
+    },
+    {
+      "lang": "ja",
+      "label": "비자 (일본 → 한국)",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 4428,
+      "answer_preview": "日本人は韓国にビザなしで行けます！\n\n**90日間の観光滞在が可能です。**\n\n日本のパスポートを持っていれば、韓国の空港に到着したときに自動的に観光ビザ（K-1ビザ相当）が付与されます。特別な申請手続きは不要です。\n\n**必要なもの：**"
+    },
+    {
+      "lang": "ja",
+      "label": "한국 음식 추천",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6279,
+      "answer_preview": "韓国で絶対食べるべき料理をご紹介しますね！🐯\n\n**チキン** — 揚げたてのフライドチキンか、甘辛いタレがかかった味付けチキン。ビールと一緒に食べる「チメク」という文化が有名です。1羽18,000～25,000円程度。\n\n**サムギョプサ"
+    },
+    {
+      "lang": "ja",
+      "label": "환전",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6293,
+      "answer_preview": "韓国ウォンへの両替は、**日本の空港よりも韓国に着いてからする方が断然お得**です！\n\n## 両替レート比較\n\n- **日本の空港**: レートが悪い（手数料が高い）\n- **韓国の空港**: 日本より良いレート\n- **韓国の銀行・両替所"
+    },
+    {
+      "lang": "ja",
+      "label": "편의점 문화",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6545,
+      "answer_preview": "韓国のコンビニと日本のコンビニの違いについてお答えしますね。\n\n**レジ周辺の文化の違い**\n\n韓国のコンビニでは、レジ前に**タバコが置いていない**のが大きな違いです。タバコは専門店で購入します。また、レジ横に**ホットドッグやフライド"
+    },
+    {
+      "lang": "ja",
+      "label": "지하철 이용법",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5874,
+      "answer_preview": "ソウルの地下鉄の乗り方をご説明しますね！🐯\n\n**基本的な乗り方**\n\n**乗車時**\n- 駅に入ったら改札ゲートを探してください\n- T-moneyカード（交通カード）を黄色またはオレンジ色の円形リーダーに、**ゲートの上部に平らに当てて"
+    },
+    {
+      "lang": "zh",
+      "label": "팁 문화",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5186,
+      "answer_preview": "韩国餐厅**不需要给小费**。这是韩国文化中的一个重要特点。\n\n**为什么不用给小费？**\n\n- 韩国的餐厅价格已经包含了服务费用\n- 给小费在韩国文化中**不是惯例**，也不被期望\n- 即使你想表示感谢，服务员通常也会礼貌地拒绝\n\n**什"
+    },
+    {
+      "lang": "zh",
+      "label": "알리페이·위챗페이 사용 가능?",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 7162,
+      "answer_preview": "在韩国可以使用支付宝和微信支付，但使用范围有限制。\n\n## 支持支付宝/微信的地方\n\n**便利店**\n- GS25、CU、7-Eleven 等连锁便利店都支持支付宝/微信支付\n- 付款时直接出示二维码给店员扫描即可\n\n**化妆品和日用品店*"
+    },
+    {
+      "lang": "zh",
+      "label": "T-money 카드",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5656,
+      "answer_preview": "# T-money卡完全指南\n\n## T-money卡是什么？\n\n**T-money卡是韩国的一种非接触式预付智能卡**，可以用于公共交通、便利店购物，甚至部分出租车支付。你可以把它理解为一张集公交卡、地铁卡和小钱包功能于一身的卡片。\n\n*"
+    },
+    {
+      "lang": "zh",
+      "label": "인천공항 → 서울 이동",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 4702,
+      "answer_preview": "从仁川机场到首尔市区，最方便的方式是**AREX直通列车**。\n\n**AREX直通列车（推荐）**\n\n- **路线：** 仁川机场 → 首尔站（约43分钟）\n- **票价：** 9,500韩元\n- **班次：** 每20分钟一班\n- **优"
+    },
+    {
+      "lang": "zh",
+      "label": "비자 (중국 → 한국)",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 4989,
+      "answer_preview": "中国公民去韩国需要签证。\n\n韩国对中国公民实行**签证制度**，不属于免签国家。以下是基本信息：\n\n**签证类型**\n\n- **旅游签证（C-3）** — 观光、短期访问用途，通常有效期为3个月，可停留30天\n- **商务签证（C-1）**"
+    },
+    {
+      "lang": "zh",
+      "label": "한국 음식 추천",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 13667,
+      "answer_preview": "去韩国必须要吃的食物有很多！我给你列出最值得尝试的：\n\n**韩国代表美食**\n\n- 🍗 炸鸡 — 韩国最受欢迎的食物。有酥脆炸鸡和涂满酱料的酱炸鸡两种。配啤酒一起吃叫\"炸鸡啤酒\"，是韩国人最爱的组合。一只鸡大约18,000～25,000韩元"
+    },
+    {
+      "lang": "zh",
+      "label": "환전",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 5557,
+      "answer_preview": "在韩国换钱，这几个地方最划算 💰\n\n**最佳选择：明洞换钱所**\n\n明洞有密集的换钱所，汇率竞争激烈，通常比机场和银行好很多。走进明洞主街，随处可见换钱店铺。建议：\n\n- 进去前先看几家的汇率牌\n- 选择汇率最好的那家\n- 不用急着第一家就"
+    },
+    {
+      "lang": "zh",
+      "label": "자기소개 처리 (chitchat)",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 1752,
+      "answer_preview": "欢迎来韩国！有任何关于韩国生活、旅游或文化的问题都可以问我 🐯"
+    },
+    {
+      "lang": "th",
+      "label": "팁 문화",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 7237,
+      "answer_preview": "ไม่ต้องทิปในเกาหลีค่ะ 🐯\n\nวัฒนธรรมการทิปไม่ได้เป็นเรื่องปกติในเกาหลี ไม่ว่าจะเป็นร้านอาหาร คาเฟ่ หรือแม้แต่แท็กซี่ก็ตาม\n\n"
+    },
+    {
+      "lang": "th",
+      "label": "T-money 카드",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 11229,
+      "answer_preview": "# T-money Card คืออะไร\n\nT-money คือ **บัตรขนส่งสาธารณะแบบเติมเงินได้** ที่ใช้ได้ทั่วเกาหลี ใช้สำหรับ:\n\n- 🚇 รถไฟใต้ดิน (ท"
+    },
+    {
+      "lang": "th",
+      "label": "비자",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6900,
+      "answer_preview": "คนไทยไปเกาหลีไม่ต้องทำวีซ่าค่ะ 🐯\n\nไทยอยู่ในข้อตกลงยกเว้นวีซ่า (visa exemption agreement) กับเกาหลี คนไทยสามารถเข้าประเทศ"
+    },
+    {
+      "lang": "en",
+      "label": "팁 문화",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6382,
+      "answer_preview": "No, you don't need to tip at restaurants in Korea. Tipping is **not part of Korean culture** and is generally not expect"
+    },
+    {
+      "lang": "en",
+      "label": "T-money 카드",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 9715,
+      "answer_preview": "# What is a T-money Card?\n\nA **T-money card** is a rechargeable smart card that works like a transportation pass in Sout"
+    },
+    {
+      "lang": "en",
+      "label": "인천공항 → 서울 이동",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 10142,
+      "answer_preview": "# Getting from Incheon Airport to Seoul City Center\n\nHere are your best options, ranked by what matters most to you:\n\n##"
+    },
+    {
+      "lang": "en",
+      "label": "비자",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6763,
+      "answer_preview": "Great question! The answer depends on your nationality and how long you're staying.\n\n**For most Western visitors (US, Ca"
+    },
+    {
+      "lang": "en",
+      "label": "한국 음식 추천",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 7999,
+      "answer_preview": "Here are the must-try Korean foods you absolutely shouldn't miss:\n\n**Main Dishes**\n\n- **Samgyeopsal** — Korean BBQ where"
+    },
+    {
+      "lang": "en",
+      "label": "환전",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 8481,
+      "answer_preview": "The best place to exchange money in Korea depends on your situation:\n\n**Airport (Incheon or Gimpo)**\n- Most convenient r"
+    },
+    {
+      "lang": "en",
+      "label": "지하철 이용법",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 9401,
+      "answer_preview": "# Using Seoul's Subway System\n\nSeoul's subway is super easy to navigate! Here's exactly what you need to do:\n\n## Getting"
+    },
+    {
+      "lang": "vi",
+      "label": "팁 문화",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 7566,
+      "answer_preview": "Ở Hàn Quốc **không cần tiền tip** 🐯\n\nHàn Quốc là một quốc gia không có truyền thống văn hóa tiền tip. Điều này xuất phát"
+    },
+    {
+      "lang": "vi",
+      "label": "T-money 카드",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 9637,
+      "answer_preview": "# Thẻ T-money là gì?\n\nThẻ T-money là một **thẻ giao thông thông minh có thể tái sử dụng** phổ biến nhất ở Hàn Quốc. Bạn "
+    },
+    {
+      "lang": "vi",
+      "label": "인천공항 → 서울 이동",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 8417,
+      "answer_preview": "Từ sân bay Incheon đến Seoul, bạn có 3 cách chính:\n\n**1. Tàu AREX (Airport Railroad Express) — Nhanh & Tiết kiệm**\n\n- **"
+    },
+    {
+      "lang": "vi",
+      "label": "비자 (베트남 → 한국)",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 6452,
+      "answer_preview": "Công dân Việt Nam cần xin visa trước khi nhập cảnh vào Hàn Quốc cho các mục đích du lịch.\n\nTuy nhiên, Việt Nam được hưởn"
+    },
+    {
+      "lang": "vi",
+      "label": "한국 음식 추천",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 12103,
+      "answer_preview": "Xin chào! 🐯\n\nỞ Hàn Quốc có rất nhiều món ăn ngon mà bạn nên thử. Mình gợi ý những món đặc trưng nhất:\n\n**Những món ăn ph"
+    },
+    {
+      "lang": "vi",
+      "label": "환전",
+      "passed": true,
+      "lang_ok": true,
+      "content_ok": true,
+      "latency_ms": 9673,
+      "answer_preview": "Để đổi tiền Won Hàn Quốc, bạn có những lựa chọn sau:\n\n**Tại Hàn Quốc**\n\n- **Myeongdong (Seoul)** — Đây là địa điểm đổi n"
+    }
+  ]
+}
