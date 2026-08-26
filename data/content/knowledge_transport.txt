@@ -182,9 +182,12 @@ Non-stop from Incheon Airport directly to Seoul Station. Reserved seating.
 | | Terminal 1 (T1) | Terminal 2 (T2) |
 |---|---|---|
 | Travel time to Seoul Station | 43 minutes | 51 minutes |
-| Adult fare (standard) | 13,000 KRW | 13,000 KRW |
-| Child fare (age 6–under 13) | 9,500 KRW | 9,500 KRW |
+| Adult fare (standard discount / 할인 운임) | 13,000 KRW | 13,000 KRW |
+| Adult fare (full price / 정상 운임) | 18,500 KRW | 19,100 KRW |
+| Child fare (age 6–under 13 / 할인 운임) | 9,500 KRW | 9,500 KRW |
 
+- The 13,000 KRW "standard discount fare (할인 운임)" is the price available to any adult at the ticket machine — no special conditions required
+- Additional discounts (seniors 65+, registered disabled persons, national merit holders) require documentation and apply a deeper discount; these cannot be combined
 - Additional online/affiliate discounts available at airportrailroad.com (varies by platform)
 - Runs approximately every 30–40 minutes; check schedule at arex.or.kr
 - First departure from T2: 05:15 / Last from Seoul Station: 22:50

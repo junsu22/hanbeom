@@ -378,6 +378,10 @@ _NAV_NEGATION_RE = re.compile(
     r"안\s*가[는법방]|못\s*가[는법방]|군대\s*면제|면제.*방법|대체복무|병역\s*면제|안\s*가요|못\s*가요"
 )
 
+# 인천/김포공항 → 서울 교통수단 정보 질문 — navigation 링크 대신 RAG(AREX/버스 안내) 처리
+_AIRPORT_KW = ["인천공항", "김포공항", "仁川机场", "金浦机场", "仁川空港", "金浦空港", "incheon airport", "gimpo airport"]
+_SEOUL_DEST_KW = ["서울", "seoul", "首尔", "首爾", "ソウル"]
+
 _NAV_I18N: dict[str, dict] = {
     "en": {
         "title": "🗺️ Getting to",
@@ -431,6 +435,9 @@ def _extract_nav_origin(question: str) -> str | None:
 def _is_navigation_query(question: str) -> bool:
     q = question.lower()
     if _NAV_NEGATION_RE.search(q):
+        return False
+    # 인천/김포공항 → 서울 교통수단 질문은 RAG 처리 (지도 링크 아닌 AREX/버스 안내 필요)
+    if any(kw in q for kw in _AIRPORT_KW) and any(kw in q for kw in _SEOUL_DEST_KW):
         return False
     # A에서 B까지 명시 패턴은 키워드 없어도 길찾기로 강제 분류
     if _AB_ROUTE_RE.search(question):
