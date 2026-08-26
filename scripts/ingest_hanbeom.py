@@ -7,9 +7,14 @@ import asyncio
 import os
 import sys
 from pathlib import Path
+from dotenv import load_dotenv
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 # 프로젝트 루트를 path에 추가
-sys.path.insert(0, str(Path(__file__).parent.parent))
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT))
+load_dotenv(ROOT / ".env")
 
 CONTENT_DIR = Path(__file__).parent.parent / "data" / "content"
 COMPANY_CODE = "hanbeom"

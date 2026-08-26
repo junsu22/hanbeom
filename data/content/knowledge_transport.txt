@@ -167,3 +167,77 @@
 - **지하철**: 법적 금지는 아니지만 에티켓상 자제 — 물·음료 조용히 마시는 건 묵인되는 분위기
 - **외국인이 자주 하는 실수**: 카페 테이크아웃 컵 들고 시내버스 탑승 → 기사님이 내리라거나 버리고 타라고 함
 - 버스 탑승 전에 음료는 다 마시거나 가방에 넣고 탑승할 것
+
+
+
+## Getting from Incheon Airport to Seoul
+
+[Source: airportrailroad.com (official AREX site), airport.kr (official Incheon Airport site) | Verified: 2026-08-26]
+[Note: Fares and schedules are subject to change. Always confirm at official sources before travel.]
+
+### Option 1: AREX Express Train (직통열차) — Fastest
+
+Non-stop from Incheon Airport directly to Seoul Station. Reserved seating.
+
+| | Terminal 1 (T1) | Terminal 2 (T2) |
+|---|---|---|
+| Travel time to Seoul Station | 43 minutes | 51 minutes |
+| Adult fare (standard) | 13,000 KRW | 13,000 KRW |
+| Child fare (age 6–under 13) | 9,500 KRW | 9,500 KRW |
+
+- Additional online/affiliate discounts available at airportrailroad.com (varies by platform)
+- Runs approximately every 30–40 minutes; check schedule at arex.or.kr
+- First departure from T2: 05:15 / Last from Seoul Station: 22:50
+
+Best for: Travelers who want the fastest, most comfortable option to Seoul Station with guaranteed seating.
+
+### Option 2: AREX All-Stop Train (일반열차) — Budget Option
+
+Stops at all 14 stations along the route including Hongik University (홍대입구), Digital Media City, and others. Uses the same T-money card as the Seoul subway — no separate ticket needed.
+
+| Route | Adult fare (transit card) | Travel time |
+|---|---|---|
+| T1 → Seoul Station | 4,750 KRW | ~55 minutes |
+| T2 → Seoul Station | 5,350 KRW | ~66 minutes |
+
+- Child (age 6–12): base fare 550 KRW + 50% discount on distance surcharge
+- Teenager (age 13–18): base fare 900 KRW + 20% discount on distance surcharge
+- Single-use card adds 100 KRW; 500 KRW deposit refunded at destination
+- Runs frequently (every few minutes during peak hours)
+
+Best for: Budget travelers, or those heading to Hongik University / Mapo area (no transfer needed).
+
+### Option 3: Airport Limousine Bus (리무진버스)
+
+Direct buses to various neighborhoods across Seoul — useful if your destination is far from Seoul Station or subway lines.
+
+| Passenger | Fare |
+|---|---|
+| Adult | 17,000–18,000 KRW (varies by route) |
+| Child (elementary school age) | 12,000 KRW |
+
+- One preschool child (under school age) rides free when accompanied by one paying adult
+- Routes cover Gangnam, Myeongdong, Hongdae, Jamsil, and other major areas
+- Travel time varies by destination and traffic conditions — not guaranteed
+- Check route and boarding zone at airport.kr or the bus company's official site
+
+Best for: Travelers with heavy luggage going directly to a neighborhood not near Seoul Station.
+
+### Option 4: Taxi
+
+- Board at designated taxi stands: T1 at 5C, 6C, 6D / T2 at 7C
+- Fare is metered — total depends on destination, traffic, and time of day
+- Night surcharge applies: 20% from 22:00–23:00 and 02:00–04:00; 40% from 23:00–02:00
+- Avoid unlicensed touts in the arrivals hall — use only the official taxi stands
+- Kakao T app (카카오 T) can be used to book in advance
+
+Best for: Travelers with lots of luggage, arriving very late at night, or going to destinations not well served by transit.
+
+### Quick Comparison
+
+| | Express Train | All-Stop Train | Limousine Bus | Taxi |
+|---|---|---|---|---|
+| Speed | Fastest (43–51 min) | Moderate (55–66 min) | Varies by traffic | Varies by traffic |
+| Cost (adult) | 13,000 KRW | 4,750–5,350 KRW | 17,000–18,000 KRW | Metered |
+| Luggage | Easy (seats) | Manageable | Easy (luggage hold) | Easy |
+| Flexibility | Seoul Station only | Multiple stops | Fixed routes | Door to door |
