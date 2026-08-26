@@ -72,7 +72,10 @@ _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종�
                    "tip", "tipping", "etiquette", "custom", "do koreans", "are koreans",
                    "should i", "can i", "do i need", "is it",
                    # 중국어 정보 의도 키워드
-                   "怎么", "什么是", "为什么", "如何", "哪些", "介绍", "说明", "方法", "区别"]
+                   "怎么", "什么是", "为什么", "如何", "哪些", "介绍", "说明", "方法", "区别",
+                   "需要吗", "小费", "小費",
+                   # 일본어 정보 의도 키워드
+                   "行き方", "乗り方", "使い方", "とは", "について", "チップ"]
 
 _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 _KAKAO_ADDRESS_API_URL = "https://dapi.kakao.com/v2/local/search/address.json"
