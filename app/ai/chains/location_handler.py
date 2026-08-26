@@ -52,6 +52,9 @@ _LOCATION_KEYWORDS = [
     "출입국", "immigration", "city hall", "police station", "post office",
     "부동산", "공인중개사", "중개사", "real estate",
     "공항", "기차역", "버스터미널", "터미널", "고속버스", "airport", "train station", "bus terminal",
+    # 중국어 장소 키워드
+    "餐厅", "饭店", "餐馆", "咖啡厅", "咖啡店", "药店", "药局", "医院", "便利店",
+    "超市", "银行", "地铁", "酒店", "宾馆", "附近", "旁边", "周边",
     # 브랜드·체인점 (가장 가까운 지점 검색)
     "아트박스", "다이소", "올리브영", "artbox", "daiso",
     "CGV", "cgv", "롯데시네마", "메가박스", "영화관", "cinema", "movie theater",
@@ -67,7 +70,9 @@ _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종�
                    "어떻게", "이용", "절차", "사용법", "이용법",
                    "what is", "how to", "how do i", "why", "what does", "order food",
                    "tip", "tipping", "etiquette", "custom", "do koreans", "are koreans",
-                   "should i", "can i", "do i need", "is it"]
+                   "should i", "can i", "do i need", "is it",
+                   # 중국어 정보 의도 키워드
+                   "怎么", "什么是", "为什么", "如何", "哪些", "介绍", "说明", "方法", "区别"]
 
 _KAKAO_API_URL = "https://dapi.kakao.com/v2/local/search/keyword.json"
 _KAKAO_ADDRESS_API_URL = "https://dapi.kakao.com/v2/local/search/address.json"
