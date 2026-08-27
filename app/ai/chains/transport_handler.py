@@ -176,6 +176,16 @@ def _is_taxi_query(question: str) -> bool:
     return False
 
 
+_COLLOQUIAL_ORIGIN_RE = re.compile(r'^(?:지금\s*)?(?:여기|거기|저기)\s*(?:에서|서)\s+')
+
+
+def _strip_colloquial_origin(text: str) -> str:
+    """'여기서'/'지금 여기서'처럼 '에서'라는 글자를 포함하지 않는 구어체 출발지
+    표현을 목적지 추출 전에 제거한다. 그대로 두면 '에서' 리터럴 매칭 정규식에
+    걸리지 않아 출발지 텍스트가 목적지에 그대로 섞여 들어간다."""
+    return _COLLOQUIAL_ORIGIN_RE.sub('', text, count=1)
+
+
 def _extract_dest_text(question: str) -> str:
     remove_words = sorted([
         "택시비", "택시 요금", "택시", "요금", "얼마나", "얼마야", "얼마예요", "얼마",
@@ -184,7 +194,7 @@ def _extract_dest_text(question: str) -> str:
         "出租车费", "打车费", "出租车", "打车", "计程车", "费用", "多少钱", "多少",
         "ค่าแท็กซี่", "แท็กซี่", "ค่า",
     ], key=len, reverse=True)
-    q = question
+    q = _strip_colloquial_origin(question)
     for w in remove_words:
         q = q.replace(w, " ")
     q = re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
@@ -446,8 +456,14 @@ def _is_navigation_query(question: str) -> bool:
 
 
 def _extract_nav_dest(question: str) -> str:
+    q = _strip_colloquial_origin(question)
     # A에서 B까지 패턴: B(목적지)만 추출
-    m = re.search(r'에서\s+(.+?)\s*까지', question)
+    m = re.search(r'에서\s+(.+?)\s*까지', q)
+    if m:
+        return m.group(1).strip()
+    # 출발지 없이 "B까지"만 있는 경우 — 이 fallback이 없으면 "얼마나 걸려" 같은
+    # 까지 뒤 질문 문구가 목적지에 그대로 새어 들어감
+    m = re.search(r'(.+?)\s*까지', q)
     if m:
         return m.group(1).strip()
     remove_nav = sorted([
@@ -459,10 +475,9 @@ def _extract_nav_dest(question: str) -> str:
         "怎么去", "如何去", "坐地铁去",
         "ไปยังไง", "เดินทางไป", "วิธีไป",
     ], key=len, reverse=True)
-    q = question
     for w in remove_nav:
         q = q.replace(w, " ")
-    return re.sub(r'[\s]+', ' ', q).strip("? ？。.까지에서").strip()
+    return re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
 
 
 async def _build_nav_response(question: str, lat: float | None, lng: float | None, lang: str) -> str:
