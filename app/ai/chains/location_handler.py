@@ -356,6 +356,11 @@ def _extract_nearby_place(question: str) -> str | None:
     if not words:
         return None
     candidate = words[0]
+    # 조사가 안 떨어져 나온 경우 제거 (e.g. "미분당이 뭐야?" → "미분당이"로 남는 문제).
+    # 카카오 검색은 정확한 상호명이어야 매칭되므로 "미분당이"로 조회하면 0건이 나옴.
+    stripped = _KO_JOSA.sub("", candidate)
+    if len(stripped) >= 2:
+        candidate = stripped
     # 음식·카테고리 키워드 자체는 장소명이 아님 (e.g. "햄버거", "카페", "맛집")
     candidate_lower = candidate.lower()
     if (candidate_lower in _KAKAO_CATEGORY_MAP

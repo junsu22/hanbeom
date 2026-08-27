@@ -279,6 +279,19 @@ async def run_rag(
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
 
+    # 특정 업체명 상세 질문이면 Tavily/ChromaDB보다 먼저 카카오 실제 등록 정보로 확인한다.
+    # Tavily는 애매하거나 무관한 웹 결과라도 비어있지만 않으면 그걸로 답변을 만들어버려서
+    # (예: "미분당이 뭐야?"에 엉뚱한 웹 스니펫으로 "실존하지 않는 업체"라고 잘못 단정) 이
+    # 체크가 Tavily 뒤에 있으면 사실상 발동을 못 함 — 반드시 먼저 확인해야 한다.
+    kakao_entity_doc, had_entity_candidate = await _kakao_entity_check(search_query)
+    if kakao_entity_doc:
+        answer = await generate_answer(working_q, [kakao_entity_doc], company_code, conversation_history)
+        return {
+            "answer": answer,
+            "sources": [{"content": kakao_entity_doc.page_content[:200], "source": "kakao_local_api"}],
+            "intent": intent,
+        }
+
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
         lang = _detect_lang(question)
@@ -326,13 +339,9 @@ async def run_rag(
                 documents = []
 
     if not documents:
-        kakao_doc, had_candidate = await _kakao_entity_check(search_query)
-        if kakao_doc:
-            documents = [kakao_doc]
-        elif had_candidate:
+        if had_entity_candidate:
             return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
-        else:
-            working_q += _NO_GROUNDING_NOTE
+        working_q += _NO_GROUNDING_NOTE
 
     answer = await generate_answer(working_q, documents, company_code, conversation_history)
 
@@ -492,6 +501,15 @@ async def run_rag_stream(
     if conversation_history:
         search_query = await rewrite_with_context(question, conversation_history)
 
+    # 특정 업체명 상세 질문이면 Tavily/ChromaDB보다 먼저 카카오 실제 등록 정보로 확인한다
+    # (이유는 run_rag의 동일 주석 참고 — Tavily가 먼저면 애매한 웹 결과로 잘못 단정해버림)
+    kakao_entity_doc, had_entity_candidate = await _kakao_entity_check(search_query)
+    if kakao_entity_doc:
+        async for chunk in generate_answer_stream(working_q, [kakao_entity_doc], company_code, conversation_history):
+            yield chunk
+        yield {"__intent__": intent}
+        return
+
     # [Hard Trigger] is_trend_question 게이트 제거 — Tavily 항상 최우선 시도
     print(f"[RAG stream] Tavily hard-trigger: is_trend={is_trend_question(search_query)} query={search_query[:60]}", flush=True)
     tavily_context = await search_tavily(search_query)
@@ -524,15 +542,11 @@ async def run_rag_stream(
                 documents = []
 
     if not documents:
-        kakao_doc, had_candidate = await _kakao_entity_check(search_query)
-        if kakao_doc:
-            documents = [kakao_doc]
-        elif had_candidate:
+        if had_entity_candidate:
             yield get_msg("no_result", question)
             yield {"__intent__": intent}
             return
-        else:
-            working_q += _NO_GROUNDING_NOTE
+        working_q += _NO_GROUNDING_NOTE
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
