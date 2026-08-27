@@ -262,6 +262,9 @@ _CATEGORY_GENERIC_TERMS: dict[str, set[str]] = {
 }
 
 
+_EN_SEARCH_TERM_FIX = {"dentist": "치과", "vet": "동물병원"}
+
+
 def _get_specific_term(query: str, cat_code: str) -> str | None:
     generic = _CATEGORY_GENERIC_TERMS.get(cat_code)
     if generic is None:
@@ -273,15 +276,22 @@ def _get_specific_term(query: str, cat_code: str) -> str | None:
     return None
 
 
+def _ci_remove(text: str, phrases) -> str:
+    """대소문자 구분 없이 구문들을 제거한다. 영어 질문은 "How do I get to..."처럼
+    자연스럽게 대소문자가 섞여 있는데, 소문자로만 등록된 구문 목록을 문자 그대로
+    str.replace()로 지우면 매칭이 안 돼 그 구문이 그대로 남는 문제가 있었다."""
+    for p in phrases:
+        text = re.sub(re.escape(p), " ", text, flags=re.IGNORECASE)
+    return text
+
+
 def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> str:
     # 언어 지시문 제거 (chat.py에서 "\n\n[Respond...]" 형태로 추가됨)
     query = re.sub(r"\n\n\[.*$", "", query, flags=re.DOTALL)
-    for verb in _REQUEST_VERBS:
-        query = query.replace(verb, "")
+    query = _ci_remove(query, _REQUEST_VERBS)
     if strip_location_modifiers:
-        for mod in _LOCATION_MODIFIERS:
-            query = query.replace(mod, "")
-    return query.strip()
+        query = _ci_remove(query, _LOCATION_MODIFIERS)
+    return re.sub(r"[\s]+", " ", query).strip()
 
 
 def _strip_lang_suffix(text: str) -> str:
@@ -315,18 +325,21 @@ def _extract_nearby_place(question: str) -> str | None:
         if root not in _NON_PLACE_ROOTS and len(root) >= 2:
             return dest
 
-    text = question
-    for verb in _REQUEST_VERBS:
-        text = text.replace(verb, " ")
-    # 카테고리 키워드는 단어 단위로 통째로 제거한다 (문자 단위 replace를 쓰면
+    text = _ci_remove(question, _REQUEST_VERBS)
+    # 여러 단어로 된 키워드("hair salon" 등)는 구 전체를 먼저 통째로 제거한다.
+    # 이걸 안 하면 아래 토큰 단위 제거에서 "hair"/"salon" 각 단어가 키워드
+    # 전체 문자열을 담지 못해 그대로 남아 가짜 지명("hair")으로 오인식된다.
+    for kw in _ALL_PLACE_KEYWORDS:
+        if " " in kw:
+            text = re.sub(re.escape(kw), " ", text, flags=re.IGNORECASE)
+    # 한 단어짜리 키워드는 단어 단위로 통째로 제거한다 (문자 단위 replace를 쓰면
     # "헤어샵"에서 "샵"만 잘려나가 "헤어"라는 실존하지 않는 지명이 남고, 그걸
     # 지오코딩해서 GPS 좌표를 엉뚱한 곳으로 덮어써버리는 문제가 있었음)
     text = " ".join(
         w for w in text.split()
-        if not any(kw in w.lower() for kw in _ALL_PLACE_KEYWORDS)
+        if not any(kw in w.lower() for kw in _ALL_PLACE_KEYWORDS if " " not in kw)
     )
-    for mod in _LOCATION_MODIFIERS:
-        text = text.replace(mod, " ")
+    text = _ci_remove(text, _LOCATION_MODIFIERS)
     for particle in _PLACE_STRIP_PARTICLES:
         text = text.replace(particle, " ")
     text = re.sub(r"[?!.,]", " ", text).strip()
@@ -405,7 +418,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         else:
             docs = []
             radii = (1000, 2000) if (lat is not None and lng is not None) else (0,)
-            search_term = specific_term or query
+            # 카카오 keyword 검색은 영어 의료 용어를 대체로 잘 이해하지만("dental",
+            # "animal hospital" 등은 정상 매칭) "dentist"/"vet"만은 0건을 반환하는
+            # 것을 실측 확인 — 이 둘만 한국어 정식 명칭으로 바꿔서 검색한다.
+            search_term = _EN_SEARCH_TERM_FIX.get(specific_term, specific_term) if specific_term else query
             for radius in radii:
                 params: dict = {"query": search_term, "size": 15 if specific_term else 5}
                 if lat is not None and lng is not None:
