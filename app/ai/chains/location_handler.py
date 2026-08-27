@@ -392,6 +392,36 @@ async def _geocode_place(place: str) -> tuple[float, float] | None:
     return None
 
 
+async def _kakao_lookup_place(name: str) -> dict | None:
+    """업체명으로 카카오 실제 등록 정보(업종·주소·전화)를 조회한다.
+
+    특정 업체 상세 질문(예: "OO 무슨 메뉴 팔아?")에 대해 LLM이 웹검색/자체 지식만으로
+    업종·메뉴 등을 지어내는 것을 막기 위해, 위치 무관·반경 제한 없이 상호명 자체로
+    카카오 DB의 실체를 먼저 확인하는 용도.
+    """
+    if not _KAKAO_REST_API_KEY or not name.strip():
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.get(
+                _KAKAO_API_URL,
+                params={"query": name, "size": 1},
+                headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+            )
+        docs = resp.json().get("documents", [])
+        if not docs:
+            return None
+        d = docs[0]
+        return {
+            "name": d.get("place_name", ""),
+            "category": d.get("category_name", ""),
+            "address": d.get("road_address_name") or d.get("address_name", ""),
+            "phone": d.get("phone", ""),
+        }
+    except Exception:
+        return None
+
+
 async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None, lang: str = "ko") -> str:
     if not _KAKAO_REST_API_KEY:
         return ""
@@ -462,6 +492,12 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                              or any(ft in q_lower for ft in _FOOD_TERMS))
             if not is_food_query:
                 docs = [d for d in docs if d.get("category_group_code") not in ("FD6", "CE7")]
+            # 사우나/찜질방은 카카오 전용 category_group_code가 없어 키워드 검색만
+            # 가능한데, 호텔 부대시설(사우나)까지 같이 잡혀서 숙박업소(AD5)가
+            # 상위에 노출되는 문제가 있음 — 순수 사우나/찜질방 요청이면 숙박업소는 제외
+            _WELLNESS_QUERY_KW = {"사우나", "찜질방", "sauna", "jjimjilbang"}
+            if any(kw in q_lower for kw in _WELLNESS_QUERY_KW):
+                docs = [d for d in docs if d.get("category_group_code") != "AD5"]
         if not docs:
             return ""
 

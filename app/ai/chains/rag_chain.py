@@ -16,6 +16,7 @@ from app.ai.chains.location_handler import (
     _extract_header_keyword,
     _clean_kakao_query,
     _geocode_place,
+    _kakao_lookup_place,
     _search_kakao_places,
     _strip_lang_suffix,
     _LOCATION_I18N,
@@ -54,6 +55,66 @@ from app.ai.chains.weather_handler import (
 
 _CIRCLED_NUMS = "①②③④⑤⑥⑦⑧⑨"
 _NUM_ONLY_RE = re.compile(r"^[1-9]$")
+
+# 실시간 검색·ChromaDB 둘 다 근거 문서를 못 찾았을 때 LLM이 특정 업체의 메뉴·영업시간·
+# 업종 등을 지어내는 것을 막기 위한 안전장치 (예: 존재하지 않는 정보로 업체 프로필 날조)
+_NO_GROUNDING_NOTE = (
+    "\n\n[System note: No matching information was found in real-time web search or the "
+    "knowledge base for this question. Do NOT invent specific facts (menu items, prices, "
+    "opening hours, business category/type, etc.). If you don't have verified information, "
+    "say so honestly and suggest checking Kakao Map or Naver Map directly.]"
+)
+
+
+_ENTITY_DETAIL_KW = [
+    "메뉴", "영업시간", "몇시", "몇 시", "문 열", "문 닫", "뭐 팔", "뭐팔",
+    "어떤 곳", "어떤곳", "무슨 곳", "위치가", "주소가", "전화번호",
+    "가격이", "얼마예요", "얼마에요", "얼마야", "리뷰", "맛있어", "유명해", "뭐하는",
+]
+
+
+def _looks_like_entity_query(search_query: str, candidate: str) -> bool:
+    """카카오 실체 확인을 시도할 만큼 '특정 업체 상세 질문'다운지 판별.
+
+    _extract_nearby_place는 원래 "근처 X" 맥락 전용으로 만들어진 함수라 게이트 없이
+    쓰면 "신용카드 어떻게 만들어?" 같은 일반 질문의 명사까지 업체명으로 오인해
+    엉뚱한 카카오 검색 결과를 근거로 주입할 위험이 있다 — 업체 상세를 묻는 질문
+    (메뉴·영업시간·가격 등 키워드가 있거나, 업체명만 달랑 온 경우)일 때만 허용한다.
+    """
+    q = search_query.strip()
+    if any(kw in q for kw in _ENTITY_DETAIL_KW):
+        return True
+    residual = q.replace(candidate, "").strip(" ?.!,")
+    return len(residual) <= 4
+
+
+async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool]:
+    """특정 업체명 질문일 때 카카오 실제 DB로 사실 확인 (Tavily/ChromaDB 둘 다 실패했을 때만 호출).
+
+    프롬프트로 "지어내지 마라"고 부탁하는 것보다, 애초에 틀린 업종·상호를 만들
+    재료 자체를 주지 않는 게 근본적인 방지책 — 카카오는 실제 사업자 등록 DB라
+    Tavily 웹검색이나 LLM 자체 지식보다 신뢰도가 높다.
+
+    반환: (grounding용 Document 또는 None, 업체명 후보가 있었는지 여부).
+    후보는 있었는데 카카오에도 없으면 그 이름의 업체가 존재하지 않거나 폐업했을
+    가능성이 높다는 강한 신호 — 호출부에서 no_result로 처리한다.
+    """
+    if _detect_lang(search_query) != "ko":
+        return None, False
+    candidate = _extract_nearby_place(search_query)
+    if not candidate or not _looks_like_entity_query(search_query, candidate):
+        return None, False
+    place = await _kakao_lookup_place(candidate)
+    if not place:
+        return None, True
+    content = (
+        "[카카오맵 등록 정보 — 실제로 확인된 사실이므로 이 업종·상호와 다른 내용을 "
+        "지어내지 않는다]\n"
+        f"상호명: {place['name']}\n업종: {place['category']}\n주소: {place['address']}"
+    )
+    if place["phone"]:
+        content += f"\n전화: {place['phone']}"
+    return Document(page_content=content, metadata={"source": "kakao_local_api"}), True
 
 
 def _resolve_number_answer(question: str, history: list[dict] | None) -> str:
@@ -264,6 +325,15 @@ async def run_rag(
             if not is_relevant:
                 documents = []
 
+    if not documents:
+        kakao_doc, had_candidate = await _kakao_entity_check(search_query)
+        if kakao_doc:
+            documents = [kakao_doc]
+        elif had_candidate:
+            return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
+        else:
+            working_q += _NO_GROUNDING_NOTE
+
     answer = await generate_answer(working_q, documents, company_code, conversation_history)
 
     if await _is_high_risk(question):
@@ -452,6 +522,17 @@ async def run_rag_stream(
             is_relevant = await self_verify(question, documents)
             if not is_relevant:
                 documents = []
+
+    if not documents:
+        kakao_doc, had_candidate = await _kakao_entity_check(search_query)
+        if kakao_doc:
+            documents = [kakao_doc]
+        elif had_candidate:
+            yield get_msg("no_result", question)
+            yield {"__intent__": intent}
+            return
+        else:
+            working_q += _NO_GROUNDING_NOTE
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
