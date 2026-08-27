@@ -533,13 +533,31 @@ let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let deviceId = localStorage.getItem('hb_device');
 if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('hb_device', deviceId); }
+// 네트워크(기지국/WiFi) 기반 위치는 정확도가 수 km까지 벗어날 수 있어(특히 지방
+// 지역은 기지국 위치 DB 자체가 부정확한 경우가 있음), 이 반경(m)보다 부정확한
+// 좌표는 신뢰하지 않는다. 캐시에는 타임스탬프도 함께 저장해 오래된 값은 버린다.
+const GPS_MAX_ACCURACY_M = 5000;
+const GPS_CACHE_MAX_AGE_MS = 10 * 60 * 1000;
+
 let gpsLocation = (() => {
   try {
-    const cached = localStorage.getItem('hb_gps');
-    if (cached) return JSON.parse(cached);
+    const cached = JSON.parse(localStorage.getItem('hb_gps') || 'null');
+    if (cached && cached.ts && (Date.now() - cached.ts) < GPS_CACHE_MAX_AGE_MS) return cached;
   } catch {}
   return null;
 })();
+
+function _acceptGPS(pos) {
+  const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, ts: Date.now() };
+  // 정확도 정보가 없거나(구형 브라우저) 기준 이내일 때만 신뢰
+  if (loc.accuracy != null && loc.accuracy > GPS_MAX_ACCURACY_M) {
+    console.warn('[GPS] low accuracy, ignoring:', loc.accuracy, 'm');
+    return null;
+  }
+  gpsLocation = loc;
+  try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
+  return loc;
+}
 
 function tryGetGPS(ms = 2000) {
   if (!navigator.geolocation) return Promise.resolve(gpsLocation || null);
@@ -549,9 +567,7 @@ function tryGetGPS(ms = 2000) {
     navigator.geolocation.getCurrentPosition(
       pos => {
         clearTimeout(t);
-        gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
-        resolve(gpsLocation);
+        resolve(_acceptGPS(pos) || gpsLocation || null);
       },
       () => { clearTimeout(t); resolve(gpsLocation || null); },
       { enableHighAccuracy: true, timeout: ms, maximumAge: 5000 }
@@ -561,10 +577,7 @@ function tryGetGPS(ms = 2000) {
 
 function initGPS() {
   if (!navigator.geolocation) return;
-  const onPos = pos => {
-    gpsLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    try { localStorage.setItem('hb_gps', JSON.stringify(gpsLocation)); } catch {}
-  };
+  const onPos = pos => { _acceptGPS(pos); };
   navigator.geolocation.getCurrentPosition(onPos, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 10000 });
   navigator.geolocation.watchPosition(
     onPos,
