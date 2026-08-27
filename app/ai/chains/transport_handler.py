@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 import httpx
 
-from app.ai.chains.location_handler import _detect_lang, _geocode_place
+from app.ai.chains.location_handler import _ci_remove, _detect_lang, _geocode_place
 
 _KST = timezone(timedelta(hours=9))
 
@@ -195,8 +195,7 @@ def _extract_dest_text(question: str) -> str:
         "ค่าแท็กซี่", "แท็กซี่", "ค่า",
     ], key=len, reverse=True)
     q = _strip_colloquial_origin(question)
-    for w in remove_words:
-        q = q.replace(w, " ")
+    q = _ci_remove(q, remove_words)
     q = re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
     m = re.search(r'에서\s*(.+?)\s*까지', q)
     if m:
@@ -475,8 +474,7 @@ def _extract_nav_dest(question: str) -> str:
         "怎么去", "如何去", "坐地铁去",
         "ไปยังไง", "เดินทางไป", "วิธีไป",
     ], key=len, reverse=True)
-    for w in remove_nav:
-        q = q.replace(w, " ")
+    q = _ci_remove(q, remove_nav)
     return re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
 
 
