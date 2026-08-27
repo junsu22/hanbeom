@@ -99,7 +99,7 @@ _KAKAO_CATEGORY_MAP = {
     # FD6: 음식점
     "맛집": "FD6", "식당": "FD6", "음식점": "FD6", "레스토랑": "FD6",
     "술집": "FD6", "포장마차": "FD6", "치킨집": "FD6", "피자집": "FD6",
-    "냉면집": "FD6", "국밥집": "FD6", "분식집": "FD6",
+    "냉면집": "FD6", "국밥집": "FD6", "분식집": "FD6", "밥집": "FD6",
     "restaurant": "FD6", "food": "FD6", "bbq": "FD6",
     # CE7: 카페
     "카페": "CE7", "커피": "CE7", "coffee": "CE7", "cafe": "CE7",
@@ -150,6 +150,13 @@ _KAKAO_CATEGORY_MAP = {
     "hotel": "AD5", "motel": "AD5", "hostel": "AD5",
     "accommodation": "AD5", "guesthouse": "AD5",
 }
+
+# _LOCATION_KEYWORDS와 _KAKAO_CATEGORY_MAP은 서로 다른 목적(위치질의 여부 판단 vs
+# 카카오 카테고리 코드 결정)으로 따로 관리되다 보니, "식당"/"지하철역"/"호텔"처럼
+# 카테고리엔 있지만 위치질의 키워드엔 빠진 항목이 계속 생겨서 "근처" 없이 "식당
+# 어디야?"라고만 물으면 위치질의로 인식조차 안 되는 문제가 있었다. 둘을 합쳐서
+# 어느 한쪽에만 있어도 인식되게 한다.
+_ALL_PLACE_KEYWORDS = set(k.lower() for k in _LOCATION_KEYWORDS) | set(k.lower() for k in _KAKAO_CATEGORY_MAP)
 
 _LOCATION_I18N: dict[str, dict] = {
     "ko": {
@@ -242,18 +249,26 @@ def _get_category_code(query: str) -> str | None:
     return None
 
 
-# 카카오 category API의 HP8("병원")은 일반병원·치과·한의원·동물병원을 한 그룹으로 묶어
-# 반환하므로, 구체적 진료과가 지정되면 category API 대신 카카오 keyword 검색으로 넘겨야 한다.
-# (keyword 검색은 카카오 자체 색인이 "정신과"→"정신건강의학과", "소아과"→"소아청소년과" 같은
-# 정식 진료과명까지 알아서 매칭해주므로 category_name 문자열을 직접 매칭하는 것보다 정확함,
-# 실측 확인: https://dapi.kakao.com/v2/local/search/keyword.json 2026-08-27)
-_HP8_GENERIC_TERMS = {"병원", "의원", "클리닉", "hospital", "clinic"}
+# 카카오 category API는 같은 category_group_code 안에 여러 하위 업종을 묶어서 반환한다
+# (HP8="병원"엔 치과·한의원·동물병원이, FD6="음식점"엔 술집·치킨집·카페 아닌 모든 식당이
+# 다 같이 들어있음). 그래서 "치과"/"술집"처럼 구체적인 하위 업종을 물어보면 category API
+# 대신 카카오 keyword 검색으로 넘겨야 한다 — keyword 검색은 카카오 자체 색인이
+# "정신과"→"정신건강의학과" 같은 정식명까지 알아서 매칭해주고, "술집"/"치킨집" 같은
+# FD6 하위어도 실측해보면 정확히 걸러줌 (2026-08-27 확인).
+# 코드별로 "이 정도는 그냥 다 보여줘도 되는 포괄어"만 예외로 category 반경검색을 쓴다.
+_CATEGORY_GENERIC_TERMS: dict[str, set[str]] = {
+    "HP8": {"병원", "의원", "클리닉", "hospital", "clinic"},
+    "FD6": {"맛집", "식당", "음식점", "레스토랑", "restaurant", "food"},
+}
 
 
-def _get_hp8_specialty_term(query: str) -> str | None:
+def _get_specific_term(query: str, cat_code: str) -> str | None:
+    generic = _CATEGORY_GENERIC_TERMS.get(cat_code)
+    if generic is None:
+        return None
     lower = query.lower()
     for kw, code in _KAKAO_CATEGORY_MAP.items():
-        if code == "HP8" and kw not in _HP8_GENERIC_TERMS and kw in lower:
+        if code == cat_code and kw not in generic and kw in lower:
             return kw
     return None
 
@@ -276,7 +291,7 @@ def _strip_lang_suffix(text: str) -> str:
 
 def _is_location_query(question: str) -> bool:
     q = _strip_lang_suffix(question).lower()
-    if not any(kw in q for kw in _LOCATION_KEYWORDS):
+    if not any(kw in q for kw in _ALL_PLACE_KEYWORDS):
         return False
     if any(kw in q for kw in _INFO_KEYWORDS):
         return False
@@ -303,8 +318,13 @@ def _extract_nearby_place(question: str) -> str | None:
     text = question
     for verb in _REQUEST_VERBS:
         text = text.replace(verb, " ")
-    for kw in _LOCATION_KEYWORDS:
-        text = text.replace(kw, " ")
+    # 카테고리 키워드는 단어 단위로 통째로 제거한다 (문자 단위 replace를 쓰면
+    # "헤어샵"에서 "샵"만 잘려나가 "헤어"라는 실존하지 않는 지명이 남고, 그걸
+    # 지오코딩해서 GPS 좌표를 엉뚱한 곳으로 덮어써버리는 문제가 있었음)
+    text = " ".join(
+        w for w in text.split()
+        if not any(kw in w.lower() for kw in _ALL_PLACE_KEYWORDS)
+    )
     for mod in _LOCATION_MODIFIERS:
         text = text.replace(mod, " ")
     for particle in _PLACE_STRIP_PARTICLES:
@@ -364,10 +384,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         return ""
     try:
         cat_code = _get_category_code(query)
-        hp8_specialty = _get_hp8_specialty_term(query) if cat_code == "HP8" else None
+        specific_term = _get_specific_term(query, cat_code) if cat_code else None
         docs: list = []
 
-        if lat is not None and lng is not None and cat_code and not hp8_specialty:
+        if lat is not None and lng is not None and cat_code and not specific_term:
             for radius in (1000, 2000):
                 async with httpx.AsyncClient(timeout=10.0) as client:
                     resp = await client.get(
@@ -385,9 +405,9 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         else:
             docs = []
             radii = (1000, 2000) if (lat is not None and lng is not None) else (0,)
-            search_term = hp8_specialty or query
+            search_term = specific_term or query
             for radius in radii:
-                params: dict = {"query": search_term, "size": 15 if hp8_specialty else 5}
+                params: dict = {"query": search_term, "size": 15 if specific_term else 5}
                 if lat is not None and lng is not None:
                     params["x"] = lng
                     params["y"] = lat
@@ -400,14 +420,14 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                         headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
                     )
                 docs = resp.json().get("documents", [])
-                if hp8_specialty == "한의원":
+                if specific_term == "한의원":
                     # 카카오 keyword 검색은 한의원 업체에는 category_group_code를 채워주지
                     # 않는 것을 실측 확인(2026-08-27) — category_name 텍스트로 대신 판별
                     docs = [d for d in docs if "한의원" in d.get("category_name", "")][:5]
-                elif hp8_specialty:
-                    # 키워드 검색은 상호명에 진료과 이름만 들어간 비의료업소(치과기공소 등)까지
-                    # 잡아내므로, 카카오가 부여한 category_group_code로 실제 병원/의원만 남긴다
-                    docs = [d for d in docs if d.get("category_group_code") == "HP8"][:5]
+                elif specific_term:
+                    # 키워드 검색은 상호명에 업종 이름만 들어간 무관 업체(치과기공소 등)까지
+                    # 잡아내므로, 카카오가 부여한 category_group_code로 실제 해당 업종만 남긴다
+                    docs = [d for d in docs if d.get("category_group_code") == cat_code][:5]
                 if docs:
                     break
 
