@@ -108,11 +108,12 @@ _KAKAO_CATEGORY_MAP = {
     "약국": "PM9", "pharmacy": "PM9",
     # CS2: 편의점
     "편의점": "CS2", "convenience store": "CS2",
-    # HP8: 병원·의원 (치과·안과 등 모든 전문과 포함)
+    # HP8: 병원·의원 (치과·안과 등 모든 전문과 + 동물병원 포함)
     "병원": "HP8", "의원": "HP8", "한의원": "HP8", "클리닉": "HP8",
     "치과": "HP8", "안과": "HP8", "피부과": "HP8", "이비인후과": "HP8",
     "정형외과": "HP8", "내과": "HP8", "소아과": "HP8",
     "산부인과": "HP8", "비뇨기과": "HP8", "신경과": "HP8", "정신과": "HP8",
+    "동물병원": "HP8", "animal hospital": "HP8", "vet": "HP8",
     "hospital": "HP8", "dental": "HP8", "dentist": "HP8",
     # MT1: 대형마트
     "마트": "MT1", "슈퍼": "MT1", "대형마트": "MT1",
@@ -241,6 +242,22 @@ def _get_category_code(query: str) -> str | None:
     return None
 
 
+# 카카오 category API의 HP8("병원")은 일반병원·치과·한의원·동물병원을 한 그룹으로 묶어
+# 반환하므로, 구체적 진료과가 지정되면 category API 대신 카카오 keyword 검색으로 넘겨야 한다.
+# (keyword 검색은 카카오 자체 색인이 "정신과"→"정신건강의학과", "소아과"→"소아청소년과" 같은
+# 정식 진료과명까지 알아서 매칭해주므로 category_name 문자열을 직접 매칭하는 것보다 정확함,
+# 실측 확인: https://dapi.kakao.com/v2/local/search/keyword.json 2026-08-27)
+_HP8_GENERIC_TERMS = {"병원", "의원", "클리닉", "hospital", "clinic"}
+
+
+def _get_hp8_specialty_term(query: str) -> str | None:
+    lower = query.lower()
+    for kw, code in _KAKAO_CATEGORY_MAP.items():
+        if code == "HP8" and kw not in _HP8_GENERIC_TERMS and kw in lower:
+            return kw
+    return None
+
+
 def _clean_kakao_query(query: str, strip_location_modifiers: bool = False) -> str:
     # 언어 지시문 제거 (chat.py에서 "\n\n[Respond...]" 형태로 추가됨)
     query = re.sub(r"\n\n\[.*$", "", query, flags=re.DOTALL)
@@ -347,9 +364,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         return ""
     try:
         cat_code = _get_category_code(query)
+        hp8_specialty = _get_hp8_specialty_term(query) if cat_code == "HP8" else None
         docs: list = []
 
-        if lat is not None and lng is not None and cat_code:
+        if lat is not None and lng is not None and cat_code and not hp8_specialty:
             for radius in (1000, 2000):
                 async with httpx.AsyncClient(timeout=10.0) as client:
                     resp = await client.get(
@@ -367,8 +385,9 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         else:
             docs = []
             radii = (1000, 2000) if (lat is not None and lng is not None) else (0,)
+            search_term = hp8_specialty or query
             for radius in radii:
-                params: dict = {"query": query, "size": 5}
+                params: dict = {"query": search_term, "size": 15 if hp8_specialty else 5}
                 if lat is not None and lng is not None:
                     params["x"] = lng
                     params["y"] = lat
@@ -381,6 +400,14 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                         headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
                     )
                 docs = resp.json().get("documents", [])
+                if hp8_specialty == "한의원":
+                    # 카카오 keyword 검색은 한의원 업체에는 category_group_code를 채워주지
+                    # 않는 것을 실측 확인(2026-08-27) — category_name 텍스트로 대신 판별
+                    docs = [d for d in docs if "한의원" in d.get("category_name", "")][:5]
+                elif hp8_specialty:
+                    # 키워드 검색은 상호명에 진료과 이름만 들어간 비의료업소(치과기공소 등)까지
+                    # 잡아내므로, 카카오가 부여한 category_group_code로 실제 병원/의원만 남긴다
+                    docs = [d for d in docs if d.get("category_group_code") == "HP8"][:5]
                 if docs:
                     break
 
