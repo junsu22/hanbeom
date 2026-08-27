@@ -473,8 +473,8 @@ body {
   <div class="upgrade-card">
     <div class="uc-icon"><img src="/static/character.png" alt="한범이"></div>
     <h2 id="ucTitle">Daily limit reached</h2>
-    <p id="ucBody">You've used your 20 free chats for today.<br>Come back tomorrow — or upgrade for unlimited access!</p>
-    <button class="btn-upgrade" onclick="Q('upgradeModal').classList.add('hidden')" id="ucBtn">👋 OK, see you tomorrow!</button>
+    <p id="ucBody">You've used all your free chats for today.<br>HanBeom is <b>free during beta</b> — come back tomorrow and enjoy! 🐯</p>
+    <button class="btn-upgrade" onclick="handleUcBtnClick()" id="ucBtn">👋 OK, see you tomorrow!</button>
     <button class="btn-later" id="ucLater" onclick="closeUpgradeModal()">Maybe tomorrow</button>
     <div id="recoverSection" style="margin-top:12px;text-align:center;">
       <button id="ucRestore" onclick="toggleRecover()" style="background:none;border:none;color:var(--txt-2);font-size:12px;cursor:pointer;text-decoration:underline;">Already paid? Restore access</button>
@@ -533,6 +533,8 @@ let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let deviceId = localStorage.getItem('hb_device');
 if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('hb_device', deviceId); }
+// 사업자 등록 등 정산 준비 끝나면 true로 전환 — 그 전까진 베타 무료 안내만 노출
+const PAID_UPGRADE_ENABLED = false;
 // 네트워크(기지국/WiFi) 기반 위치는 정확도가 수 km까지 벗어날 수 있어(특히 지방
 // 지역은 기지국 위치 DB 자체가 부정확한 경우가 있음), 이 반경(m)보다 부정확한
 // 좌표는 신뢰하지 않는다. 캐시에는 타임스탬프도 함께 저장해 오래된 값은 버린다.
@@ -1664,7 +1666,7 @@ function updateModalLang() {
   const s = STRINGS[lang];
   Q('ucTitle').textContent = s.limitTitle;
   Q('ucBody').innerHTML = s.limitBody;
-  Q('ucBtn').textContent = s.limitBtn;
+  Q('ucBtn').textContent = PAID_UPGRADE_ENABLED ? '✨ Get Unlimited Access' : s.limitBtn;
   Q('ucLater').textContent = s.limitLater;
   Q('ucRestore').textContent = s.limitRestore;
   Q('ucRestoreBtn').textContent = s.limitRestoreBtn;
@@ -1822,6 +1824,11 @@ function showUpgradeModal() {
 
 function closeUpgradeModal() {
   Q('upgradeModal').classList.add('hidden');
+}
+
+function handleUcBtnClick() {
+  if (PAID_UPGRADE_ENABLED) { startCheckout(); }
+  else { closeUpgradeModal(); }
 }
 
 function toggleRecover() {
