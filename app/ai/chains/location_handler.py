@@ -265,7 +265,12 @@ def _extract_region(text: str) -> tuple[str, tuple[str, ...]] | None:
 # 시/도(_KOREA_REGIONS) 목록에 없는 구/동/역 단위 수식어도 같은 문제를 일으킨다
 # (예: "서초구 미분당" -> "서초구"를 업체명으로 오인). 모든 행정동/역 이름을
 # 사전에 등록할 수는 없으므로, 흔한 행정구역·역 접미사로 대신 감지한다.
-_LOCATION_PREFIX_SUFFIX_RE = re.compile(r'^(\S{1,8}?(?:역|동|구|읍|면|리))(?=\s|$)')
+_LOCATION_PREFIX_SUFFIX_RE = re.compile(r'^(\S{1,8}?(?:역|동|구|읍|면|리|로))(?=\s|$)')
+
+# "충무로"/"을지로"처럼 도로명이 "로"로 끝나면 _KO_JOSA가 그 "로"를 조사("~로 가다"
+# 등)로 착각해 "충무" 등으로 잘라먹는다 — 후보 단어 전체가 지역 접미사로 끝나는
+# 패턴이면 _extract_nearby_place 마지막 조사 제거 단계를 건너뛰기 위한 가드.
+_LOCATION_SUFFIX_WORD_RE = re.compile(r'^\S{1,7}(?:역|동|구|읍|면|리|로)$')
 
 
 def _extract_location_prefix(text: str) -> str | None:
@@ -411,9 +416,12 @@ def _extract_nearby_place(question: str) -> str | None:
     candidate = words[0]
     # 조사가 안 떨어져 나온 경우 제거 (e.g. "미분당이 뭐야?" → "미분당이"로 남는 문제).
     # 카카오 검색은 정확한 상호명이어야 매칭되므로 "미분당이"로 조회하면 0건이 나옴.
-    stripped = _KO_JOSA.sub("", candidate)
-    if len(stripped) >= 2:
-        candidate = stripped
+    # 단, 후보 전체가 "충무로"처럼 지역 접미사로 끝나는 패턴이면 그 마지막 글자는
+    # 조사가 아니라 지명의 일부이므로 제거하지 않는다.
+    if not _LOCATION_SUFFIX_WORD_RE.match(candidate):
+        stripped = _KO_JOSA.sub("", candidate)
+        if len(stripped) >= 2:
+            candidate = stripped
     # 음식·카테고리 키워드 자체는 장소명이 아님 (e.g. "햄버거", "카페", "맛집")
     candidate_lower = candidate.lower()
     if (candidate_lower in _KAKAO_CATEGORY_MAP
