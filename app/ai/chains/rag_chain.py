@@ -196,6 +196,17 @@ def _resolve_number_answer(question: str, history: list[dict] | None) -> str:
     return question
 
 
+_TRAILING_TYPO_RE = re.compile(r'[?>]*>+\s*$')
+
+
+def _normalize_trailing_typo(question: str) -> str:
+    """"?"(Shift+/)를 치려다 인접 키인 "."을 Shift와 함께 눌러 문장 끝에 ">"가
+    붙는 오타가 잦다 — 끝에 ">"가 있으면 "?"로 교정해 질문으로 인식되게 한다."""
+    if re.search(r'>\s*$', question):
+        return _TRAILING_TYPO_RE.sub("?", question.rstrip())
+    return question
+
+
 async def _is_high_risk(question: str) -> bool:
     high_risk_keywords = [
         "소송", "고소", "법적", "손해배상", "위법",
@@ -213,6 +224,7 @@ async def run_rag(
     lng: float | None = None,
 ) -> dict:
     """RAG 파이프라인 실행 (동기 응답)."""
+    question = _normalize_trailing_typo(question)
     # 언어 지시문을 분리: 검색/장소용은 clean_q, LLM용은 원본 question 유지
     clean_q = _strip_lang_suffix(question)
     question = _resolve_number_answer(question, conversation_history)
@@ -432,6 +444,7 @@ async def run_rag_stream(
     lng: float | None = None,
 ) -> AsyncGenerator[str, None]:
     """RAG 파이프라인 실행 (SSE 스트리밍)."""
+    question = _normalize_trailing_typo(question)
     clean_q = _strip_lang_suffix(question)
     question = _resolve_number_answer(question, conversation_history)
 
