@@ -277,7 +277,7 @@ def _format_taxi_result(dest_name: str, r: dict, lang: str) -> str:
 # ─── 대중교통 요금 ────────────────────────────────────────────────────────────
 
 _TRANSIT_FARE_KEYWORDS = [
-    "지하철 요금", "버스 요금", "교통비", "교통 요금", "지하철 얼마", "버스 얼마", "티머니",
+    "지하철 요금", "버스 요금", "교통비", "교통 요금", "지하철 얼마", "버스 얼마", "티머니 요금", "티머니 얼마",
     "subway fare", "metro fare", "bus fare", "transit fare", "t-money fare", "t-money cost", "tmoney fare",
     "地下鉄料金", "バス料金", "電車料金", "地下鉄いくら",
     "地铁多少", "公交多少", "交通费", "地铁费",

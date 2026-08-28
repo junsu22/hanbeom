@@ -33,6 +33,8 @@ async def lifespan(app: FastAPI):
         await seed_demo_data(db)
 
     # ChromaDB 초기화 + content 파일 자동 인덱싱 (중복은 content_hash로 자동 스킵)
+    # 전체 파일을 한 번에 임베딩하면 임베딩 API 요청 한도(429)에 걸려 전체가 스킵될 수 있으므로
+    # 소배치로 나눠 요청하고, 배치별로 실패를 격리해 다른 파일 인덱싱은 계속 진행한다.
     try:
         from app.ai.core.vectorstore import get_vectorstore
         from app.services.ingestion import ingest_documents
@@ -40,13 +42,18 @@ async def lifespan(app: FastAPI):
 
         if _CONTENT_DIR.exists():
             content_files = sorted(_CONTENT_DIR.glob("*.txt"))
-            texts = [f.read_text(encoding="utf-8") for f in content_files]
-            names = [f.name for f in content_files]
-            if texts:
-                result = await ingest_documents(texts=texts, company_code="hanbeom", source_names=names)
-                logger.info("콘텐츠 자동 인덱싱: %s", result)
+            batch_size = 3
+            for i in range(0, len(content_files), batch_size):
+                batch = content_files[i : i + batch_size]
+                texts = [f.read_text(encoding="utf-8") for f in batch]
+                names = [f.name for f in batch]
+                try:
+                    result = await ingest_documents(texts=texts, company_code="hanbeom", source_names=names)
+                    logger.info("콘텐츠 자동 인덱싱 %s: %s", names, result)
+                except Exception as e:
+                    logger.error("콘텐츠 자동 인덱싱 실패 %s: %s", names, e)
     except Exception as e:
-        logger.warning("콘텐츠 자동 인덱싱 실패: %s", e)
+        logger.warning("콘텐츠 자동 인덱싱 초기화 실패: %s", e)
 
     # 공유 httpx 클라이언트 (TCP 커넥션풀 재사용)
     import httpx
