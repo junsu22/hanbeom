@@ -341,7 +341,7 @@ async def run_rag(
         return {"answer": format_communication_answer(result), "sources": [], "intent": intent}
 
     if intent == "chitchat":
-        answer = await generate_chitchat(question, date_context=location_context)
+        answer = await generate_chitchat(question, date_context=location_context, conversation_history=conversation_history)
         return {"answer": answer, "sources": [], "intent": intent}
 
     if intent in FIXED_RESPONSES:
@@ -565,7 +565,7 @@ async def run_rag_stream(
         return
 
     if intent == "chitchat":
-        answer = await generate_chitchat(question, date_context=location_context)
+        answer = await generate_chitchat(question, date_context=location_context, conversation_history=conversation_history)
         yield answer
         yield {"__intent__": intent}
         return

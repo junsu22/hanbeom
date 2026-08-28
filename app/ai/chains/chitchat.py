@@ -1,8 +1,10 @@
 """Chitchat 응답 생성 — 고정 문자열 대신 LLM으로 자연스럽게 답변."""
 
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
 from app.ai.core.llm import get_llm
 
-CHITCHAT_PROMPT = """You are "HanBeom (한범이)", a Korea life assistant AI.
+CHITCHAT_SYSTEM_PROMPT = """You are "HanBeom (한범이)", a Korea life assistant AI.
 
 LANGUAGE RULE (hard rule): Respond in the SAME language as the user's message.
 - English message → English response
@@ -18,6 +20,7 @@ Rules:
 - No call-center tone ("죄송합니다만", "양해 부탁드립니다")
 - When introducing yourself, use "저는 한범이에요" (Korean) or "I'm HanBeom" (English) only
 - If the message is vague or context-setting, respond naturally without "안녕하세요" opener
+- Use the conversation history below to answer questions about what you said or recommended earlier — never claim you haven't said something if it's in the history.
 
 NATIONALITY/LANGUAGE SELF-INTRODUCTION (hard rule):
 If the user mentions their nationality or language background (e.g. "algerian", "I'm from France", "I speak Arabic", "algeria speaks french english and mainly arabic not korean", "我是中国人", "我来自中国", "我来自", "我是日本人"):
@@ -26,17 +29,29 @@ If the user mentions their nationality or language background (e.g. "algerian", 
 - English example: "Got it! Feel free to ask me anything about Korea 🐯"
 - Chinese example: "了解！有任何关于韩国的问题都可以问我 🐯"
 - NEVER ask about that country or treat it as a query about that country
-- NEVER say "I can only communicate in Korean"
-
-사용자: {question}
-버디:"""
+- NEVER say "I can only communicate in Korean\""""
 
 
-async def generate_chitchat(question: str, date_context: str = "") -> str:
+async def generate_chitchat(
+    question: str,
+    date_context: str = "",
+    conversation_history: list[dict] | None = None,
+) -> str:
     """Chitchat 질문에 LLM으로 자연스러운 답변을 생성한다."""
     ctx_line = f"현재 날짜/시간 정보: {date_context}\n" if date_context else ""
+    messages = [SystemMessage(content=CHITCHAT_SYSTEM_PROMPT.format(date_context=ctx_line))]
+
+    # 대화 히스토리 없이는 "방금 추천해준 맛집 기준이 뭐야?" 같은 후속 질문에
+    # 직전 턴을 기억 못 하고 "추천한 적 없다"고 잘못 답하는 문제가 있었음.
+    if conversation_history:
+        for turn in conversation_history[-10:]:
+            if turn.get("role") == "user":
+                messages.append(HumanMessage(content=turn["content"]))
+            else:
+                messages.append(AIMessage(content=turn["content"]))
+
+    messages.append(HumanMessage(content=question))
+
     llm = get_llm(temperature=0.7)
-    response = await llm.ainvoke(
-        [("human", CHITCHAT_PROMPT.format(question=question, date_context=ctx_line))]
-    )
+    response = await llm.ainvoke(messages)
     return response.content.strip()
