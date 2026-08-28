@@ -459,6 +459,7 @@ async def _kakao_lookup_place(
             "category": d.get("category_name", ""),
             "address": address,
             "phone": d.get("phone", ""),
+            "url": d.get("place_url", "").replace("http://", "https://"),
             "region_mismatch": bool(region_aliases) and not any(a in address for a in region_aliases),
         }
     except Exception:

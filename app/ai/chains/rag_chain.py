@@ -98,19 +98,23 @@ def _looks_like_entity_query(search_query: str, candidate: str) -> bool:
     return len(residual) <= 4
 
 
-async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool]:
+async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool, bool]:
     """특정 업체명 질문일 때 카카오 실제 DB로 사실 확인 (Tavily/ChromaDB 둘 다 실패했을 때만 호출).
 
     프롬프트로 "지어내지 마라"고 부탁하는 것보다, 애초에 틀린 업종·상호를 만들
     재료 자체를 주지 않는 게 근본적인 방지책 — 카카오는 실제 사업자 등록 DB라
     Tavily 웹검색이나 LLM 자체 지식보다 신뢰도가 높다.
 
-    반환: (grounding용 Document 또는 None, 업체명 후보가 있었는지 여부).
+    반환: (grounding용 Document 또는 None, 업체명 후보가 있었는지 여부,
+    지역까지 특정했는데 카카오에 전혀 없었는지 여부).
     후보는 있었는데 카카오에도 없으면 그 이름의 업체가 존재하지 않거나 폐업했을
     가능성이 높다는 강한 신호 — 호출부에서 no_result로 처리한다.
+    특히 지역명까지 명시된 질문(예: "서울에는 미분당이 있어?")에서 카카오가 0건이면,
+    Tavily로 넘어가면 일반적인 브랜드 정보를 그 지역 매장이 실재하는 것처럼 지어내는
+    할루시네이션으로 이어지므로 세 번째 값으로 강하게 알려 Tavily를 건너뛰게 한다.
     """
     if _detect_lang(search_query) != "ko":
-        return None, False
+        return None, False, False
     candidate = _extract_nearby_place(search_query)
     if candidate and candidate in _REGION_NAMES:
         # "대전에는 미분당이 있어?"처럼 지역명이 문장 맨 앞에 오면 지역명 자체를
@@ -119,26 +123,34 @@ async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool]
         if alt:
             candidate = alt
     if not candidate or not _looks_like_entity_query(search_query, candidate):
-        return None, False
+        return None, False, False
     region_match = _extract_region(search_query)
     region, region_aliases = region_match if region_match else (None, None)
     place = await _kakao_lookup_place(candidate, region=region, region_aliases=region_aliases)
     if not place:
-        return None, True
+        return None, True, bool(region)
     content = (
         "[카카오맵 등록 정보 — 실제로 확인된 사실이므로 이 정보와 다른 내용(다른 지역·업종·"
-        "상호 등)을 지어내거나 사용자 질문에 맞춰 임의로 바꾸지 않는다]\n"
+        "상호 등)을 지어내거나 사용자 질문에 맞춰 임의로 바꾸지 않는다. 이 정보에 없는 거리·"
+        "이동시간·추천 문구(예: '그리 멀지 않아요', '한 번 가볼 만해요')도 절대 지어내지 않는다 "
+        "— 사용자의 실제 현재 위치를 알 수 없으므로 거리·근접성 관련 언급은 하지 않는다]\n"
         f"상호명: {place['name']}\n업종: {place['category']}\n주소: {place['address']}"
     )
     if place["phone"]:
         content += f"\n전화: {place['phone']}"
+    if place.get("url"):
+        content += f"\n지도 링크: {place['url']}"
+        content += (
+            "\n\n[사용자가 직접 검색할 필요 없이 바로 지도 앱으로 이동할 수 있도록, "
+            "위 지도 링크를 답변에 그대로 포함시켜라]"
+        )
     if place.get("region_mismatch") and region:
         content += (
             f"\n\n[참고: 사용자는 '{region}' 지역을 물었지만 이 업체의 실제 주소는 위와 같이 "
             f"다른 지역입니다. 주소를 '{region}'으로 바꿔 말하지 말고 실제 주소 그대로 정직하게 "
             "안내하세요.]"
         )
-    return Document(page_content=content, metadata={"source": "kakao_local_api"}), True
+    return Document(page_content=content, metadata={"source": "kakao_local_api"}), True, False
 
 
 def _resolve_number_answer(question: str, history: list[dict] | None) -> str:
@@ -307,7 +319,7 @@ async def run_rag(
     # Tavily는 애매하거나 무관한 웹 결과라도 비어있지만 않으면 그걸로 답변을 만들어버려서
     # (예: "미분당이 뭐야?"에 엉뚱한 웹 스니펫으로 "실존하지 않는 업체"라고 잘못 단정) 이
     # 체크가 Tavily 뒤에 있으면 사실상 발동을 못 함 — 반드시 먼저 확인해야 한다.
-    kakao_entity_doc, had_entity_candidate = await _kakao_entity_check(search_query)
+    kakao_entity_doc, had_entity_candidate, region_confirmed_absent = await _kakao_entity_check(search_query)
     if kakao_entity_doc:
         answer = await generate_answer(working_q, [kakao_entity_doc], company_code, conversation_history)
         return {
@@ -315,6 +327,11 @@ async def run_rag(
             "sources": [{"content": kakao_entity_doc.page_content[:200], "source": "kakao_local_api"}],
             "intent": intent,
         }
+    if region_confirmed_absent:
+        # 카카오(실제 사업자 DB)가 지역명까지 넣어 검색해도 0건이면 그 지역엔 없다는
+        # 확실한 신호 — Tavily로 넘기면 일반 브랜드 정보를 그 지역 매장 실존처럼
+        # 지어내는 할루시네이션(예: "서울 매장" 날조)이 나오므로 여기서 바로 끊는다.
+        return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
@@ -527,10 +544,16 @@ async def run_rag_stream(
 
     # 특정 업체명 상세 질문이면 Tavily/ChromaDB보다 먼저 카카오 실제 등록 정보로 확인한다
     # (이유는 run_rag의 동일 주석 참고 — Tavily가 먼저면 애매한 웹 결과로 잘못 단정해버림)
-    kakao_entity_doc, had_entity_candidate = await _kakao_entity_check(search_query)
+    kakao_entity_doc, had_entity_candidate, region_confirmed_absent = await _kakao_entity_check(search_query)
     if kakao_entity_doc:
         async for chunk in generate_answer_stream(working_q, [kakao_entity_doc], company_code, conversation_history):
             yield chunk
+        yield {"__intent__": intent}
+        return
+    if region_confirmed_absent:
+        # run_rag의 동일 분기 참고 — 카카오가 지역명까지 넣어도 0건이면 그 지역엔
+        # 없다는 확실한 신호이므로 Tavily의 지역-존재 날조를 막기 위해 바로 끊는다.
+        yield get_msg("no_result", question)
         yield {"__intent__": intent}
         return
 
