@@ -388,6 +388,18 @@ _NAV_KEYWORDS = [
 # A에서 B까지 명시 패턴 — 교통 키워드 없이도 길찾기로 강제 분류
 _AB_ROUTE_RE = re.compile(r'\S+에서\s+.+?까지')
 
+# 출발지 없이 "OO까지 얼마나 걸려" 형태로만 묻는 경우 — "공항"처럼 장소
+# 키워드지만 카카오 카테고리 코드가 없는 단어면 _is_location_query가 걸러도
+# cat_code가 안 잡혀 원문 그대로 카카오 키워드 검색으로 새는 문제가 있었음
+# (예: "공항까지 얼마나 걸려" -> 검색창에 원문 그대로 들어감). 길찾기 응답이
+# 국제선 비행시간 질문(is_intl_flight_query, 먼저 체크됨)보다는 뒤에서 걸리므로
+# "태국 얼마나 걸려" 같은 케이스와는 충돌하지 않는다.
+_DEST_DURATION_RE = re.compile(
+    r'\S+까지\s*(?:얼마나\s*걸(?:려|리|릴)|몇\s*시간|몇시간|소요\s*시간|소요시간)'
+    r'|how long (?:does it take )?to (?:get|go|drive|walk|travel) to\s+\S+',
+    re.IGNORECASE,
+)
+
 # 부정/면제 맥락이면 길찾기 라우터 진입 금지 (예: "안가는 방법", "군대 면제")
 _NAV_NEGATION_RE = re.compile(
     r"안\s*가[는법방]|못\s*가[는법방]|군대\s*면제|면제.*방법|대체복무|병역\s*면제|안\s*가요|못\s*가요"
@@ -456,6 +468,9 @@ def _is_navigation_query(question: str) -> bool:
         return False
     # A에서 B까지 명시 패턴은 키워드 없어도 길찾기로 강제 분류
     if _AB_ROUTE_RE.search(question):
+        return True
+    # 출발지 없이 "OO까지 얼마나 걸려"만 있어도 길찾기로 분류
+    if _DEST_DURATION_RE.search(q):
         return True
     return any(kw in q for kw in _NAV_KEYWORDS)
 
