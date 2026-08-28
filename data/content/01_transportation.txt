@@ -5,7 +5,7 @@ KOREA TRANSPORTATION GUIDE FOR FOREIGN VISITORS
 Korea's subway system is one of the world's best — clean, punctual, and extensive. Major cities with subways: Seoul, Busan, Daegu, Incheon, Gwangju, Daejeon.
 
 How to pay:
-- T-money card: Rechargeable transit card. Buy at any convenience store (GS25, CU, 7-Eleven) or subway station. Card purchase price: around 3,000 KRW for a basic card (character/design cards may cost 4,000–6,000 KRW). Reload at convenience stores or ticket machines in 1,000 KRW increments — there is no fixed minimum reload amount. Works on subway, bus, and some taxis.
+- T-money card: Rechargeable transit card. Buy at any convenience store (GS25, CU, 7-Eleven) or subway station. Card purchase price: around 3,000 KRW for a basic card (character/design cards may cost 4,000–6,000 KRW). Reload at convenience stores or ticket machines in 1,000 KRW increments — there is no fixed minimum reload amount. Works on subway, bus, and some taxis. Reload is CASH ONLY — a regular physical T-money card cannot be reloaded with a credit or debit card (domestic or foreign) at convenience stores or station machines. Always carry Korean won cash to top it up. (Exception: the mobile T-money app on Android NFC phones lets you reload with a foreign card.)
 - Single-use tickets: Available at station machines. Costs 500 KRW deposit (refunded at exit). More expensive than T-money.
 - Credit/debit card: Most foreign cards work at tap-on readers. Check "contactless" symbol.
 
@@ -17,12 +17,28 @@ How to use T-money on the subway (step-by-step):
 5. If your balance is too low, the gate beeps differently and won't open — reload at a machine inside the station before going through
 Minimum balance needed: keep at least 1,550 KRW on the card (base fare). Top up at convenience stores or station reload machines anytime.
 
+Tagged into the wrong-direction platform by mistake? As long as you haven't boarded a train, tag OUT at the same station's gate with the same card within 15 minutes of your original tag-in — you'll pass through again as a free transfer with no extra fare. After 15 minutes, re-entry is treated as a brand-new ride and charged again.
+
 Seoul/metropolitan subway fares (2026, T-money card):
 - Adult: 1,550 KRW (base, up to 10km)
 - Teen (13-18): 900 KRW
 - Child (6-12): 550 KRW
 Distance surcharge: +100 KRW per 5km for 10–50km; +100 KRW per 8km beyond 50km.
 Single-use cash ticket (1회용): Adult/Teen 1,650 KRW, Child 550 KRW. T-money is always cheaper — buy a card if you plan to use transit more than once.
+
+== CLIMATE CARD (기후동행카드) ==
+
+The Climate Card is an unlimited-ride pass for Seoul-area public transit. Tourists can buy a foreign-visitor short-term version (단기권, options for 1/2/3/5/7 days) at Seoul Station, major AREX stations, and tourist information centers.
+
+What it covers: unlimited rides on Seoul subway lines, Seoul city buses, and Ddareungi (public bike share) during the valid period.
+
+What it does NOT cover — important exclusions:
+- AREX Express Train (인천공항철도 직통열차, the non-stop Incheon Airport–Seoul Station train) — not usable with the Climate Card at all
+- Sinbundang Line (신분당선) — fully excluded
+- The AREX All-Stop Train (일반열차) IS covered, but only as far as Incheon Airport Station itself as an exception — it does not extend coverage to the excluded lines
+- KTX/SRT, intercity/express buses, and areas/cities outside the Seoul metropolitan zone
+
+If your trip needs the AREX Express Train or Sinbundang Line, buy a separate ticket or use a regular T-money card for that leg — the Climate Card will not tag in on those gates.
 
 Tips:
 - Line 1 is dark blue, Line 2 is green (circle line), Line 9 is gold.
@@ -70,6 +86,8 @@ How to hail a taxi:
 
 Important: Tell driver destination in Korean if possible, or show address on phone. Most drivers don't speak English. Use Naver Maps to show the Korean address.
 
+No Korean phone number? You can still use Kakao T — sign up with an overseas phone number and email, no Korean bank account needed. If your foreign card fails for in-app auto-payment, switch the payment method in the app to "기사님께 직접 결제 / Pay to driver" and pay the driver directly (cash, T-money, or card) after the ride. Alternatively, use k.ride, a taxi-hailing app built for foreign tourists that accepts overseas cards without requiring a Korean phone number.
+
 Airport: From Incheon to Seoul, regular taxi costs 60,000-80,000 KRW. Airport limousine bus is cheaper (10,000-17,000 KRW depending on destination). AREX train (공항철도) is cheapest — direct train to Seoul Station takes 43 minutes, costs 9,500 KRW.
 
 == KTX (HIGH SPEED TRAIN) ==
@@ -79,6 +97,8 @@ KTX connects Seoul to Busan in 2.5 hours, Gwangju in 1.5 hours. Book at korail.g
 Stations: Seoul Station (서울역), Yongsan (용산역), Suseo (수서역, SRT trains).
 
 SRT is a separate high-speed train, sometimes cheaper than KTX. Book at srt.co.kr.
+
+KORAIL Pass (foreigner-only rail pass): Buy it in advance on Korail's official English site, LetsKorail (korail.com/global). After purchase, use your reservation number to reserve specific trains and seats online for free before boarding — limited to 2 seat reservations per day; beyond that, ride standing or in unreserved seats on Mugunghwa/ITX trains. SRT trains are NOT covered by the KORAIL Pass, only Korail-operated trains (KTX, Mugunghwa, ITX).
 
 == NAVIGATION APPS ==
 
