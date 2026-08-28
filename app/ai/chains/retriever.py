@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 async def hybrid_search(
-    query: str, company_code: str, top_k: int = 5
+    query: str, company_code: str, top_k: int = 8
 ) -> list[Document]:
     """BM25 + 벡터 검색 결과를 RRF로 병합하여 반환한다.
 

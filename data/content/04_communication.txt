@@ -33,12 +33,12 @@ Major carriers: SKT (SK텔레콤), KT (olleh), LG U+. All have good coverage. SK
 == FREE WIFI ==
 
 Korea has excellent free WiFi everywhere:
-- All subway stations: Connect to "Seoul Metro WiFi" or "PublicWifi@Seoul"
+- Seoul subway stations and citywide public areas: In your WiFi list, look for "Public WiFi Free" or "Seoul_WiFi" — select it, and a browser connection page pops up automatically. Just tap the "연결(Connect)" button on that page — no phone number, email, or any other authentication is required.
 - Convenience stores: Free WiFi inside
 - Cafes: Almost all have WiFi, password usually on receipt or posted
 - McDonald's, Starbucks, Paris Baguette: Free WiFi
 - Many tourist attractions: Free WiFi zones
-- 공공 WiFi: Government-provided free WiFi in public areas
+- 공공 WiFi: Government-provided free WiFi in public areas, same one-tap "Connect" flow as above, no separate sign-up
 
 Password tip: Korean cafe WiFi passwords are often on the receipt or you can ask "와이파이 비밀번호가 뭐예요?" (What's the WiFi password?)
 

@@ -98,7 +98,7 @@ Stations: Seoul Station (서울역), Yongsan (용산역), Suseo (수서역, SRT 
 
 SRT is a separate high-speed train, sometimes cheaper than KTX. Book at srt.co.kr.
 
-KORAIL Pass (foreigner-only rail pass): Buy it in advance on Korail's official English site, LetsKorail (korail.com/global). After purchase, use your reservation number to reserve specific trains and seats online for free before boarding — limited to 2 seat reservations per day; beyond that, ride standing or in unreserved seats on Mugunghwa/ITX trains. SRT trains are NOT covered by the KORAIL Pass, only Korail-operated trains (KTX, Mugunghwa, ITX).
+KORAIL Pass (foreigner-only rail pass): Buy it in advance on LetsKorail (korail.com/global) — this IS Korail's current official English booking site, not a former or outdated name. The pass itself lets you ride Korail trains freely, but making a seat reservation online is limited to 2 reservation operations per day (not a limit on how many trains total you can ride that day) — once you've used your 2 daily seat reservations, you can still board additional Mugunghwa/ITX trains that day, just standing or in unreserved-seat cars instead of a reserved seat. SRT trains are NOT covered by the KORAIL Pass, only Korail-operated trains (KTX, Mugunghwa, ITX).
 
 == NAVIGATION APPS ==
 
@@ -143,7 +143,7 @@ Last bus times:
 Night Owl Bus (올빼미버스 / Owl Bus):
 - Seoul only, 9 routes (N61, N62, N65, etc.)
 - Runs midnight to 5am
-- Same fare as regular buses, paid with T-money
+- Higher fare than regular buses (night surcharge applies): Adult 2,500 KRW / Teen 1,600 KRW / Child 1,400 KRW — still paid with T-money, not cash
 - Find routes by searching "심야버스" on Kakao Maps or Naver Maps
 - Provincial cities generally do NOT have a night bus — take a taxi instead
 
