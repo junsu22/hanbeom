@@ -382,29 +382,29 @@ async def run_rag(
                 "intent": intent,
             }
 
-    # [Hard Trigger] is_trend_question 게이트 제거 — Tavily 항상 최우선 시도
-    print(f"[RAG] Tavily hard-trigger: is_trend={is_trend_question(search_query)} query={search_query[:60]}", flush=True)
-    tavily_context = await search_tavily(search_query)
-    if tavily_context:
-        lang = _detect_lang(question)
-        _TAVILY_PREFIX = {
-            "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
-            "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
-            "zh": "网络搜索结果（请完全用中文回答）：\n\n",
-            "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
-            "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
-            "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
-        }
-        web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
-        prefixed = f"{web_prefix}{tavily_context}"
-        tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
-        answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
-        return {
-            "answer": answer,
-            "sources": [{"content": tavily_context[:200], "source": "tavily_web"}],
-            "intent": "trend",
-        }
-    print("[RAG] Tavily returned None — ChromaDB fallback", flush=True)
+    if is_trend_question(search_query):
+        print(f"[RAG] Tavily trend-gate 통과 — query={search_query[:60]}", flush=True)
+        tavily_context = await search_tavily(search_query)
+        if tavily_context:
+            lang = _detect_lang(question)
+            _TAVILY_PREFIX = {
+                "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
+                "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
+                "zh": "网络搜索结果（请完全用中文回答）：\n\n",
+                "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
+                "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
+                "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
+            }
+            web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
+            prefixed = f"{web_prefix}{tavily_context}"
+            tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
+            answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
+            return {
+                "answer": answer,
+                "sources": [{"content": tavily_context[:200], "source": "tavily_web"}],
+                "intent": "trend",
+            }
+        print("[RAG] Tavily returned None — ChromaDB fallback", flush=True)
 
     documents = await hybrid_search(search_query, company_code)
 
@@ -594,27 +594,27 @@ async def run_rag_stream(
         yield {"__intent__": intent}
         return
 
-    # [Hard Trigger] is_trend_question 게이트 제거 — Tavily 항상 최우선 시도
-    print(f"[RAG stream] Tavily hard-trigger: is_trend={is_trend_question(search_query)} query={search_query[:60]}", flush=True)
-    tavily_context = await search_tavily(search_query)
-    if tavily_context:
-        lang = _detect_lang(question)
-        _TAVILY_PREFIX = {
-            "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
-            "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
-            "zh": "网络搜索结果（请完全用中文回答）：\n\n",
-            "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
-            "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
-            "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
-        }
-        web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
-        prefixed = f"{web_prefix}{tavily_context}"
-        tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
-        async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
-            yield chunk
-        yield {"__intent__": "trend"}
-        return
-    print("[RAG stream] Tavily returned None — ChromaDB fallback", flush=True)
+    if is_trend_question(search_query):
+        print(f"[RAG stream] Tavily trend-gate 통과 — query={search_query[:60]}", flush=True)
+        tavily_context = await search_tavily(search_query)
+        if tavily_context:
+            lang = _detect_lang(question)
+            _TAVILY_PREFIX = {
+                "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
+                "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
+                "zh": "网络搜索结果（请完全用中文回答）：\n\n",
+                "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
+                "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
+                "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
+            }
+            web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
+            prefixed = f"{web_prefix}{tavily_context}"
+            tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
+            async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
+                yield chunk
+            yield {"__intent__": "trend"}
+            return
+        print("[RAG stream] Tavily returned None — ChromaDB fallback", flush=True)
 
     documents = await hybrid_search(search_query, company_code)
 

@@ -369,7 +369,12 @@ _TRANSIT_FARE_TABLE: dict[str, str] = {
 
 
 def _is_transit_fare_query(question: str) -> bool:
-    return any(kw in question.lower() for kw in _TRANSIT_FARE_KEYWORDS)
+    q = question.lower()
+    # "티머니go" 앱(고속버스 예매 앱) 질문이 bare "티머니" 키워드에 걸려 요금표로
+    # 오분류되는 것을 방지 — 실제 요금 문의가 아님
+    if "티머니go" in q or "tmoneygo" in q or "t-moneygo" in q:
+        return False
+    return any(kw in q for kw in _TRANSIT_FARE_KEYWORDS)
 
 
 # ─── 길찾기 ──────────────────────────────────────────────────────────────────
@@ -404,6 +409,10 @@ _DEST_DURATION_RE = re.compile(
 _NAV_NEGATION_RE = re.compile(
     r"안\s*가[는법방]|못\s*가[는법방]|군대\s*면제|면제.*방법|대체복무|병역\s*면제|안\s*가요|못\s*가요"
 )
+
+# 역 구내 반대편 플랫폼·환승 규정 질문이 "가려면" 키워드에 걸려 지도 링크로
+# 오분류되는 것을 방지 — 목적지로의 길찾기가 아니라 무료 환승 규정을 묻는 질문
+_NAV_RULE_EXCLUDE_RE = re.compile(r"반대\s*방향|반대편|플랫폼|무료\s*환승|환승\s*처리")
 
 # 인천/김포공항 → 서울 교통수단 정보 질문 — navigation 링크 대신 RAG(AREX/버스 안내) 처리
 _AIRPORT_KW = ["인천공항", "김포공항", "仁川机场", "金浦机场", "仁川空港", "金浦空港", "incheon airport", "gimpo airport"]
@@ -462,6 +471,8 @@ def _extract_nav_origin(question: str) -> str | None:
 def _is_navigation_query(question: str) -> bool:
     q = question.lower()
     if _NAV_NEGATION_RE.search(q):
+        return False
+    if _NAV_RULE_EXCLUDE_RE.search(q):
         return False
     # 인천/김포공항 → 서울 교통수단 질문은 RAG 처리 (지도 링크 아닌 AREX/버스 안내 필요)
     if any(kw in q for kw in _AIRPORT_KW) and any(kw in q for kw in _SEOUL_DEST_KW):
