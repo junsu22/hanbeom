@@ -534,6 +534,10 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         docs: list = []
 
         if lat is not None and lng is not None and cat_code and not specific_term:
+            # 맛집/카페는 "제일 가까운 아무 집"보다 "괜찮은 집"을 원하는 요청이라
+            # distance 강제 정렬 대신 카카오 기본 정확도순을 쓴다. 약국/병원 등
+            # 실제로 가까운 게 중요한 카테고리는 그대로 거리순 유지.
+            sort_mode = "accuracy" if cat_code in ("FD6", "CE7") else "distance"
             for radius in (1000, 2000):
                 async with httpx.AsyncClient(timeout=10.0) as client:
                     resp = await client.get(
@@ -541,7 +545,7 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                         params={
                             "category_group_code": cat_code,
                             "x": lng, "y": lat,
-                            "radius": radius, "size": 5, "sort": "distance",
+                            "radius": radius, "size": 5, "sort": sort_mode,
                         },
                         headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
                     )
@@ -610,7 +614,12 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         for d in docs:
             name = d.get("place_name", "")
             addr = d.get("road_address_name") or d.get("address_name", "")
-            cat = d.get("category_group_name", "")
+            # category_group_name은 "음식점"/"카페" 같은 대분류뿐이라 한식/중식/일식 같은
+            # 실제 음식 종류를 알 수 없음 — category_name("음식점 > 한식 > 육류,고기")의
+            # 대분류를 뺀 나머지 세부 분류를 보여줘서 링크를 안 눌러도 무슨 음식인지 알게 함.
+            cat_name = d.get("category_name", "")
+            cat_parts = [p.strip() for p in cat_name.split(">") if p.strip()]
+            cat = " · ".join(cat_parts[1:3]) if len(cat_parts) > 1 else d.get("category_group_name", "")
             phone = d.get("phone", "")
             url = d.get("place_url", "").replace("http://", "https://")
             dist = d.get("distance", "")
