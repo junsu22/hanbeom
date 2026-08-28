@@ -31,6 +31,9 @@ tavily-python>=0.5.0
 pymupdf>=1.28.0
 python-docx>=1.2.0
 
+# 한국어 형태소 분석 (위치검색 키워드/후보어 판별)
+kiwipiepy>=0.22.2
+
 # Clustering
 numpy>=1.26.0
 

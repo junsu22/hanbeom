@@ -5,6 +5,67 @@ import re
 
 import httpx
 
+_kiwi_instance = None
+_KIWI_CONTENT_TAGS = {"NNG", "NNP", "XSN", "SL", "SH", "SN"}
+_HANGUL_RE = re.compile(r"[가-힣]")
+
+
+def _kiwi_tokenize(text: str):
+    """kiwipiepy 형태소 분석. 실패 시 None 반환(호출부에서 정규식/substring 방식으로 폴백)."""
+    global _kiwi_instance
+    try:
+        from kiwipiepy import Kiwi
+        if _kiwi_instance is None:
+            _kiwi_instance = Kiwi(num_workers=-1)
+        return _kiwi_instance.tokenize(text)
+    except Exception:
+        return None
+
+
+def _content_ngrams(tokens) -> set[str]:
+    """명사류(콘텐츠) 형태소가 연속되는 구간에서 만들 수 있는 모든 부분 조합을 반환.
+
+    조사/어미로 끊긴 지점은 별도 구간으로 취급해 경계를 넘어 이어붙이지 않는다 —
+    이게 없으면 "인천공항철도"가 "인천공항"+"철도" 두 형태소로 분석돼도 다시
+    "공항"이라는 부분 문자열을 만들어낼 위험이 있음(형태소 경계를 무시한 채
+    이어붙이면 원래 문자열 substring 검사와 다를 게 없어짐).
+    """
+    ngrams: set[str] = set()
+    run: list[str] = []
+    for t in tokens:
+        if t.tag in _KIWI_CONTENT_TAGS:
+            run.append(t.form)
+        else:
+            for i in range(len(run)):
+                for j in range(i + 1, len(run) + 1):
+                    ngrams.add("".join(run[i:j]))
+            run = []
+    for i in range(len(run)):
+        for j in range(i + 1, len(run) + 1):
+            ngrams.add("".join(run[i:j]))
+    return ngrams
+
+
+def _content_root(word: str) -> str:
+    """단어 맨 앞의 명사류(콘텐츠) 형태소만 이어붙여 조사/어미를 제거한 "root"를 만든다.
+
+    콘텐츠 형태소가 하나도 없으면(동사/부사/조사로만 이뤄진 단어면) 빈 문자열을
+    반환한다 — "위해"(위하/VV+어/EF), "없이"(없이/MAG), "통해"/"대해"/"관해"/
+    "따라"/"인해"(모두 동사 활용형)처럼 지명일 수 없는 후보를 구조적으로 걸러내는
+    용도(2026-08-28, 예전엔 이 단어들을 일일이 _NON_PLACE_ROOTS에 등록해야 했음).
+    kiwi 분석 실패 시 기존 _KO_JOSA 정규식 방식으로 폴백.
+    """
+    tokens = _kiwi_tokenize(word)
+    if tokens is None:
+        return _KO_JOSA.sub("", word)
+    root = ""
+    for t in tokens:
+        if t.tag in _KIWI_CONTENT_TAGS:
+            root += t.form
+        else:
+            break
+    return root
+
 
 def _detect_lang(text: str) -> str:
     """문자 수 카운팅 기반 언어 감지 — 혼합 텍스트에서도 다수 언어 반환."""
@@ -161,6 +222,32 @@ _KAKAO_CATEGORY_MAP = {
 # 어디야?"라고만 물으면 위치질의로 인식조차 안 되는 문제가 있었다. 둘을 합쳐서
 # 어느 한쪽에만 있어도 인식되게 한다.
 _ALL_PLACE_KEYWORDS = set(k.lower() for k in _LOCATION_KEYWORDS) | set(k.lower() for k in _KAKAO_CATEGORY_MAP)
+_SINGLE_WORD_PLACE_KEYWORDS = [kw for kw in _ALL_PLACE_KEYWORDS if " " not in kw]
+
+
+def _matches_place_keyword(text: str) -> bool:
+    """텍스트에 위치 키워드가 있는지 확인.
+
+    한글 키워드는 형태소 분석 결과 콘텐츠 형태소 조합과 정확히 일치할 때만 인정한다
+    (단순 부분 문자열 검사가 아님). "인천공항철도"가 kiwi 분석에서 인천공항/NNP +
+    철도/NNG 두 형태소로 나뉘면 "공항"이라는 조합은 만들어지지 않으므로, "공항"
+    키워드가 이 복합 고유명사 안에 있다고 오인식하지 않는다(2026-08-28,
+    TOUR_TRANS_013 — "인천공항철도 직통열차를 탈 수 있나요?" 같은 교통카드 정책
+    질문이 "공항" 부분 문자열 때문에 위치검색으로 오분류되던 문제).
+    영어/중국어 키워드나 kiwi 분석 실패 시엔 기존 부분 문자열 방식으로 폴백.
+    """
+    text_lower = text.lower()
+    tokens = _kiwi_tokenize(text_lower)
+    if tokens is None:
+        return any(kw in text_lower for kw in _SINGLE_WORD_PLACE_KEYWORDS)
+    ngrams = _content_ngrams(tokens)
+    for kw in _SINGLE_WORD_PLACE_KEYWORDS:
+        if _HANGUL_RE.search(kw):
+            if kw in ngrams:
+                return True
+        elif kw in text_lower:
+            return True
+    return False
 
 _LOCATION_I18N: dict[str, dict] = {
     "ko": {
@@ -369,7 +456,7 @@ def _strip_lang_suffix(text: str) -> str:
 
 def _is_location_query(question: str) -> bool:
     q = _strip_lang_suffix(question).lower()
-    if not any(kw in q for kw in _ALL_PLACE_KEYWORDS):
+    if not _matches_place_keyword(q):
         return False
     if any(kw in q for kw in _INFO_KEYWORDS):
         return False
@@ -389,8 +476,8 @@ def _extract_nearby_place(question: str) -> str | None:
     dest_match = _DESTINATION_VERB_RE.search(question)
     if dest_match:
         dest = dest_match.group(1).strip()
-        root = _KO_JOSA.sub("", dest)
-        if root not in _NON_PLACE_ROOTS and len(root) >= 2:
+        root = _content_root(dest)
+        if root and root not in _NON_PLACE_ROOTS and len(root) >= 2:
             return dest
 
     text = _ci_remove(question, _REQUEST_VERBS)
@@ -407,7 +494,7 @@ def _extract_nearby_place(question: str) -> str | None:
     raw_tokens = text.split()
 
     def _is_keyword_token(w: str) -> bool:
-        return any(kw in w.lower() for kw in _ALL_PLACE_KEYWORDS if " " not in kw)
+        return _matches_place_keyword(w)
 
     anchor_idx = next((i for i, w in enumerate(raw_tokens) if _is_keyword_token(w)), None)
     if anchor_idx is not None:
@@ -427,10 +514,8 @@ def _extract_nearby_place(question: str) -> str | None:
     for w in words:
         if len(w) < 2:
             continue
-        root = _KO_JOSA.sub("", w)
-        if root in _NON_PLACE_ROOTS or w in _NON_PLACE_ROOTS:
-            continue
-        if re.search(r"(?:줘|해|주세|세요)$", root):
+        root = _content_root(w)
+        if not root or root in _NON_PLACE_ROOTS or w in _NON_PLACE_ROOTS:
             continue
         candidate = w
         break
@@ -441,7 +526,7 @@ def _extract_nearby_place(question: str) -> str | None:
     # 단, 후보 전체가 "충무로"처럼 지역 접미사로 끝나는 패턴이면 그 마지막 글자는
     # 조사가 아니라 지명의 일부이므로 제거하지 않는다.
     if not _LOCATION_SUFFIX_WORD_RE.match(candidate):
-        stripped = _KO_JOSA.sub("", candidate)
+        stripped = _content_root(candidate)
         if len(stripped) >= 2:
             candidate = stripped
     # 음식·카테고리 키워드 자체는 장소명이 아님 (e.g. "햄버거", "카페", "맛집")
