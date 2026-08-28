@@ -94,6 +94,12 @@ _INTL_ORIGIN_KEYWORDS = [
     "하노이", "호치민", "hanoi", "ho chi minh",
     "자카르타", "jakarta",
     "뉴욕", "로스앤젤레스", "new york", "los angeles",
+    # 도시명이 아니라 나라 이름만 말하는 경우도 많음 ("태국 얼마나 걸려" 등) —
+    # 도시 목록만으로는 못 잡아서 장소 검색으로 잘못 새는 문제가 있었음.
+    "태국", "thailand", "일본", "japan", "중국", "china",
+    "대만", "타이완", "taiwan", "말레이시아", "malaysia",
+    "베트남", "vietnam", "인도네시아", "indonesia", "필리핀", "philippines",
+    "인도", "india", "미국", "usa", "america",
 ]
 
 _INTL_FLIGHT_TIME_KW = [
