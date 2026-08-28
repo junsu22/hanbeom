@@ -262,12 +262,36 @@ def _extract_region(text: str) -> tuple[str, tuple[str, ...]] | None:
     return None
 
 
-def _strip_leading_region(text: str) -> str:
-    """문장 맨 앞의 지역명을 제거한다 (지역명을 업체명으로 오인하는 문제 방지용)."""
-    for region in _REGION_NAMES:
-        if text.startswith(region):
-            return text[len(region):].lstrip()
-    return text
+# 시/도(_KOREA_REGIONS) 목록에 없는 구/동/역 단위 수식어도 같은 문제를 일으킨다
+# (예: "서초구 미분당" -> "서초구"를 업체명으로 오인). 모든 행정동/역 이름을
+# 사전에 등록할 수는 없으므로, 흔한 행정구역·역 접미사로 대신 감지한다.
+_LOCATION_PREFIX_SUFFIX_RE = re.compile(r'^(\S{1,8}?(?:역|동|구|읍|면|리))(?=\s|$)')
+
+
+def _extract_location_prefix(text: str) -> str | None:
+    """문장 맨 앞에 오는 지역 수식어(시/도 지역명 또는 '~구/~동/~역' 등)를 감지한다.
+
+    시/도 지역명은 _extract_region으로 먼저 확인(주소 대조용 별칭 정보가 있어
+    region_mismatch 검증에도 쓰임)하고, 없으면 구/동/역 접미사 패턴으로 감지한다.
+    후자는 검색어 보강(카카오 쿼리에 같이 넣기) 용도로만 쓰고 별칭 정보가 없어
+    region_mismatch 검증에는 쓰지 않는다.
+    """
+    stripped = text.strip()
+    region_match = _extract_region(stripped)
+    if region_match:
+        return region_match[0]
+    m = _LOCATION_PREFIX_SUFFIX_RE.match(stripped)
+    if m:
+        return m.group(1)
+    return None
+
+
+def _strip_leading_location_prefix(text: str, prefix: str) -> str:
+    """문장 맨 앞의 지역 수식어(prefix)를 제거한다."""
+    stripped = text.strip()
+    if stripped.startswith(prefix):
+        return stripped[len(prefix):].lstrip()
+    return stripped
 
 
 def _get_category_code(query: str) -> str | None:

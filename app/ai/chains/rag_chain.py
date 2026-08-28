@@ -15,8 +15,8 @@ from app.ai.chains.location_handler import (
     _extract_nearby_place,
     _extract_header_keyword,
     _extract_region,
-    _strip_leading_region,
-    _REGION_NAMES,
+    _extract_location_prefix,
+    _strip_leading_location_prefix,
     _clean_kakao_query,
     _geocode_place,
     _kakao_lookup_place,
@@ -88,11 +88,14 @@ def _looks_like_entity_query(search_query: str, candidate: str) -> bool:
     if any(kw in q for kw in _ENTITY_DETAIL_KW):
         return True
     residual = q.replace(candidate, "").strip(" ?.!,")
-    # 지역명("대전에는")·조사 잔여물은 실제 질문 내용이 아니므로 잔여 길이 계산에서
-    # 제외한다 (안 그러면 "대전에는 미분당이 있어?" 같은 질문이 게이트를 통과 못 함).
-    for region in _REGION_NAMES:
-        residual = residual.replace(region, "")
-    for particle in ("에는", "에서", "은", "는", "이", "가", "도", "의", "에"):
+    # 지역명("대전에는")·구/동/역 수식어("서초구")·조사·존재 여부를 묻는 어미("있어?")는
+    # 실제 질문 내용이 아니므로 잔여 길이 계산에서 제외한다 (안 그러면 "서초구 미분당
+    # 있어?" 같은 질문이 게이트를 통과 못 함).
+    loc_prefix = _extract_location_prefix(q)
+    if loc_prefix:
+        residual = residual.replace(loc_prefix, "")
+    for particle in ("에는", "에서", "은", "는", "이", "가", "도", "의", "에",
+                     "있어요", "있나요", "있습니까", "있나", "있어"):
         residual = residual.replace(particle, "")
     residual = residual.strip()
     return len(residual) <= 4
@@ -116,19 +119,23 @@ async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool,
     if _detect_lang(search_query) != "ko":
         return None, False, False
     candidate = _extract_nearby_place(search_query)
-    if candidate and candidate in _REGION_NAMES:
-        # "대전에는 미분당이 있어?"처럼 지역명이 문장 맨 앞에 오면 지역명 자체를
-        # 업체명으로 오인하는 문제 — 지역명을 뗀 나머지에서 다시 추출한다.
-        alt = _extract_nearby_place(_strip_leading_region(search_query))
+    loc_prefix = _extract_location_prefix(search_query)
+    if candidate and loc_prefix and candidate == loc_prefix:
+        # "대전에는 미분당이 있어?", "서초구 미분당 있어?"처럼 지역/행정구역 수식어가
+        # 문장 맨 앞에 오면 그 수식어 자체를 업체명으로 오인하는 문제 — 수식어를
+        # 뗀 나머지에서 다시 추출한다. (시/도뿐 아니라 "~구/~동/~역"까지 일반화)
+        alt = _extract_nearby_place(_strip_leading_location_prefix(search_query, loc_prefix))
         if alt:
             candidate = alt
     if not candidate or not _looks_like_entity_query(search_query, candidate):
         return None, False, False
     region_match = _extract_region(search_query)
     region, region_aliases = region_match if region_match else (None, None)
-    place = await _kakao_lookup_place(candidate, region=region, region_aliases=region_aliases)
+    # 카카오 검색어 보강은 시/도뿐 아니라 구/동/역 수식어도 포함 (region_aliases는
+    # 시/도일 때만 채워지므로 region_mismatch 검증은 시/도 단위에서만 동작한다).
+    place = await _kakao_lookup_place(candidate, region=loc_prefix or region, region_aliases=region_aliases)
     if not place:
-        return None, True, bool(region)
+        return None, True, bool(loc_prefix or region)
     content = (
         "[카카오맵 등록 정보 — 실제로 확인된 사실이므로 이 정보와 다른 내용(다른 지역·업종·"
         "상호 등)을 지어내거나 사용자 질문에 맞춰 임의로 바꾸지 않는다. 이 정보에 없는 거리·"
