@@ -240,6 +240,35 @@ _DESTINATION_VERB_RE = re.compile(
     r'(\S{2,8}?)\s*(?:놀러가려는데|놀러가는데|여행가려는데|방문하려는데|가려는데|갈건데|갈거야|갈거에요|갈예정인데)'
 )
 
+# 시/도 단위 지역명 — "대전에는 미분당이 있어?"처럼 지역명이 먼저 오면
+# _extract_nearby_place가 지역명 자체를 업체명으로 오인하는 문제, 그리고 카카오
+# 검색 결과가 실제로 그 지역 소속인지 확인하는 용도로 사용.
+_KOREA_REGIONS: list[tuple[str, tuple[str, ...]]] = [
+    ("서울", ("서울",)), ("부산", ("부산",)), ("대구", ("대구",)),
+    ("인천", ("인천",)), ("광주", ("광주",)), ("대전", ("대전",)),
+    ("울산", ("울산",)), ("세종", ("세종",)), ("경기", ("경기",)),
+    ("강원", ("강원",)), ("충북", ("충북", "충청북도")), ("충남", ("충남", "충청남도")),
+    ("전북", ("전북", "전라북도")), ("전남", ("전남", "전라남도")),
+    ("경북", ("경북", "경상북도")), ("경남", ("경남", "경상남도")), ("제주", ("제주",)),
+]
+_REGION_NAMES = tuple(name for name, _ in _KOREA_REGIONS)
+
+
+def _extract_region(text: str) -> tuple[str, tuple[str, ...]] | None:
+    """질문에서 시/도 단위 지역명을 찾아 (검색용 표기, 주소 매칭용 별칭들)을 반환."""
+    for name, aliases in _KOREA_REGIONS:
+        if any(a in text for a in aliases):
+            return name, aliases
+    return None
+
+
+def _strip_leading_region(text: str) -> str:
+    """문장 맨 앞의 지역명을 제거한다 (지역명을 업체명으로 오인하는 문제 방지용)."""
+    for region in _REGION_NAMES:
+        if text.startswith(region):
+            return text[len(region):].lstrip()
+    return text
+
 
 def _get_category_code(query: str) -> str | None:
     lower = query.lower()
@@ -397,31 +426,40 @@ async def _geocode_place(place: str) -> tuple[float, float] | None:
     return None
 
 
-async def _kakao_lookup_place(name: str) -> dict | None:
+async def _kakao_lookup_place(
+    name: str, region: str | None = None, region_aliases: tuple[str, ...] | None = None
+) -> dict | None:
     """업체명으로 카카오 실제 등록 정보(업종·주소·전화)를 조회한다.
 
     특정 업체 상세 질문(예: "OO 무슨 메뉴 팔아?")에 대해 LLM이 웹검색/자체 지식만으로
-    업종·메뉴 등을 지어내는 것을 막기 위해, 위치 무관·반경 제한 없이 상호명 자체로
-    카카오 DB의 실체를 먼저 확인하는 용도.
+    업종·메뉴 등을 지어내는 것을 막기 위해, 카카오 DB의 실체를 먼저 확인하는 용도.
+
+    region이 주어지면 검색어에 지역명을 함께 넣어 매칭 정확도를 높이고, 실제
+    반환된 주소가 그 지역이 아니면 region_mismatch로 표시한다 (예: "대전에 미분당
+    있어?"인데 실제로는 대구 소재인 경우 — 엉뚱한 지역 결과를 그 지역에 있는 것처럼
+    잘못 안내하지 않도록 LLM에게 알려주기 위함).
     """
     if not _KAKAO_REST_API_KEY or not name.strip():
         return None
+    query = f"{region} {name}" if region else name
     try:
         async with httpx.AsyncClient(timeout=5.0) as client:
             resp = await client.get(
                 _KAKAO_API_URL,
-                params={"query": name, "size": 1},
+                params={"query": query, "size": 1},
                 headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
             )
         docs = resp.json().get("documents", [])
         if not docs:
             return None
         d = docs[0]
+        address = d.get("road_address_name") or d.get("address_name", "")
         return {
             "name": d.get("place_name", ""),
             "category": d.get("category_name", ""),
-            "address": d.get("road_address_name") or d.get("address_name", ""),
+            "address": address,
             "phone": d.get("phone", ""),
+            "region_mismatch": bool(region_aliases) and not any(a in address for a in region_aliases),
         }
     except Exception:
         return None

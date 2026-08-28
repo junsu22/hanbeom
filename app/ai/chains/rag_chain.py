@@ -14,6 +14,9 @@ from app.ai.chains.location_handler import (
     _is_location_query,
     _extract_nearby_place,
     _extract_header_keyword,
+    _extract_region,
+    _strip_leading_region,
+    _REGION_NAMES,
     _clean_kakao_query,
     _geocode_place,
     _kakao_lookup_place,
@@ -85,6 +88,13 @@ def _looks_like_entity_query(search_query: str, candidate: str) -> bool:
     if any(kw in q for kw in _ENTITY_DETAIL_KW):
         return True
     residual = q.replace(candidate, "").strip(" ?.!,")
+    # 지역명("대전에는")·조사 잔여물은 실제 질문 내용이 아니므로 잔여 길이 계산에서
+    # 제외한다 (안 그러면 "대전에는 미분당이 있어?" 같은 질문이 게이트를 통과 못 함).
+    for region in _REGION_NAMES:
+        residual = residual.replace(region, "")
+    for particle in ("에는", "에서", "은", "는", "이", "가", "도", "의", "에"):
+        residual = residual.replace(particle, "")
+    residual = residual.strip()
     return len(residual) <= 4
 
 
@@ -102,18 +112,32 @@ async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool]
     if _detect_lang(search_query) != "ko":
         return None, False
     candidate = _extract_nearby_place(search_query)
+    if candidate and candidate in _REGION_NAMES:
+        # "대전에는 미분당이 있어?"처럼 지역명이 문장 맨 앞에 오면 지역명 자체를
+        # 업체명으로 오인하는 문제 — 지역명을 뗀 나머지에서 다시 추출한다.
+        alt = _extract_nearby_place(_strip_leading_region(search_query))
+        if alt:
+            candidate = alt
     if not candidate or not _looks_like_entity_query(search_query, candidate):
         return None, False
-    place = await _kakao_lookup_place(candidate)
+    region_match = _extract_region(search_query)
+    region, region_aliases = region_match if region_match else (None, None)
+    place = await _kakao_lookup_place(candidate, region=region, region_aliases=region_aliases)
     if not place:
         return None, True
     content = (
-        "[카카오맵 등록 정보 — 실제로 확인된 사실이므로 이 업종·상호와 다른 내용을 "
-        "지어내지 않는다]\n"
+        "[카카오맵 등록 정보 — 실제로 확인된 사실이므로 이 정보와 다른 내용(다른 지역·업종·"
+        "상호 등)을 지어내거나 사용자 질문에 맞춰 임의로 바꾸지 않는다]\n"
         f"상호명: {place['name']}\n업종: {place['category']}\n주소: {place['address']}"
     )
     if place["phone"]:
         content += f"\n전화: {place['phone']}"
+    if place.get("region_mismatch") and region:
+        content += (
+            f"\n\n[참고: 사용자는 '{region}' 지역을 물었지만 이 업체의 실제 주소는 위와 같이 "
+            f"다른 지역입니다. 주소를 '{region}'으로 바꿔 말하지 말고 실제 주소 그대로 정직하게 "
+            "안내하세요.]"
+        )
     return Document(page_content=content, metadata={"source": "kakao_local_api"}), True
 
 
