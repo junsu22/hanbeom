@@ -17,6 +17,7 @@ from app.ai.chains.location_handler import (
     _extract_region,
     _extract_location_prefix,
     _strip_leading_location_prefix,
+    _is_kakao_region,
     _clean_kakao_query,
     _geocode_place,
     _kakao_lookup_place,
@@ -76,13 +77,17 @@ _ENTITY_DETAIL_KW = [
 ]
 
 
-def _looks_like_entity_query(search_query: str, candidate: str) -> bool:
+def _looks_like_entity_query(search_query: str, candidate: str, extra_loc_prefix: str | None = None) -> bool:
     """카카오 실체 확인을 시도할 만큼 '특정 업체 상세 질문'다운지 판별.
 
     _extract_nearby_place는 원래 "근처 X" 맥락 전용으로 만들어진 함수라 게이트 없이
     쓰면 "신용카드 어떻게 만들어?" 같은 일반 질문의 명사까지 업체명으로 오인해
     엉뚱한 카카오 검색 결과를 근거로 주입할 위험이 있다 — 업체 상세를 묻는 질문
     (메뉴·영업시간·가격 등 키워드가 있거나, 업체명만 달랑 온 경우)일 때만 허용한다.
+
+    extra_loc_prefix: _extract_location_prefix가 정적 목록/접미사 패턴으로 못 잡는
+    지명("강남" 등)을 _kakao_entity_check가 카카오 주소 API로 동적으로 확인한 경우
+    전달받아 잔여 길이 계산에서 같이 제외한다.
     """
     q = search_query.strip()
     if any(kw in q for kw in _ENTITY_DETAIL_KW):
@@ -91,7 +96,7 @@ def _looks_like_entity_query(search_query: str, candidate: str) -> bool:
     # 지역명("대전에는")·구/동/역 수식어("서초구")·조사·존재 여부를 묻는 어미("있어?")는
     # 실제 질문 내용이 아니므로 잔여 길이 계산에서 제외한다 (안 그러면 "서초구 미분당
     # 있어?" 같은 질문이 게이트를 통과 못 함).
-    loc_prefix = _extract_location_prefix(q)
+    loc_prefix = _extract_location_prefix(q) or extra_loc_prefix
     if loc_prefix:
         residual = residual.replace(loc_prefix, "")
     for particle in ("에는", "에서", "은", "는", "이", "가", "도", "의", "에",
@@ -127,15 +132,27 @@ async def _kakao_entity_check(search_query: str) -> tuple[Document | None, bool,
         alt = _extract_nearby_place(_strip_leading_location_prefix(search_query, loc_prefix))
         if alt:
             candidate = alt
-    if not candidate or not _looks_like_entity_query(search_query, candidate):
+
+    dynamic_loc_prefix: str | None = None
+    if candidate and not loc_prefix:
+        # "강남"/"홍대"처럼 시/도 목록에도 없고 구/동/역 접미사도 없는 지명은 위
+        # 정적 판별로 못 걸러진다 — 나머지에서 뽑은 대안 후보가 실제로 있을 때만
+        # (쓸데없는 API 호출 방지) 카카오 주소 API로 첫 단어가 지명인지 확인한다.
+        alt = _extract_nearby_place(_strip_leading_location_prefix(search_query, candidate))
+        if alt and await _is_kakao_region(candidate):
+            dynamic_loc_prefix = candidate
+            candidate = alt
+
+    if not candidate or not _looks_like_entity_query(search_query, candidate, dynamic_loc_prefix):
         return None, False, False
     region_match = _extract_region(search_query)
     region, region_aliases = region_match if region_match else (None, None)
-    # 카카오 검색어 보강은 시/도뿐 아니라 구/동/역 수식어도 포함 (region_aliases는
-    # 시/도일 때만 채워지므로 region_mismatch 검증은 시/도 단위에서만 동작한다).
-    place = await _kakao_lookup_place(candidate, region=loc_prefix or region, region_aliases=region_aliases)
+    # 카카오 검색어 보강은 시/도뿐 아니라 구/동/역 수식어·동적으로 확인한 지명도 포함
+    # (region_aliases는 시/도일 때만 채워지므로 region_mismatch 검증은 시/도 단위에서만 동작한다).
+    effective_region = loc_prefix or dynamic_loc_prefix or region
+    place = await _kakao_lookup_place(candidate, region=effective_region, region_aliases=region_aliases)
     if not place:
-        return None, True, bool(loc_prefix or region)
+        return None, True, bool(effective_region)
     content = (
         "[카카오맵 등록 정보 — 실제로 확인된 사실이므로 이 정보와 다른 내용(다른 지역·업종·"
         "상호 등)을 지어내거나 사용자 질문에 맞춰 임의로 바꾸지 않는다. 이 정보에 없는 거리·"

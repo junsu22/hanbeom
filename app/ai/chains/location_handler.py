@@ -490,6 +490,29 @@ async def _kakao_lookup_place(
         return None
 
 
+async def _is_kakao_region(word: str) -> bool:
+    """이 단어가 실제 행정구역명인지 카카오 주소 API로 확인.
+
+    "강남"/"홍대"처럼 시/도 목록에도 없고 구/동/역 접미사도 없는 지명이 문장 맨
+    앞에 오면 여전히 업체명으로 오인된다 (예: "강남에는 미분당이 있어?" -> "강남"을
+    업체명으로 검색해 엉뚱한 카카오 결과가 근거로 주입됨). 모든 지명을 사전에 등록할
+    수 없으므로, 업체명은 보통 주소 API에 안 걸리고 지명은 걸린다는 성질을 이용해
+    런타임에 카카오로 직접 확인한다.
+    """
+    if not _KAKAO_REST_API_KEY or not word.strip():
+        return False
+    try:
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            resp = await client.get(
+                _KAKAO_ADDRESS_API_URL,
+                params={"query": word, "size": 1},
+                headers={"Authorization": f"KakaoAK {_KAKAO_REST_API_KEY}"},
+            )
+        return bool(resp.json().get("documents", []))
+    except Exception:
+        return False
+
+
 async def _search_kakao_places(query: str, lat: float | None = None, lng: float | None = None, lang: str = "ko") -> str:
     if not _KAKAO_REST_API_KEY:
         return ""
