@@ -4,13 +4,13 @@ KOREA EMERGENCY & SAFETY GUIDE FOR FOREIGN VISITORS
 
 112: Police (경찰) — crime, theft, accidents
 119: Fire department & Ambulance (소방서/구급대) — medical emergencies, fire
-1330: Korea Tourism Hotline — 24/7, English/Chinese/Japanese available. Call for any help as a tourist.
+1330: Korea Tourism Hotline (한국관광통역안내전화) — 24시간 무료(통화료 별도) 다국어 통역·관광 안내. 지원 언어: 영어, 일본어, 중국어, 러시아어, 베트남어, 태국어, 말레이/인도네시아어. Call for any help as a tourist.
 1339: Health emergency consultation hotline
 182: Police lost & found inquiry
 120: Seoul city general inquiry (다산콜센터)
 02-1345: Immigration contact center
 
-When calling 119 or 112: State your location first (address or landmark), then the emergency. Operators may have basic English, or can connect an interpreter.
+When calling 119 or 112: State your location first (address or landmark), then the emergency. If you speak a foreign language, 119/112 will connect you to a free 3-party interpretation service (외국어 3자 통역, 법무부/관광공사 연계) immediately — you do not need to speak Korean to report an emergency.
 
 == SAFETY IN KOREA ==
 
@@ -21,6 +21,8 @@ What is relatively safe:
 - Public transport at all hours
 - Leaving belongings at cafe tables (still use judgment)
 - Asking strangers for help — Koreans are generally helpful
+
+Emergency bells in alleys (비상벨): Red emergency bell boxes are installed on '여성안심귀갓길' (Women's Safe Return Path) signage poles and on CCTV support poles in alleys and residential side streets. Pressing the button connects you instantly by voice to a 24-hour control center (관제센터), which can dispatch police directly to your GPS location.
 
 Petty crime to watch for:
 - Pickpocketing in very crowded tourist areas (Myeong-dong, Namdaemun Market)
@@ -59,9 +61,11 @@ Korea has excellent lost & found systems. If you lose something:
 
 Subway: Go to station agent office (역무실). Lost items are held at each line's lost & found center. Seoul Metro Lost & Found: 02-6110-1122.
 
-Taxi: Call the taxi company. Or if you used Kakao T, contact through the app.
+Taxi: Call the taxi company. Or if you used Kakao T, contact through the app. If you paid by card, call 티머니 택시 고객센터 (T-money Taxi Customer Center) at 1644-1188 or 080-214-2992 and give your 카드 승인번호 (card approval number) and payment date/time — they can look up the driver's contact info or the vehicle's license plate number.
 
 Public space: Report to nearby police post (파출소). Items turned in by honest finders (which is common in Korea).
+
+Official lost & found portal: 경찰청 유실물 통합포털 'LOST112' (lost112.go.kr) lets you search nationwide for turned-in items by category, date, and location. For subway-specific items, the Seoul Metro Lost & Found webpage is also useful.
 
 Airport: Incheon Airport Lost & Found: 1577-2600.
 
@@ -90,13 +94,13 @@ In case of fire: Call 119. Use stairs not elevator. Go to roof if trapped (helic
 
 Typhoon: Emergency alert broadcast on all phones in Korean (you will hear loud alarm). Watch weather apps. Stay indoors. Some businesses close.
 
-Emergency Alert (재난문자): Your phone will receive loud Korean-language emergency alerts. The sound is the same as an air raid siren — do not panic, it is a notification system. Check English news (Yonhap News, KBS World) for translation.
+Emergency Alert (재난문자): Your phone will receive loud Korean-language emergency alerts. The sound is the same as an air raid siren — do not panic, it is a notification system. To read these alerts translated into English or Chinese in real time, install the official '안전디딤돌 (Emergency Ready App)' from the Ministry of the Interior and Safety (행정안전부) — it delivers disaster alerts and response guidance in foreign languages. Check English news (Yonhap News, KBS World) for additional translation.
 
 == LOST PASSPORT ==
 
-1. File police report (분실신고) at nearest police station
-2. Get copy of police report
-3. Go to your country's embassy/consulate with: police report, ID photo, any proof of identity
+1. File a lost-item report (분실신고) at the nearest police station or 파출소
+2. Request and receive the '분실신고확인서 (Certificate of Lost Property Report)' — this is the specific document the police issue, and it is required by embassies for passport reissuance
+3. Go to your country's embassy/consulate with: 분실신고확인서, ID photo, any proof of identity
 4. Embassy will issue Emergency Travel Document or new passport
 5. Notify your airline and hotel
 
