@@ -238,6 +238,12 @@ _NON_PLACE_ROOTS = {
     "어디", "여기", "거기", "저기", "이곳", "저곳", "where", "here", "there",
     "무슨", "어떤", "어느", "뭔", "몇", "얼마", "왜", "누구",
     "아침", "저녁", "오늘", "내일", "지금", "언제",
+    # 국가명·범위어·연결어 — "한국 카페", "약국에서 처방전 없이", "경찰서에서 재발급을
+    # 위해"처럼 카테고리 명사 바로 앞에 흔히 오지만 지명이 아닌 단어들 (2026-08-28
+    # 지역검색 오탐지 회귀 수정: _extract_nearby_place가 이 단어들을 업체명으로
+    # 오인해 엉뚱한 카카오 검색을 트리거하는 문제가 있었음).
+    "한국", "국내", "해외", "우리나라",
+    "위해", "없이", "통해", "대해", "관해", "따라", "인해", "야시장",
 }
 _KO_JOSA = re.compile(r"[은는이가을를에서도만으로]$")
 _DESTINATION_VERB_RE = re.compile(
@@ -394,19 +400,31 @@ def _extract_nearby_place(question: str) -> str | None:
     for kw in _ALL_PLACE_KEYWORDS:
         if " " in kw:
             text = re.sub(re.escape(kw), " ", text, flags=re.IGNORECASE)
-    # 한 단어짜리 키워드는 단어 단위로 통째로 제거한다 (문자 단위 replace를 쓰면
-    # "헤어샵"에서 "샵"만 잘려나가 "헤어"라는 실존하지 않는 지명이 남고, 그걸
-    # 지오코딩해서 GPS 좌표를 엉뚱한 곳으로 덮어써버리는 문제가 있었음)
-    text = " ".join(
-        w for w in text.split()
-        if not any(kw in w.lower() for kw in _ALL_PLACE_KEYWORDS if " " not in kw)
-    )
     text = _ci_remove(text, _LOCATION_MODIFIERS)
     for particle in _PLACE_STRIP_PARTICLES:
         text = text.replace(particle, " ")
     text = re.sub(r"[?!.,]", " ", text).strip()
-    words = []
-    for w in text.split():
+    raw_tokens = text.split()
+
+    def _is_keyword_token(w: str) -> bool:
+        return any(kw in w.lower() for kw in _ALL_PLACE_KEYWORDS if " " not in kw)
+
+    anchor_idx = next((i for i, w in enumerate(raw_tokens) if _is_keyword_token(w)), None)
+    if anchor_idx is not None:
+        # 카테고리/지역 키워드가 문장에 있으면 그 키워드 바로 앞 단어만 후보로 본다.
+        # 예전엔 키워드가 포함된 단어들을 통째로 지운 뒤 "문장에서 살아남은 첫 단어"를
+        # 후보로 썼는데, 그러면 카테고리 명사와 무관하게 문장 앞쪽에 있던 단어("한국
+        # 카페 매장...", "T-money 카드를... 지하철역이나 편의점에서...")가 지명으로
+        # 오인되는 문제가 있었다 (2026-08-28, 정책성 질문 9건 오탐지로 발견됨). 앞
+        # 단어가 없거나 그마저 키워드 단어면 특정 지명을 언급한 게 아니므로 후보 없음.
+        if anchor_idx == 0 or _is_keyword_token(raw_tokens[anchor_idx - 1]):
+            return None
+        words = [raw_tokens[anchor_idx - 1]]
+    else:
+        words = raw_tokens
+
+    candidate = None
+    for w in words:
         if len(w) < 2:
             continue
         root = _KO_JOSA.sub("", w)
@@ -414,10 +432,10 @@ def _extract_nearby_place(question: str) -> str | None:
             continue
         if re.search(r"(?:줘|해|주세|세요)$", root):
             continue
-        words.append(w)
-    if not words:
+        candidate = w
+        break
+    if candidate is None:
         return None
-    candidate = words[0]
     # 조사가 안 떨어져 나온 경우 제거 (e.g. "미분당이 뭐야?" → "미분당이"로 남는 문제).
     # 카카오 검색은 정확한 상호명이어야 매칭되므로 "미분당이"로 조회하면 0건이 나옴.
     # 단, 후보 전체가 "충무로"처럼 지역 접미사로 끝나는 패턴이면 그 마지막 글자는
