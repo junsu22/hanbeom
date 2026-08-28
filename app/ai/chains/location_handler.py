@@ -68,6 +68,10 @@ _LOCATION_KEYWORDS = [
 ]
 _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명",
                    "어떻게", "이용", "절차", "사용법", "이용법",
+                   # "~잖아"는 새 요청이 아니라 직전 답변에 대한 반박/되짚기(rhetorical)
+                   # 표현이라 "가깝다고 다 맛집은 아니잖아?"처럼 place 키워드가 섞여 있어도
+                   # 새 장소 검색으로 오인식하면 안 됨.
+                   "잖아",
                    "what is", "how to", "how do i", "why", "what does", "order food",
                    "tip", "tipping", "etiquette", "custom", "do koreans", "are koreans",
                    "should i", "can i", "do i need", "is it",
