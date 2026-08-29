@@ -1,6 +1,7 @@
 """문서 인덱싱 서비스: 파일 → 청킹 → ChromaDB + BM25 저장."""
 
 import logging
+import re
 
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -15,6 +16,37 @@ text_splitter = RecursiveCharacterTextSplitter(
     chunk_overlap=100,
     separators=["\n\n", "\n", ". ", " ", ""],
 )
+
+_DOC_ENTRY_SPLITTER = RecursiveCharacterTextSplitter(
+    chunk_size=1500,
+    chunk_overlap=150,
+    separators=["\n\n", "\n", ". ", " ", ""],
+)
+
+_DOC_ENTRY_RE = re.compile(r"\n-{10,}\n")
+_DOC_MARKER_RE = re.compile(r"\[DOC-\d+\]")
+
+
+def _split_text(text: str) -> list[str]:
+    """[DOC-XXX] 구획 구조 문서는 구분선(----) 기준으로 항목 단위 청킹,
+    그 외 일반 문서는 문자 수 기준 청킹.
+
+    구획 문서를 일반 청커에 그대로 넣으면 800자 경계가 [관련 질문/검색어]와
+    [답변] 사이를 잘라, 질문 헤더만 남고 실제 답변이 잘린 청크가 만들어진다.
+    """
+    if len(_DOC_MARKER_RE.findall(text)) < 3:
+        return text_splitter.split_text(text)
+
+    chunks: list[str] = []
+    for entry in _DOC_ENTRY_RE.split(text):
+        entry = entry.strip()
+        if not entry:
+            continue
+        if len(entry) > 1500:
+            chunks.extend(_DOC_ENTRY_SPLITTER.split_text(entry))
+        else:
+            chunks.append(entry)
+    return chunks
 
 
 async def ingest_documents(
@@ -32,7 +64,7 @@ async def ingest_documents(
     all_chunks: list[Document] = []
     for i, text in enumerate(texts):
         source = source_names[i] if source_names and i < len(source_names) else f"doc_{i}"
-        chunks = text_splitter.split_text(text)
+        chunks = _split_text(text)
         for chunk in chunks:
             all_chunks.append(
                 Document(
