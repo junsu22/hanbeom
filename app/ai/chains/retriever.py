@@ -17,37 +17,41 @@ logger = logging.getLogger(__name__)
 
 
 async def hybrid_search(
-    query: str, company_code: str, top_k: int = 8
+    query: str, company_code: str, top_k: int = 8, context_k: int = 5
 ) -> list[Document]:
     """BM25 + 벡터 검색 결과를 RRF로 병합하여 반환한다.
+
+    top_k는 검색 후보 풀(랭킹 미스 완화용)이고, context_k는 실제 프롬프트에
+    넣는 최종 문서 수(정밀도 유지용)다. 둘을 분리해 검색 범위를 넓히면서도
+    LLM에 전달되는 컨텍스트는 좁게 유지한다.
 
     복합 질문은 자동 분리 → 서브쿼리별 순차 검색 → dedup 병합.
     """
     sub_queries = await decompose_question(query)
 
     if len(sub_queries) == 1:
-        return await asyncio.to_thread(_search_single, sub_queries[0], company_code, top_k)
+        return await asyncio.to_thread(_search_single, sub_queries[0], company_code, top_k, context_k)
 
     seen_hashes: set[str] = set()
     merged: list[Document] = []
     for sq in sub_queries:
-        for doc in await asyncio.to_thread(_search_single, sq, company_code, top_k):
+        for doc in await asyncio.to_thread(_search_single, sq, company_code, top_k, context_k):
             h = doc.metadata.get("content_hash", doc.page_content[:100])
             if h not in seen_hashes:
                 seen_hashes.add(h)
                 merged.append(doc)
 
-    return merged[:top_k]
+    return merged[:context_k]
 
 
 def _search_single(
-    query: str, company_code: str, top_k: int
+    query: str, company_code: str, top_k: int, context_k: int
 ) -> list[Document]:
     """단일 쿼리 BM25 + 벡터 검색 후 RRF 병합 (동기, 메인 스레드 실행)."""
     expanded = expand_synonyms(query)
     vector_results = _vector_search(query, company_code, top_k)
     bm25_results = _bm25_search(expanded, company_code, top_k)
-    return _rrf_merge(vector_results, bm25_results, top_k)
+    return _rrf_merge(vector_results, bm25_results, context_k)
 
 
 def _vector_search(
