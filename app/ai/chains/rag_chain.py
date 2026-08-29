@@ -410,7 +410,11 @@ async def run_rag(
 
     if documents:
         top_score = documents[0].metadata.get("_relevance_score", 0.0)
-        if top_score < 0.75:
+        # 0.30~0.35=완전 무관, 0.45~0.65=정상 매칭(니치 질문 포함), 0.66+=확실한 매칭으로
+        # 실측 확인(2026-08-30). 기존 0.75는 사실상 항상 게이트가 걸려 정상 매칭까지
+        # self_verify(2회 YES/NO 판정)로 넘기고, 이 작은 판정 LLM이 관련 문서가 있어도
+        # NO를 내는 오탐이 잦아 K-POP 등 니치 질문에서 정상 컨텍스트가 통째로 삭제됐다.
+        if top_score < 0.40:
             is_relevant = await self_verify(question, documents)
             if not is_relevant:
                 documents = []
@@ -620,7 +624,7 @@ async def run_rag_stream(
 
     if documents:
         top_score = documents[0].metadata.get("_relevance_score", 0.0)
-        if top_score < 0.75:
+        if top_score < 0.40:
             is_relevant = await self_verify(question, documents)
             if not is_relevant:
                 documents = []
