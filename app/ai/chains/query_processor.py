@@ -22,6 +22,10 @@ REWRITE_PROMPT = """이전 대화 맥락을 반영하여 후속 질문을 독립
 ## 현재 질문
 {question}"""
 
+TRANSLATE_PROMPT = """다음 문장을 자연스러운 한국어로 번역하세요. 번역 결과만 출력하세요.
+
+{text}"""
+
 # 동의어 사전 — 회사별로 확장 가능하도록 설계
 # TODO: DB 또는 설정 파일에서 회사별 동의어를 로드하는 메커니즘 구현
 SYNONYMS: dict[str, list[str]] = {}
@@ -80,6 +84,23 @@ async def rewrite_with_context(
 
     rewritten = response.content.strip()
     return rewritten if rewritten else question
+
+
+async def translate_to_ko(text: str) -> str:
+    """비한국어 질문을 검색용으로 한국어 번역한다.
+
+    코퍼스가 대부분 한국어라 BM25가 한국어 토큰만 매칭할 수 있음 — 번역 없이
+    영어 등으로 질문하면 코퍼스의 정확한 한국어 문서는 BM25 점수를 전혀 못 받고,
+    표면적으로만 관련된 (더 부실하거나 오래된) 다른 언어 문서가 대신 검색되는
+    문제가 실측 확인됨(2026-08-30, TOUR_KPOP_010). 번역 실패 시 원문을 그대로 반환.
+    """
+    llm = get_llm(temperature=0)
+    try:
+        response = await llm.ainvoke([("human", TRANSLATE_PROMPT.format(text=text))])
+        translated = response.content.strip()
+        return translated if translated else text
+    except Exception:
+        return text
 
 
 def expand_synonyms(query: str) -> str:

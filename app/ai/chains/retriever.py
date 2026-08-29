@@ -11,7 +11,8 @@ from langchain_core.documents import Document
 
 from app.ai.core.tokenizer import tokenize
 from app.ai.core.vectorstore import get_vectorstore, load_bm25_index
-from app.ai.chains.query_processor import decompose_question, expand_synonyms
+from app.ai.chains.location_handler import _detect_lang
+from app.ai.chains.query_processor import decompose_question, expand_synonyms, translate_to_ko
 
 logger = logging.getLogger(__name__)
 
@@ -30,12 +31,14 @@ async def hybrid_search(
     sub_queries = await decompose_question(query)
 
     if len(sub_queries) == 1:
-        return await asyncio.to_thread(_search_single, sub_queries[0], company_code, top_k, context_k)
+        bm25_query = await _bm25_query_text(sub_queries[0])
+        return await asyncio.to_thread(_search_single, sub_queries[0], bm25_query, company_code, top_k, context_k)
 
     seen_hashes: set[str] = set()
     merged: list[Document] = []
     for sq in sub_queries:
-        for doc in await asyncio.to_thread(_search_single, sq, company_code, top_k, context_k):
+        bm25_query = await _bm25_query_text(sq)
+        for doc in await asyncio.to_thread(_search_single, sq, bm25_query, company_code, top_k, context_k):
             h = doc.metadata.get("content_hash", doc.page_content[:100])
             if h not in seen_hashes:
                 seen_hashes.add(h)
@@ -44,13 +47,26 @@ async def hybrid_search(
     return merged[:context_k]
 
 
+async def _bm25_query_text(query: str) -> str:
+    """BM25 검색용 쿼리 텍스트를 만든다.
+
+    코퍼스가 대부분 한국어라, 비한국어 질문은 원문 토큰으로 BM25를 돌리면
+    정답이 담긴 한국어 문서가 전혀 매칭되지 않는다 — 한국어 번역을 덧붙여
+    원문(영어 문서 매칭용)과 번역문(한국어 문서 매칭용) 토큰을 모두 검색에 반영한다.
+    """
+    expanded = expand_synonyms(query)
+    if _detect_lang(query) == "ko":
+        return expanded
+    translated = await translate_to_ko(query)
+    return f"{expanded} {translated}"
+
+
 def _search_single(
-    query: str, company_code: str, top_k: int, context_k: int
+    query: str, bm25_query: str, company_code: str, top_k: int, context_k: int
 ) -> list[Document]:
     """단일 쿼리 BM25 + 벡터 검색 후 RRF 병합 (동기, 메인 스레드 실행)."""
-    expanded = expand_synonyms(query)
     vector_results = _vector_search(query, company_code, top_k)
-    bm25_results = _bm25_search(expanded, company_code, top_k)
+    bm25_results = _bm25_search(bm25_query, company_code, top_k)
     return _rrf_merge(vector_results, bm25_results, context_k)
 
 
