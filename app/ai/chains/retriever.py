@@ -67,9 +67,6 @@ def _search_single(
     """단일 쿼리 BM25 + 벡터 검색 후 RRF 병합 (동기, 메인 스레드 실행)."""
     vector_results = _vector_search(query, company_code, top_k)
     bm25_results = _bm25_search(bm25_query, company_code, top_k)
-    print(f"[DEBUG_TMP] bm25_query={bm25_query!r}")
-    print(f"[DEBUG_TMP] vector_results={[(d.metadata.get('source'), round(s,3)) for d, s in vector_results]}")
-    print(f"[DEBUG_TMP] bm25_results={[(d.metadata.get('source'), round(s,3)) for d, s in bm25_results]}")
     return _rrf_merge(vector_results, bm25_results, context_k)
 
 
@@ -137,11 +134,14 @@ def _bm25_search(
             if text
         ]
 
-    score_map = {doc_id: score for doc_id, score in scored_pairs}
+    # get_by_ids/get()는 요청한 fetch_ids 순서를 보장하지 않으므로,
+    # RRF의 rank 기반 병합이 실제 BM25 점수 순위를 반영하도록 scored_pairs 순서로 재정렬.
+    doc_by_id = {doc.id: doc for doc in fetched}
     results = []
-    for doc in fetched:
-        doc_score = score_map.get(doc.id, 0)
-        results.append((doc, doc_score))
+    for doc_id, score in scored_pairs:
+        doc = doc_by_id.get(doc_id)
+        if doc is not None:
+            results.append((doc, score))
 
     logger.info("bm25 search: scored=%d fetched=%d", len(scored_pairs), len(results))
     return results
