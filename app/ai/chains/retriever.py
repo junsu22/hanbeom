@@ -67,6 +67,9 @@ def _search_single(
     """단일 쿼리 BM25 + 벡터 검색 후 RRF 병합 (동기, 메인 스레드 실행)."""
     vector_results = _vector_search(query, company_code, top_k)
     bm25_results = _bm25_search(bm25_query, company_code, top_k)
+    print(f"[DEBUG_TMP] bm25_query={bm25_query!r}")
+    print(f"[DEBUG_TMP] vector_results={[(d.metadata.get('source'), round(s,3)) for d, s in vector_results]}")
+    print(f"[DEBUG_TMP] bm25_results={[(d.metadata.get('source'), round(s,3)) for d, s in bm25_results]}")
     return _rrf_merge(vector_results, bm25_results, context_k)
 
 
