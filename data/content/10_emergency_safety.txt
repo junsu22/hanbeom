@@ -10,7 +10,7 @@ KOREA EMERGENCY & SAFETY GUIDE FOR FOREIGN VISITORS
 120: Seoul city general inquiry (다산콜센터)
 02-1345: Immigration contact center
 
-When calling 119 or 112: State your location first (address or landmark), then the emergency. If you speak a foreign language, 119/112 will connect you to a free 3-party interpretation service (외국어 3자 통역, 법무부/관광공사 연계) immediately — you do not need to speak Korean to report an emergency.
+When calling 119 or 112: State your location first (address or landmark), then the emergency. If you speak a foreign language, 119/112 will connect you to a free 3-party interpretation service (외국어 3자 통역, 법무부/관광공사 연계) immediately — you do not need to speak Korean to report an emergency. You can also say "interpreter please" or "통역" and wait a moment for the connection. BBB Korea (BBB코리아, 1588-5644) is a nonprofit that runs a similar free 24-hour interpretation service specifically for connecting 112/119 callers with police/paramedics in real time.
 
 == SAFETY IN KOREA ==
 
@@ -83,6 +83,12 @@ Korea's emergency response time: 7-10 minutes average in cities.
 If you cannot call: Ask any nearby Korean to call 119 for you.
 
 Hospitals with 24-hour emergency rooms (응급실) in major cities are fully equipped. Korea's emergency medical system is excellent.
+
+Cost warning if you have no Korean national health insurance: Foreign visitors without travel insurance pay the full bill out of pocket. Basic ER visit: 50,000-150,000 KRW. CT/MRI/surgery: 200,000 KRW to several million KRW. Get travel insurance before your trip, and always keep your receipts and any diagnosis documents from the ER — you'll need them to file a claim.
+
+International Health Centers: Large hospitals (Severance, Samsung Medical Center, Asan Medical Center, Seoul National University Hospital) have a dedicated International Health Center that handles registration and care in English and other languages. Bring your passport and travel insurance certificate when checking in. Before you're discharged, ask for an English-language diagnosis certificate and an itemized receipt — most travel insurers require both for reimbursement claims.
+
+Late-night pharmacy search: If you need an open pharmacy after hours, check e-gen.or.kr (E-Gen, run by the Ministry of Health and Welfare) for real-time nearby open hospitals/pharmacies, or pharm114.co.kr (휴일지킴이약국) for nationwide holiday/late-night pharmacy listings. If you can't search online, call 119 or 1330 and ask for the nearest late-night pharmacy.
 
 == FIRE SAFETY ==
 
