@@ -516,15 +516,15 @@ def _extract_nav_dest(question: str) -> str:
     return re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
 
 
-async def _build_nav_response(question: str, lat: float | None, lng: float | None, lang: str) -> str:
+async def _build_nav_links(question: str, lat: float | None, lng: float | None) -> tuple[str, str, str] | None:
+    """목적지 지도 딥링크(구글/네이버)를 생성한다. 목적지 추출 실패 시 None을 반환한다."""
     # A→B 패턴: 출발지·목적지 각각 추출 (명시 출발지가 GPS보다 최우선)
     origin_text = _extract_nav_origin(question)
     dest_text = _extract_nav_dest(question)
     if not dest_text:
-        return _NAV_I18N.get(lang, _NAV_I18N["en"])["no_dest"]
+        return None
 
     dest_coords = await _geocode_place(dest_text)
-    i18n = _NAV_I18N.get(lang, _NAV_I18N["en"])
 
     # 출발지 좌표: 텍스트 명시 > GPS (명시된 출발지 최우선)
     if origin_text:
@@ -582,9 +582,33 @@ async def _build_nav_response(question: str, lat: float | None, lng: float | Non
     # 타이틀: A → B 표시 (출발지 있을 때)
     title_display = f"{origin_text} → {dest_text}" if origin_text else dest_text
 
+    return title_display, gmaps, naver
+
+
+async def _build_nav_response(question: str, lat: float | None, lng: float | None, lang: str) -> str:
+    """길찾기 지도 링크 템플릿 응답 (RAG에 매칭 문서가 없을 때 폴백으로 사용)."""
+    i18n = _NAV_I18N.get(lang, _NAV_I18N["en"])
+    links = await _build_nav_links(question, lat, lng)
+    if links is None:
+        return i18n["no_dest"]
+    title_display, gmaps, naver = links
     return (
         f"**{i18n['title']} {title_display}**\n"
         f"_{i18n['summary']}_\n\n"
         f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n"
         f"_{i18n['tip']}_"
     )
+
+
+async def build_nav_links_block(question: str, lat: float | None, lng: float | None, lang: str) -> str:
+    """RAG가 생성한 답변 뒤에 덧붙일 지도 딥링크 블록 (제목 없이 링크+팁만).
+
+    길찾기 질문이 지도 링크만으로 대체되어 코퍼스의 구체적 사실(지하철 노선·출구·
+    버스 번호 등)이 통째로 사라지던 문제(2026-08-30, TOUR_KPOP_008 확인) 때문에
+    도입 — RAG 답변은 그대로 두고 지도 버튼만 보조 정보로 추가한다."""
+    links = await _build_nav_links(question, lat, lng)
+    if links is None:
+        return ""
+    i18n = _NAV_I18N.get(lang, _NAV_I18N["en"])
+    _, gmaps, naver = links
+    return f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n_{i18n['tip']}_"

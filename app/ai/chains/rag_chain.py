@@ -42,6 +42,7 @@ from app.ai.chains.transport_handler import (
     _TRANSIT_FARE_TABLE,
     _is_navigation_query,
     _build_nav_response,
+    build_nav_links_block,
     is_intl_flight_query,
     _INTL_FLIGHT_RESPONSE,
 )
@@ -262,6 +263,29 @@ async def run_rag(
 
     if _is_navigation_query(clean_q):
         lang = _detect_lang(clean_q)
+        # 목적지에 지하철 노선·출구·버스 번호 등 구체적 문서 정보가 있으면 지도
+        # 링크만 주지 않고 RAG로 사실을 답변한 뒤 지도 링크를 덧붙인다 (2026-08-30 확인 —
+        # "수원 행궁동 가는 법" 같은 질문이 통째로 지도 링크로만 처리되던 문제).
+        # 게이트는 일반 RAG 경로(아래 self_verify 분기)와 동일 로직 재사용 — 이 코퍼스는
+        # 여행 주제라 무관한 질문도 점수가 0.5대로 뜨기 때문에 점수만으로는 구분 불가.
+        nav_documents = await hybrid_search(clean_q, company_code)
+        if nav_documents:
+            nav_top_score = nav_documents[0].metadata.get("_relevance_score", 0.0)
+            if nav_top_score < 0.40 and not await self_verify(clean_q, nav_documents):
+                nav_documents = []
+        if nav_documents:
+            nav_answer = await generate_answer(clean_q, nav_documents, company_code, conversation_history)
+            links_block = await build_nav_links_block(clean_q, lat, lng, lang)
+            if links_block:
+                nav_answer = f"{nav_answer}\n\n{links_block}"
+            return {
+                "answer": nav_answer,
+                "sources": [
+                    {"content": doc.page_content[:200], "source": doc.metadata.get("source", "")}
+                    for doc in nav_documents
+                ],
+                "intent": "navigation",
+            }
         answer = await _build_nav_response(clean_q, lat, lng, lang)
         return {"answer": answer, "sources": [], "intent": "navigation"}
 
@@ -490,7 +514,21 @@ async def run_rag_stream(
 
     if _is_navigation_query(clean_q):
         lang = _detect_lang(clean_q)
+        nav_documents = await hybrid_search(clean_q, company_code)
+        if nav_documents:
+            nav_top_score = nav_documents[0].metadata.get("_relevance_score", 0.0)
+            if nav_top_score < 0.40 and not await self_verify(clean_q, nav_documents):
+                nav_documents = []
+        if nav_documents:
+            async for chunk in generate_answer_stream(clean_q, nav_documents, company_code, conversation_history):
+                yield chunk
+            links_block = await build_nav_links_block(clean_q, lat, lng, lang)
+            if links_block:
+                yield f"\n\n{links_block}"
+            yield {"__intent__": "navigation"}
+            return
         yield await _build_nav_response(clean_q, lat, lng, lang)
+        yield {"__intent__": "navigation"}
         return
 
     if not _is_weather_source_query(clean_q) and _is_weather_query(clean_q):
