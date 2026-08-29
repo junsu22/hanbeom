@@ -12,7 +12,11 @@ _WEATHER_KEYWORDS = [
     "is it hot", "so hot outside", "too hot today", "is it cold", "so cold outside", "too cold today",
     "hot today", "cold today", "hot outside", "cold outside",
     "天気", "気温", "雨", "傘", "暑い", "寒い", "湿度", "予報", "雪",
-    "天气", "气温", "下雨", "雨伞", "热", "冷", "湿度", "预报", "下雪",
+    "天气", "气温", "下雨", "雨伞", "湿度", "预报", "下雪",
+    # bare "热"/"冷"는 "热门"(인기있는) 같은 무관한 단어에 부분 문자열로 걸려
+    # 날씨 질문으로 오분류되던 문제(2026-08-29, TOUR_KPOP_012). 영어 "hot today"/
+    # "cold outside"처럼 구(phrase) 단위로 좁혀서 실사용 케이스만 커버.
+    "很热", "太热", "好热", "今天热", "外面热", "很冷", "太冷", "好冷", "今天冷", "外面冷",
     "อากาศ", "อุณหภูมิ", "ฝน", "ร่ม", "ร้อน", "หนาว", "ความชื้น", "พยากรณ์", "หิมะ",
 ]
 
@@ -179,7 +183,13 @@ def _is_weather_source_query(question: str) -> bool:
 
 
 def _is_weather_query(question: str) -> bool:
-    return any(kw in question.lower() for kw in _WEATHER_KEYWORDS)
+    q = question.lower()
+    # bare "rain"은 "train"(기차) 안에 부분 문자열로 들어있어 "AREX Express Train"
+    # 같은 교통 질문을 날씨로 오분류하던 문제(2026-08-29, TOUR_TRANS_013). "rain"
+    # 자체는 실사용에 필요해 남기고 "train" 포함 시에만 배제.
+    if "rain" in q and "train" in q:
+        q = q.replace("train", "")
+    return any(kw in q for kw in _WEATHER_KEYWORDS)
 
 
 async def _get_weather(lat: float, lng: float, lang: str = "en") -> str:

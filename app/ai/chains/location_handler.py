@@ -97,7 +97,9 @@ _LOCATION_KEYWORDS = [
     "막창", "곱창", "대창", "항정살", "막창집", "곱창집",
     "먹을", "갈 곳", "restaurant", "cafe", "nearby", "where to eat",
     "약국", "편의점", "병원", "마트", "슈퍼", "은행", "ATM", "주유소",
-    "pharmacy", "convenience store", "hospital", "supermarket", "bank",
+    "pharmacy", "convenience store", "hospital", "supermarket",
+    # 영어 bare "bank"는 "KBS Music Bank"(K-POP 음악방송) 같은 고유명사와
+    # 겹쳐 오탐이 심함(2026-08-29, TOUR_KPOP_001). "은행"/"ATM"으로 충분히 커버됨.
     # 의료 전문과
     "치과", "안과", "피부과", "이비인후과", "정형외과", "내과", "소아과",
     "산부인과", "비뇨기과", "신경과", "정신과", "한의원", "의원", "클리닉",
@@ -121,11 +123,15 @@ _LOCATION_KEYWORDS = [
     "CGV", "cgv", "롯데시네마", "메가박스", "영화관", "cinema", "movie theater",
     # 특수 업종·장소 추천 (샵·가게·시설류)
     "샵", "가게", "상점", "업소", "가자", "갈만한",
-    "shop", "store", "center", "센터",
+    # 영어 bare "store"/"tour"는 "pop-up store"(굿즈 판매), "foreign tourists"
+    # 처럼 위치검색이 아닌 일반 언급에도 걸려 오탐이 심함(2026-08-29,
+    # TOUR_KPOP_002/001/005/011). "shop"/"convenience store"/한글 "투어"로
+    # 실사용 케이스는 충분히 커버됨.
+    "shop", "center", "센터",
     "클럽", "club", "스튜디오", "studio",
     "학원", "academy", "다이빙", "diving",
     "스포츠", "sports", "수영", "헬스", "gym",
-    "렌탈", "rental", "체험", "투어", "tour",
+    "렌탈", "rental", "체험", "투어",
 ]
 _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종류", "설명",
                    "어떻게", "이용", "절차", "사용법", "이용법",
@@ -144,6 +150,11 @@ _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종�
                    "what is", "how to", "how do i", "why", "what does", "order food",
                    "tip", "tipping", "etiquette", "custom", "do koreans", "are koreans",
                    "should i", "can i", "do i need", "is it",
+                   # "생일카페"(팬 카페 대관 행사)/"지하철 광고"(아이돌 응원광고)는
+                   # "cafe"/"subway" 부분 문자열 때문에 위치검색으로 오분류되던
+                   # 문제(2026-08-29, TOUR_KPOP_003/007) — 실제로는 결제 규정,
+                   # 광고 위치 조회 방법을 묻는 것이지 카페/지하철역을 찾는 게 아님.
+                   "birthday cafe", "subway ad",
                    # 중국어 정보 의도 키워드
                    "怎么", "什么是", "为什么", "如何", "哪些", "介绍", "说明", "方法", "区别",
                    "需要吗", "小费", "小費",
@@ -191,8 +202,8 @@ _KAKAO_CATEGORY_MAP = {
     # MT1: 대형마트
     "마트": "MT1", "슈퍼": "MT1", "대형마트": "MT1",
     "supermarket": "MT1", "mart": "MT1",
-    # BK9: 은행·ATM
-    "은행": "BK9", "bank": "BK9", "ATM": "BK9",
+    # BK9: 은행·ATM (bare "bank"는 _LOCATION_KEYWORDS와 동일 사유로 제외, ATM으로 커버)
+    "은행": "BK9", "ATM": "BK9",
     # OL7: 주유소·충전소
     "주유소": "OL7", "충전소": "OL7", "gas station": "OL7",
     # AC5: 학원
@@ -216,7 +227,9 @@ _KAKAO_CATEGORY_MAP = {
     "city hall": "PO3", "police station": "PO3", "post office": "PO3", "immigration": "PO3",
     # AT4: 관광명소
     "관광지": "AT4", "명소": "AT4", "관광명소": "AT4",
-    "tourist": "AT4", "attraction": "AT4",
+    # bare "tourist"는 _LOCATION_KEYWORDS와 동일한 이유(2026-08-29)로 제외.
+    # "attraction"으로 실사용 케이스 커버.
+    "attraction": "AT4",
     # AD5: 숙박
     "호텔": "AD5", "모텔": "AD5", "게스트하우스": "AD5",
     "여관": "AD5", "민박": "AD5", "펜션": "AD5",

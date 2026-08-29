@@ -81,7 +81,13 @@ _TAXI_I18N: dict[str, dict] = {
 _OSRM_URL = "http://router.project-osrm.org/route/v1/driving"
 
 
-_TAXI_INFO_KEYWORDS = ["scam", "avoid", "tip", "safe", "cheat", "how to use", "사기", "주의", "팁", "이용법"]
+_TAXI_INFO_KEYWORDS = [
+    "scam", "avoid", "tip", "safe", "cheat", "how to use", "사기", "주의", "팁", "이용법",
+    # 태국어는 띄어쓰기가 없어 "ค่า"(요금)가 "ค่าย"(기획사)에, "ไป"(가다)가
+    # "ทั่วไป"(일반적인)에 부분 문자열로 걸려 택시 요금 질의로 오분류되던 문제
+    # (2026-08-29, TOUR_KPOP_005 — "일반 관광객에게 개방된 공간이 있나요" 질문).
+    "ทั่วไป", "ค่าย",
+]
 
 _INTL_ORIGIN_KEYWORDS = [
     "수완나폼", "수완나품", "suvarnabhumi", "방콕", "bangkok",
