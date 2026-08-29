@@ -266,13 +266,15 @@ async def run_rag(
         # 목적지에 지하철 노선·출구·버스 번호 등 구체적 문서 정보가 있으면 지도
         # 링크만 주지 않고 RAG로 사실을 답변한 뒤 지도 링크를 덧붙인다 (2026-08-30 확인 —
         # "수원 행궁동 가는 법" 같은 질문이 통째로 지도 링크로만 처리되던 문제).
-        # 게이트는 일반 RAG 경로(아래 self_verify 분기)와 동일 로직 재사용 — 이 코퍼스는
-        # 여행 주제라 무관한 질문도 점수가 0.5대로 뜨기 때문에 점수만으로는 구분 불가.
+        # self_verify는 점수 게이트 없이 항상 실행한다 — 일반 RAG 경로와 달리 이
+        # 코퍼스의 "교통" 일반 문서(01_transportation.txt 등)가 "~에 어떻게 가요"류
+        # 질문과 표면적으로 유사해 0.40 이상 점수를 흔히 받지만, 특정 목적지의 구체적
+        # 사실은 담고 있지 않은 경우가 실측 확인됨(2026-08-30). 점수만으로는 "이 문서가
+        # 이 목적지에 실제로 답하는가"를 구분 못 해 self_verify의 판정 기준(관련은 있지만
+        # 불충분하면 NO)이 반드시 필요하다.
         nav_documents = await hybrid_search(clean_q, company_code)
-        if nav_documents:
-            nav_top_score = nav_documents[0].metadata.get("_relevance_score", 0.0)
-            if nav_top_score < 0.40 and not await self_verify(clean_q, nav_documents):
-                nav_documents = []
+        if nav_documents and not await self_verify(clean_q, nav_documents):
+            nav_documents = []
         if nav_documents:
             nav_answer = await generate_answer(clean_q, nav_documents, company_code, conversation_history)
             links_block = await build_nav_links_block(clean_q, lat, lng, lang)
@@ -515,10 +517,8 @@ async def run_rag_stream(
     if _is_navigation_query(clean_q):
         lang = _detect_lang(clean_q)
         nav_documents = await hybrid_search(clean_q, company_code)
-        if nav_documents:
-            nav_top_score = nav_documents[0].metadata.get("_relevance_score", 0.0)
-            if nav_top_score < 0.40 and not await self_verify(clean_q, nav_documents):
-                nav_documents = []
+        if nav_documents and not await self_verify(clean_q, nav_documents):
+            nav_documents = []
         if nav_documents:
             async for chunk in generate_answer_stream(clean_q, nav_documents, company_code, conversation_history):
                 yield chunk
