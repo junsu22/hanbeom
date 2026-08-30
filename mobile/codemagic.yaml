@@ -12,6 +12,7 @@ workflows:
       vars:
         XCODE_WORKSPACE: "ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
+        BUNDLE_ID: "com.hanbeom.app"
       node: latest
       xcode: latest
       cocoapods: default
