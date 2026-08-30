@@ -1,0 +1,13 @@
+{
+  "appId": "com.hanbeom.app",
+  "appName": "HanBeom",
+  "webDir": "www",
+  "server": {
+    "url": "https://hanbeom.kr",
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}
