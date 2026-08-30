@@ -16,11 +16,13 @@ CLASSIFY_PROMPT = """Analyze the user message and return JSON only.
 
 ## 1. intent classification (must be one of the following)
 
-chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer, user sharing their nationality/language/background, casual talk about Korean entertainment content (dramas, movies, K-pop songs/artists, games, celebrities — recent OR classic/old) where the user wants story/lyrics/trivia/opinions, NOT actionable real-world info
+chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer, user sharing their nationality/language/background, casual talk about Korean entertainment content (dramas, movies, K-pop songs/artists, games, celebrities — recent OR classic/old) where the user wants story/lyrics/trivia/opinions, NOT actionable real-world info, questions about the MEANING/HISTORY/CUSTOMS of a Korean public holiday (NOT its exact date/schedule)
   e.g. "hi", "thanks", "I'm tired", "what day is it?", "are you sure?"
   e.g. "I'm from France", "I'm Algerian", "algerian", "I speak English and Arabic", "algeria speaks french english and mainly arabic not korean"
   e.g. "선재업고튀어 재밌어?", "주몽 봤어?", "야인시대 아직도 인기있어?", "천국의 계단 결말 뭐야?", "임창정 소주한잔 가사 알아?", "요즘 뜨는 K팝 노래 추천해줘"
+  e.g. "설날이 뭐야?", "추석에 뭐 해?", "현충일에 왜 조기를 걸어?", "광복절 역사가 뭐야?", "what is Chuseok?"
   ⚠️ If the same message ALSO asks for actionable info about that content (filming location, ticket price/booking, concert schedule, fan-meeting) → rag, NOT chitchat
+  ⚠️ If a holiday question asks WHEN it is, how many days off, or whether shops/offices close (e.g. "이번 설날 언제야?", "추석 연휴 며칠이야?", "현충일 쉬는 날이야?") → rag, NOT chitchat — exact dates need a live lookup, never guess them
   ⚠️ For ALL chitchat, clarifying_question MUST be "" (empty string). Never generate a clarifying question for chitchat — especially not for nationality/language self-introduction or entertainment-content chat.
 
 sensitive: ONLY these narrow categories — everything else is rag

@@ -48,6 +48,7 @@ from app.ai.chains.transport_handler import (
 )
 from app.ai.chains.tavily_service import is_trend_question, search_tavily
 from app.ai.chains.verifier import self_verify, llm_judge
+from app.ai.chains.holiday_handler import _is_holiday_date_query, get_holiday_answer
 from app.ai.chains.weather_handler import (
     _is_weather_query,
     _is_weather_source_query,
@@ -272,6 +273,12 @@ async def run_rag(
     if _is_transit_fare_query(clean_q):
         lang = _detect_lang(clean_q)
         return {"answer": _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"]), "sources": [], "intent": "transit"}
+
+    if _is_holiday_date_query(clean_q):
+        lang = _detect_lang(clean_q)
+        holiday_answer = await get_holiday_answer(clean_q, lang)
+        if holiday_answer:
+            return {"answer": holiday_answer, "sources": [], "intent": "holiday"}
 
     if _is_navigation_query(clean_q):
         lang = _detect_lang(clean_q)
@@ -525,6 +532,13 @@ async def run_rag_stream(
         lang = _detect_lang(clean_q)
         yield _TRANSIT_FARE_TABLE.get(lang, _TRANSIT_FARE_TABLE["en"])
         return
+
+    if _is_holiday_date_query(clean_q):
+        lang = _detect_lang(clean_q)
+        holiday_answer = await get_holiday_answer(clean_q, lang)
+        if holiday_answer:
+            yield holiday_answer
+            return
 
     if _is_navigation_query(clean_q):
         lang = _detect_lang(clean_q)
