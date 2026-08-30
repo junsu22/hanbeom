@@ -50,6 +50,7 @@ rag: questions that can be answered from registered Korea-related documents (def
   - Korean culture & etiquette: tipping, drinking customs, age culture, manners
   - Korean admin: ARC (foreigner registration), bank account, health insurance, visa, SIM card, military service obligation, citizenship/naturalization, residency
   - Hidden gems & travel spots: local neighborhoods, markets, hiking, cafés
+  - K-pop & K-culture: agency buildings, music broadcast recordings, album/goods shopping, fan signings, concert/fan-meeting ticket booking and collection rules (e.g. Interpark/Yes24 passport name matching), birthday cafes, drama filming locations
   - Korean language tips: phrases, expressions
   - Any Korea life question, whether in English or Korean
 
