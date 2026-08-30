@@ -533,7 +533,7 @@ let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let deviceId = localStorage.getItem('hb_device');
 if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('hb_device', deviceId); }
-// 사업자 등록 등 정산 준비 끝나면 true로 전환 — 그 전까진 베타 무료 안내만 노출
+// 앱스토어 심사(가이드라인 3.1.1: 인앱결제) 대응 — 무료 앱으로 출시, 결제 재도입 시 재검토
 const PAID_UPGRADE_ENABLED = false;
 // 네트워크(기지국/WiFi) 기반 위치는 정확도가 수 km까지 벗어날 수 있어(특히 지방
 // 지역은 기지국 위치 DB 자체가 부정확한 경우가 있음), 이 반경(m)보다 부정확한
