@@ -9,6 +9,7 @@ logger = logging.getLogger(__name__)
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -244,9 +245,9 @@ async def activate_subscription(txn_id: str, db: AsyncSession = Depends(get_db))
     if not settings.PADDLE_API_KEY:
         raise HTTPException(status_code=503, detail="Payment not configured")
 
-    # Paddle processes payments asynchronously — retry up to 5s
+    # Paddle processes payments asynchronously — retry up to ~12s
     txn = None
-    for attempt in range(5):
+    for attempt in range(6):
         async with httpx.AsyncClient() as client:
             txn_resp = await client.get(
                 f"{_paddle_base()}/transactions/{txn_id}",
@@ -258,11 +259,16 @@ async def activate_subscription(txn_id: str, db: AsyncSession = Depends(get_db))
         txn = txn_resp.json().get("data", {})
         if txn.get("status") in ("completed", "billed", "paid"):
             break
-        if attempt < 4:
-            await asyncio.sleep(1)
+        if attempt < 5:
+            await asyncio.sleep(2)
 
     if txn.get("status") not in ("completed", "billed", "paid"):
-        raise HTTPException(status_code=402, detail=f"Payment not completed yet (status: {txn.get('status')})")
+        # Not a failure — Paddle just hasn't finished processing yet.
+        # Client should retry this same endpoint with the same txn_id.
+        return JSONResponse(
+            status_code=202,
+            content={"status": "pending", "txn_status": txn.get("status")},
+        )
 
     customer_id = txn.get("customer_id")
     subscription_id = txn.get("subscription_id")
