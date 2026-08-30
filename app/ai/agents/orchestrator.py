@@ -16,10 +16,12 @@ CLASSIFY_PROMPT = """Analyze the user message and return JSON only.
 
 ## 1. intent classification (must be one of the following)
 
-chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer, user sharing their nationality/language/background
+chitchat: greetings, small talk, emotional expression, asking about the date, asking to confirm a previous answer, user sharing their nationality/language/background, casual talk about Korean entertainment content (dramas, movies, K-pop songs/artists, games, celebrities — recent OR classic/old) where the user wants story/lyrics/trivia/opinions, NOT actionable real-world info
   e.g. "hi", "thanks", "I'm tired", "what day is it?", "are you sure?"
   e.g. "I'm from France", "I'm Algerian", "algerian", "I speak English and Arabic", "algeria speaks french english and mainly arabic not korean"
-  ⚠️ For ALL chitchat, clarifying_question MUST be "" (empty string). Never generate a clarifying question for chitchat — especially not for nationality/language self-introduction.
+  e.g. "선재업고튀어 재밌어?", "주몽 봤어?", "야인시대 아직도 인기있어?", "천국의 계단 결말 뭐야?", "임창정 소주한잔 가사 알아?", "요즘 뜨는 K팝 노래 추천해줘"
+  ⚠️ If the same message ALSO asks for actionable info about that content (filming location, ticket price/booking, concert schedule, fan-meeting) → rag, NOT chitchat
+  ⚠️ For ALL chitchat, clarifying_question MUST be "" (empty string). Never generate a clarifying question for chitchat — especially not for nationality/language self-introduction or entertainment-content chat.
 
 sensitive: ONLY these narrow categories — everything else is rag
   - requests for personal data or hacking/security violations

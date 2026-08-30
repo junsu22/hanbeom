@@ -69,6 +69,18 @@ _NO_GROUNDING_NOTE = (
     "opening hours, business category/type, etc.). If you don't have verified information, "
     "say so honestly and suggest checking Kakao Map or Naver Map directly.]"
 )
+# 위치·업체 검색 신호가 전혀 없는 질문(예: 낯선 고유명사·제목을 맥락 없이 그냥 입력)에도
+# 위 노트가 "카카오맵/네이버맵 확인" 문구를 달고 나가면 LLM이 이걸 장소/업체 질문으로
+# 오해하고 "이게 장소 이름이에요?" 식으로 되묻는 문제가 있었다(2026-08-30, "선재업고튀어"만
+# 입력했을 때 재현). 장소 검색 신호(_is_location_query)가 없으면 지도 안내 없이 그냥
+# 모른다고 솔직히 말하도록 유도한다.
+_NO_GROUNDING_NOTE_GENERIC = (
+    "\n\n[System note: No matching information was found in real-time web search or the "
+    "knowledge base for this question. Do NOT invent specific facts. If you don't recognize "
+    "this term or don't have verified information about it, say so honestly. Do NOT assume "
+    "it refers to a place, business, or location, and do NOT suggest checking Kakao Map or "
+    "Naver Map — nothing in the question indicates a location search.]"
+)
 
 
 _ENTITY_DETAIL_KW = [
@@ -448,7 +460,7 @@ async def run_rag(
     if not documents:
         if had_entity_candidate:
             return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
-        working_q += _NO_GROUNDING_NOTE
+        working_q += _NO_GROUNDING_NOTE if _is_location_query(question) else _NO_GROUNDING_NOTE_GENERIC
 
     answer = await generate_answer(working_q, documents, company_code, conversation_history)
 
@@ -672,7 +684,7 @@ async def run_rag_stream(
             yield get_msg("no_result", question)
             yield {"__intent__": intent}
             return
-        working_q += _NO_GROUNDING_NOTE
+        working_q += _NO_GROUNDING_NOTE if _is_location_query(question) else _NO_GROUNDING_NOTE_GENERIC
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
