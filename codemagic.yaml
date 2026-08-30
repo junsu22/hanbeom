@@ -19,6 +19,9 @@ workflows:
       - name: Install npm dependencies
         script: |
           cd mobile && npm install
+      - name: Sync Capacitor
+        script: |
+          cd mobile && npx cap sync ios
       - name: Install CocoaPods dependencies
         script: |
           cd mobile/ios/App && pod install
