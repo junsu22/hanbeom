@@ -10,7 +10,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.hanbeom.app
       vars:
-        XCODE_WORKSPACE: "ios/App/App.xcworkspace"
+        XCODE_WORKSPACE: "mobile/ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
         BUNDLE_ID: "com.hanbeom.app"
       node: latest
@@ -18,16 +18,17 @@ workflows:
       cocoapods: default
     scripts:
       - name: Install npm dependencies
-        script: npm install
+        script: |
+          cd mobile && npm install
       - name: Install CocoaPods dependencies
         script: |
-          cd ios/App && pod install
+          cd mobile/ios/App && pod install
       - name: Set up code signing
         script: |
           xcode-project use-profiles
       - name: Increment build number
         script: |
-          cd $CM_BUILD_DIR/ios/App
+          cd $CM_BUILD_DIR/mobile/ios/App
           agvtool new-version -all $(($(app-store-connect get-latest-app-store-build-number "$BUNDLE_ID") + 1))
       - name: Build ipa for distribution
         script: |
