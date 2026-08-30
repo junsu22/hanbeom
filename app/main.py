@@ -11,7 +11,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.config import settings
 from app.database import Base, async_session, engine
-from app.routers import auth, billing, chat, company, contact, dashboard, feedback, knowledge, menu, slack_bot, user, kakao
+from app.routers import auth, billing, chat, company, contact, dashboard, feedback, knowledge, menu, slack_bot, story, user, kakao
 
 logger = logging.getLogger(__name__)
 
@@ -110,6 +110,7 @@ app.include_router(contact.router)
 app.include_router(kakao.router)
 app.include_router(menu.router)
 app.include_router(feedback.router)
+app.include_router(story.router)
 
 
 @app.get("/health")

@@ -1,0 +1,299 @@
+"""오늘의 K-스토리 & 운세 — 정적 콘텐츠.
+
+설화/위인 이야기와 운세 문구는 매번 LLM을 호출하지 않고 고정된 데이터에서
+꺼내 쓴다. 여러 사용자가 동시에 봐도 같은 이야기를 봐야 하고(사실 검증 불필요한
+저위험 콘텐츠), 운세 역시 재미용이라 굳이 API 비용을 들일 필요가 없다.
+"""
+
+import hashlib
+from datetime import date
+
+# 캐노니컬 키 → 카드 데이터. order는 목록 정렬 순서, free=True는 항상 잠금 해제된
+# 스타터 카드(대기/해금 로직 없이 누구나 바로 읽을 수 있음).
+STORIES: dict[str, dict] = {
+    "sun_moon_siblings": {
+        "order": 0,
+        "free": True,
+        "category": "folktale",
+        "title": {"ko": "해와 달이 된 오누이", "en": "The Sun and Moon Siblings"},
+        "summary": {
+            "ko": "호랑이를 피해 하늘로 도망친 오누이가 해와 달이 된 이야기",
+            "en": "Two siblings flee a tiger and become the sun and the moon",
+        },
+        "text": {
+            "ko": (
+                "옛날 어느 산골 마을에 홀어머니와 오누이가 살았어요. 어느 날 어머니가 "
+                "떡을 팔러 고개를 넘다가 호랑이를 만났어요. 호랑이는 떡을 하나씩 빼앗아 "
+                "먹으면서 \"떡 하나 주면 안 잡아먹지\"라고 했지만, 결국 어머니를 잡아먹고 "
+                "어머니 옷을 입은 채 집으로 찾아갔어요.\n\n"
+                "낯선 기척을 느낀 오누이는 문틈으로 호랑이의 발톱을 보고 어머니가 아니라는 "
+                "걸 눈치챘어요. 둘은 뒷마당 우물가 큰 나무 위로 도망쳤고, 호랑이가 쫓아오자 "
+                "하늘을 향해 빌었어요. \"하늘님, 우리를 살리시려거든 새 동아줄을 내려주시고, "
+                "죽이시려거든 썩은 동아줄을 내려주세요.\" 하늘에서 튼튼한 동아줄이 내려와 "
+                "오누이는 하늘로 올라갔고, 뒤따라 빈 오누이는 썩은 동아줄을 잡아 수수밭에 "
+                "떨어졌다고 해요. 그래서 수숫대 밑동이 붉다는 이야기가 전해져요.\n\n"
+                "하늘에 오른 오누이는 각각 해와 달이 되었어요. 처음엔 동생이 밤이 무서워 "
+                "울자, 오빠가 낮에는 자기가 해가 되고 동생은 달이 되게 해주었다고도 하고, "
+                "달이 된 누이가 사람들이 자신을 쳐다보는 게 부끄러워 빛을 강하게 뿜어 "
+                "쳐다볼 수 없게 만들었다는 이야기도 함께 전해져요."
+            ),
+            "en": (
+                "Long ago, in a mountain village, a widowed mother lived with her two "
+                "children. One day, while crossing a mountain pass to sell rice cakes, she "
+                "met a tiger. The tiger demanded a cake at each turn, saying \"Give me one "
+                "and I won't eat you\" — but in the end it ate her anyway, put on her "
+                "clothes, and went to her house pretending to be her.\n\n"
+                "Sensing something was wrong, the siblings peeked through the door and saw "
+                "the tiger's claws. They fled to a tall tree by the well, and as the tiger "
+                "climbed after them, they prayed to the sky: \"Heaven, if you mean to save "
+                "us, send down a new rope. If not, send a rotten one.\" A sturdy rope "
+                "descended and lifted the siblings to the sky, while the tiger grabbed a "
+                "rotten rope that snapped, sending it crashing into a sorghum field — which "
+                "is why sorghum stalks are said to be red at the base to this day.\n\n"
+                "Once in the sky, the siblings became the sun and the moon. One version says "
+                "the younger sibling was afraid of the dark, so the older one became the sun "
+                "and let her become the moon instead; another says the moon, embarrassed by "
+                "everyone staring up at her, shone so brightly that no one could look at her "
+                "directly anymore."
+            ),
+        },
+    },
+    "byeoljubujeon": {
+        "order": 1,
+        "free": False,
+        "category": "folktale",
+        "title": {"ko": "별주부전 (토끼전)", "en": "The Rabbit and the Turtle (Byeoljubujeon)"},
+        "summary": {
+            "ko": "용왕의 병을 고치러 토끼 간을 구하러 간 자라와 꾀 많은 토끼 이야기",
+            "en": "A turtle sent to fetch a rabbit's liver to cure the Dragon King",
+        },
+        "text": {
+            "ko": (
+                "용궁의 용왕이 큰 병에 걸렸는데, 명약이라고는 오직 토끼의 간뿐이라는 "
+                "말을 들었어요. 용왕은 신하들 중 자라(별주부)를 뭍으로 보내 토끼를 데려오게 "
+                "했어요. 자라는 산속에서 토끼를 만나 \"용궁에 가면 벼슬도 주고 좋은 곳에서 "
+                "살게 해주겠다\"고 꾀어 등에 태워 용궁으로 데려갔어요.\n\n"
+                "용궁에 도착한 토끼는 그제야 자기 간을 빼먹으려 한다는 사실을 알고 크게 "
+                "놀랐어요. 하지만 침착하게 \"제 간은 워낙 귀한 약이라 평소엔 몸 밖에 꺼내 "
+                "산속 바위 위에 말려 둔다\"고 둘러댔어요. 용왕은 그 말을 믿고 자라에게 "
+                "토끼를 다시 뭍으로 데려가 간을 가져오라고 시켰어요.\n\n"
+                "뭍에 도착하자마자 토끼는 냅다 산속으로 도망쳤어요. \"간을 빼놓고 다니는 "
+                "동물이 세상에 어디 있느냐\"며 자라를 놀리고는 유유히 사라졌다고 해요. "
+                "이 이야기는 위기 앞에서도 침착하게 꾀를 내면 살길이 있다는 교훈으로 "
+                "지금도 즐겨 이야기돼요."
+            ),
+            "en": (
+                "The Dragon King of the sea fell gravely ill, and the only cure, his healers "
+                "said, was a rabbit's liver. He sent his turtle minister, Byeoljubu, up to "
+                "land to fetch one. The turtle found a rabbit in the mountains and lured it "
+                "with promises of a fine title and a comfortable life in the undersea "
+                "palace, carrying it back on his shell.\n\n"
+                "Once inside the palace, the rabbit realized in horror that its liver was "
+                "about to be cut out. Thinking fast, it calmly claimed that rabbits keep "
+                "their livers outside their bodies, drying them on a rock in the mountains, "
+                "and that its own liver was currently back on land. The Dragon King believed "
+                "the story and ordered the turtle to carry the rabbit back to fetch it.\n\n"
+                "The moment they reached the shore, the rabbit bolted into the mountains, "
+                "laughing that no animal in the world keeps its liver lying around outside "
+                "its body. The story is still told today as a lesson that quick wit can "
+                "save you even in the most hopeless situation."
+            ),
+        },
+    },
+    "heungbu_nolbu": {
+        "order": 2,
+        "free": False,
+        "category": "folktale",
+        "title": {"ko": "흥부와 놀부", "en": "Heungbu and Nolbu"},
+        "summary": {
+            "ko": "제비 다리를 고쳐준 착한 흥부와 욕심 많은 형 놀부 이야기",
+            "en": "A kind brother, a greedy one, and a swallow who repays a favor",
+        },
+        "text": {
+            "ko": (
+                "옛날 형제가 있었어요. 형 놀부는 부모의 재산을 혼자 다 차지하고 동생 "
+                "흥부를 내쫓았어요. 가난했지만 마음씨 착한 흥부는 어느 날 다리가 부러진 "
+                "제비를 발견하고 정성껏 치료해 날려 보냈어요.\n\n"
+                "이듬해 봄, 그 제비가 박씨 하나를 물어다 주었어요. 흥부가 심어 기른 박에서 "
+                "쌀과 금은보화가 쏟아져 나와 흥부네는 큰 부자가 되었어요. 소문을 들은 "
+                "놀부는 일부러 제비 다리를 부러뜨렸다가 고쳐준 뒤 박씨를 받아 심었는데, "
+                "놀부의 박에서는 도깨비와 벌이 나와 재산을 다 빼앗기고 말았어요.\n\n"
+                "결국 놀부는 크게 뉘우쳤고, 흥부는 형을 원망하지 않고 재산을 나눠주며 "
+                "함께 살았다고 해요. 착하게 살면 복이 오고, 욕심을 부리면 화를 입는다는 "
+                "교훈을 담은 대표적인 한국 옛이야기예요."
+            ),
+            "en": (
+                "There once were two brothers. The elder, Nolbu, seized their parents' "
+                "entire inheritance and threw his younger brother Heungbu out of the house. "
+                "Poor but kind-hearted, Heungbu one day found a swallow with a broken leg "
+                "and nursed it carefully back to health before setting it free.\n\n"
+                "The next spring, that swallow returned carrying a single gourd seed. "
+                "Heungbu planted it, and when the gourd grew and split open, it poured out "
+                "rice and treasure, making his family wealthy overnight. Hearing this, "
+                "Nolbu deliberately broke a swallow's leg just so he could \"heal\" it and "
+                "receive a seed of his own — but when his gourd split open, goblins and "
+                "swarms of bees poured out instead, stripping him of everything he owned.\n\n"
+                "Nolbu was left deeply repentant, and Heungbu, bearing no grudge, shared his "
+                "fortune with his brother so they could live together again. It's one of "
+                "Korea's best-loved folktales, teaching that kindness is rewarded and greed "
+                "brings ruin."
+            ),
+        },
+    },
+    "kongjwi_patjwi": {
+        "order": 3,
+        "free": False,
+        "category": "folktale",
+        "title": {"ko": "콩쥐팥쥐", "en": "Kongjwi and Patjwi"},
+        "summary": {
+            "ko": "계모와 이복동생의 구박을 이겨내고 행복을 찾은 콩쥐 이야기",
+            "en": "A Korean Cinderella-like tale of kindness overcoming cruelty",
+        },
+        "text": {
+            "ko": (
+                "콩쥐는 어릴 때 어머니를 여의고 계모와 이복동생 팥쥐와 함께 살았어요. "
+                "계모는 콩쥐에게만 힘든 일을 시키고 팥쥐만 예뻐했어요. 나무 호미로 돌밭을 "
+                "매라거나, 밑 빠진 독에 물을 채우라는 등 콩쥐에게 불가능해 보이는 일들을 "
+                "시켰지만, 그때마다 두꺼비와 참새 같은 동물들이 나타나 콩쥐를 도와주었어요.\n\n"
+                "마을 잔치에 가고 싶었지만 계모가 또 어려운 일을 시켜 갈 수 없었던 콩쥐는 "
+                "동물들의 도움으로 일을 끝내고 선녀가 준 옷과 꽃신을 신고 잔치에 갔어요. "
+                "급히 돌아가다 꽃신 한 짝을 잃어버렸는데, 그 신발을 주운 감사(고을 원님)가 "
+                "신발 주인을 찾아 콩쥐를 아내로 맞이했다고 해요.\n\n"
+                "서양의 신데렐라와 닮은 구조로 자주 비교되는 이야기지만, 두꺼비·참새 등 "
+                "자연물의 도움이라는 한국적인 색채가 담겨 있는 것이 특징이에요."
+            ),
+            "en": (
+                "Kongjwi lost her mother young and grew up with a cruel stepmother and a "
+                "stepsister, Patjwi, who was always favored. The stepmother gave Kongjwi "
+                "impossible chores — weeding a rocky field with a wooden hoe, filling a "
+                "jar with a hole in the bottom — but each time, animals like a toad or a "
+                "flock of sparrows appeared to help her finish.\n\n"
+                "When a village feast came around and her stepmother again tried to keep "
+                "her home with more chores, the animals helped Kongjwi finish in time, and "
+                "a heavenly maiden gave her fine clothes and flower-embroidered shoes to "
+                "wear. Rushing home from the feast, she lost one shoe — which was later "
+                "found by the local magistrate, who searched for its owner and made "
+                "Kongjwi his wife.\n\n"
+                "The story is often compared to Cinderella for its shape, but its distinctly "
+                "Korean touch is in how nature itself — toads, sparrows, the land — steps in "
+                "to help the kind and the wronged."
+            ),
+        },
+    },
+    "sejong": {
+        "order": 4,
+        "free": False,
+        "category": "figure",
+        "title": {"ko": "세종대왕", "en": "King Sejong the Great"},
+        "summary": {
+            "ko": "한글을 창제한 조선의 4대 왕, 백성을 위한 정치를 펼친 성군",
+            "en": "The Joseon king who created Hangul and ruled for the people",
+        },
+        "text": {
+            "ko": (
+                "세종대왕(1397~1450)은 조선의 4대 왕으로, 한국 역사에서 가장 존경받는 "
+                "인물 중 한 명이에요. 당시 백성들은 어려운 한자를 배우지 못해 글을 읽고 "
+                "쓰지 못하는 경우가 많았어요. 세종대왕은 \"백성이 쉽게 배워 날마다 쓰기에 "
+                "편하게 하고자 한다\"며 학자들과 함께 소리 나는 대로 쓸 수 있는 새로운 "
+                "문자, 훈민정음(오늘날의 한글)을 만들어 1446년에 반포했어요.\n\n"
+                "한글 외에도 세종대왕은 과학·농업·군사 분야에서 큰 업적을 남겼어요. "
+                "해시계 앙부일구, 물시계 자격루, 강우량을 재는 측우기 같은 발명품이 이 "
+                "시기에 만들어졌고, 장영실 같은 인재를 신분에 관계없이 등용해 함께 "
+                "일했어요.\n\n"
+                "지금도 한글날(10월 9일)은 세종대왕의 한글 창제를 기념하는 국경일이고, "
+                "그의 초상은 만원권 지폐와 서울 광화문 광장의 동상으로도 만날 수 있어요."
+            ),
+            "en": (
+                "King Sejong (1397–1450), the fourth king of Joseon, is one of the most "
+                "revered figures in Korean history. In his time, ordinary people had no "
+                "practical way to read or write, since literacy required years of study in "
+                "Chinese characters. Wanting a script \"easy for the people to learn and use "
+                "every day,\" Sejong worked with scholars to create Hunminjeongeum — today's "
+                "Hangul — a phonetic alphabet, and promulgated it in 1446.\n\n"
+                "Beyond Hangul, Sejong's reign produced remarkable advances in science, "
+                "agriculture, and defense: the sundial (angbu-ilgu), the water clock "
+                "(jagyeongnu), and the world's first standardized rain gauge (cheugugi) were "
+                "all developed under his rule, often by talented commoners like the engineer "
+                "Jang Yeong-sil, whom Sejong promoted regardless of social class.\n\n"
+                "Hangul Day (October 9) still celebrates his creation of the alphabet, and "
+                "his portrait appears on the 10,000-won banknote, with a statue of him "
+                "standing at Gwanghwamun Square in Seoul."
+            ),
+        },
+    },
+    "yi_sunsin": {
+        "order": 5,
+        "free": False,
+        "category": "figure",
+        "title": {"ko": "이순신 장군", "en": "Admiral Yi Sun-sin"},
+        "summary": {
+            "ko": "임진왜란에서 거북선으로 조선 수군을 이끈 명장",
+            "en": "The naval commander who used turtle ships to defend Korea",
+        },
+        "text": {
+            "ko": (
+                "이순신(1545~1598)은 조선 중기의 무신으로, 1592년 임진왜란이 일어나자 "
+                "조선 수군을 이끌고 일본군을 상대로 연전연승을 거둔 명장이에요. 특히 철갑을 "
+                "두르고 지붕에 칼과 송곳을 꽂아 적이 배 위로 오르지 못하게 만든 거북선을 "
+                "실전에 활용한 것으로 유명해요.\n\n"
+                "가장 유명한 전투는 1597년 명량해전이에요. 겨우 배 12척으로 일본 수군 "
+                "함대 133척을 상대해야 했던 절체절명의 상황에서, 이순신은 좁은 물목의 "
+                "빠른 물살을 이용한 전술로 대승을 거두었어요. 이때 남긴 \"신에게는 아직 "
+                "열두 척의 배가 있습니다\"라는 말은 오늘날까지도 어려움 앞에서 포기하지 "
+                "않는 정신의 상징으로 자주 인용돼요.\n\n"
+                "이순신은 마지막 전투인 노량해전에서 전사했지만, 그가 지켜낸 바다 덕분에 "
+                "조선은 나라를 지킬 수 있었어요. 그의 일기인 《난중일기》는 오늘날까지 "
+                "전해지며 유네스코 세계기록유산으로도 등재되어 있어요."
+            ),
+            "en": (
+                "Yi Sun-sin (1545–1598) was a Joseon naval commander who led Korea's fleet "
+                "against invading Japanese forces during the Imjin War, starting in 1592, "
+                "winning battle after battle. He is especially remembered for deploying the "
+                "geobukseon (\"turtle ship\") — an armored warship with spikes on its roof "
+                "that made it nearly impossible for enemy soldiers to board.\n\n"
+                "His most famous victory came at the Battle of Myeongnyang in 1597, where "
+                "he faced 133 Japanese warships with only 12 of his own. Using the narrow "
+                "strait's fierce currents to his advantage, he turned near-certain defeat "
+                "into a stunning win. His words before the battle — \"I still have twelve "
+                "ships\" — are still quoted today as a symbol of refusing to give up in the "
+                "face of overwhelming odds.\n\n"
+                "Yi was killed in his final battle at Noryang, but the waters he defended "
+                "held, and Joseon survived the war. His wartime diary, the Nanjung Ilgi, "
+                "survives to this day and is registered as a UNESCO Memory of the World."
+            ),
+        },
+    },
+}
+
+FREE_STORY_KEY = "sun_moon_siblings"
+UNLOCK_WAIT_HOURS = 24
+
+FORTUNES: dict[str, dict[str, str]] = {
+    "fortune_01": {"ko": "오늘은 낯선 골목에서 뜻밖의 맛집을 발견할 운이에요 🍜", "en": "Today you'll stumble on a hidden gem down an unfamiliar alley 🍜"},
+    "fortune_02": {"ko": "작은 친절을 베풀면 곱절로 돌아오는 하루예요 🐯", "en": "A small kindness you give today comes back doubled 🐯"},
+    "fortune_03": {"ko": "망설이던 일을 시작하기 딱 좋은 날이에요 ✨", "en": "Today's a great day to finally start that thing you've been putting off ✨"},
+    "fortune_04": {"ko": "오늘 만나는 사람과의 대화가 좋은 인연으로 이어질 거예요 🍀", "en": "A conversation today could grow into a good connection 🍀"},
+    "fortune_05": {"ko": "지갑 사정이 넉넉해지는 좋은 소식이 있을 수 있어요 💰", "en": "Good financial news may come your way today 💰"},
+    "fortune_06": {"ko": "평소 안 가본 길로 가보면 재밌는 일이 생겨요 🗺️", "en": "Take a street you've never walked — something fun awaits 🗺️"},
+    "fortune_07": {"ko": "오늘은 실수해도 웃어넘길 수 있는 여유로운 날이에요 😄", "en": "Today, mistakes are easy to laugh off — stay relaxed 😄"},
+    "fortune_08": {"ko": "몸이 보내는 신호에 귀 기울이면 컨디션이 좋아져요 🌿", "en": "Listen to your body today and your energy will pick up 🌿" },
+    "fortune_09": {"ko": "오랜만에 연락한 사람에게서 반가운 소식이 와요 📩", "en": "Someone you haven't heard from in a while will bring good news 📩"},
+    "fortune_10": {"ko": "오늘 산 물건이 두고두고 마음에 들 거예요 🛍️", "en": "Something you buy today will turn out to be a great find 🛍️"},
+    "fortune_11": {"ko": "혼자만의 시간이 오늘따라 큰 힘이 되어줘요 🌙", "en": "Some quiet time alone will recharge you more than usual today 🌙"},
+    "fortune_12": {"ko": "생각보다 빨리 일이 풀리는 하루예요 🎯", "en": "Things fall into place faster than you expect today 🎯"},
+    "fortune_13": {"ko": "날씨 좋은 날 밖으로 나가면 기분이 확 풀려요 ☀️", "en": "Step outside on a nice day today — your mood will lift instantly ☀️"},
+    "fortune_14": {"ko": "오늘 먹는 한 끼가 하루 전체를 기분 좋게 만들어요 🍚", "en": "One good meal today sets the tone for the whole day 🍚"},
+    "fortune_15": {"ko": "누군가에게 받은 도움을 오늘 갚게 될 기회가 생겨요 🤝", "en": "You'll get a chance to return a favor you owe someone 🤝"},
+    "fortune_16": {"ko": "오늘 배운 한 마디가 여행을 훨씬 편하게 만들어줘요 🐯", "en": "One new phrase you learn today will make travel a lot easier 🐯"},
+}
+
+
+def get_today_fortune(device_id: str, lang: str = "en") -> dict[str, str]:
+    """기기ID+날짜로 결정적 선택 — 같은 기기는 하루 종일 같은 운세를 봄."""
+    seed = f"{device_id}:{date.today().isoformat()}"
+    digest = hashlib.sha256(seed.encode()).hexdigest()
+    keys = sorted(FORTUNES.keys())
+    idx = int(digest, 16) % len(keys)
+    key = keys[idx]
+    entry = FORTUNES[key]
+    return {"key": key, "text": entry.get(lang, entry["en"])}
