@@ -6,6 +6,8 @@ workflows:
     integrations:
       app_store_connect: hanbeom_appstore
     environment:
+      groups:
+        - code-signing
       vars:
         XCODE_WORKSPACE: "mobile/ios/App/App.xcworkspace"
         XCODE_SCHEME: "App"
