@@ -190,8 +190,6 @@ body {
   .notch{display:none;}
   .statusbar{display:none;}
   .chat-header{padding-top:calc(10px + env(safe-area-inset-top));}
-  .phrase-hdr{padding-top:calc(14px + env(safe-area-inset-top));}
-  .drawer-hdr{padding-top:calc(16px + env(safe-area-inset-top));}
 }
 
 .usage-badge {
@@ -329,6 +327,10 @@ body {
 @keyframes pulse-tip{0%,100%{opacity:.5}50%{opacity:1}}
 /* K-Story & Fortune */
 .story-body{flex:1;overflow-y:auto;padding:16px 14px 24px;}
+@media(max-width:768px){
+  .phrase-hdr{padding-top:calc(14px + env(safe-area-inset-top));}
+  .drawer-hdr{padding-top:calc(16px + env(safe-area-inset-top));}
+}
 .story-featured{background:var(--sfc);border:1.5px solid var(--bdr);border-radius:16px;padding:18px 16px;text-align:center;box-shadow:0 1px 4px var(--shd);}
 .story-img-box{width:120px;height:150px;margin:0 auto 12px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--or-lt),var(--nv));display:flex;align-items:center;justify-content:center;perspective:600px;}
 .story-img-box img{width:100%;height:100%;object-fit:cover;display:block;}
