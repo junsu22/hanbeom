@@ -345,23 +345,30 @@ body {
 .story-action-btn:active{transform:scale(.96);border-color:var(--or);}
 .story-fortune-result{display:none;margin-top:12px;padding:10px 12px;background:var(--or-lt);border-radius:10px;font-size:13px;color:var(--txt);font-weight:600;}
 .story-list-label{font-size:12px;font-weight:700;color:var(--txt-2);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 8px;}
-.story-list{display:flex;flex-direction:column;gap:8px;}
-.story-item{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--sfc);border:1.5px solid var(--bdr);border-radius:12px;cursor:pointer;transition:all .15s;}
-.story-item:active{transform:scale(.98);}
-.story-item.waiting{cursor:default;opacity:.75;}
-.story-item-icon{font-size:18px;flex-shrink:0;}
-.story-item-title{font-size:13.5px;font-weight:600;color:var(--txt);}
-.story-item-status{font-size:11.5px;color:var(--txt-2);margin-top:2px;}
+.story-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.story-card{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--sfc);border:1.5px solid var(--bdr);cursor:pointer;transition:transform .15s;}
+.story-card:active{transform:scale(.96);}
+.story-card.waiting{cursor:default;}
+.story-card img{width:100%;height:100%;object-fit:cover;display:block;}
+.story-card-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(135deg,var(--or-lt),var(--nv));}
+.story-card.locked img,.story-card.locked .story-card-fallback{filter:blur(6px) brightness(.55) saturate(.6);}
+.story-card.waiting img,.story-card.waiting .story-card-fallback{filter:blur(2px) brightness(.8);}
+.story-card-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);}
+.story-card-lock{font-size:24px;}
+.story-card-timer{font-size:10.5px;font-weight:700;background:rgba(0,0,0,.5);padding:3px 8px;border-radius:8px;letter-spacing:.2px;}
+.story-card-badge{position:absolute;top:5px;right:5px;font-size:12px;background:rgba(0,0,0,.45);border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;z-index:1;}
+.story-card-title{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 7px;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:center;line-height:1.25;}
 .story-pass-banner{margin-top:18px;padding:12px 14px;border-radius:12px;background:var(--nv);color:#fff;text-align:center;font-size:12.5px;font-weight:600;cursor:pointer;opacity:.85;}
 .story-pass-banner:active{transform:scale(.98);}
 .story-reader{position:absolute;inset:0;background:var(--sfc);z-index:420;display:none;flex-direction:column;}
 .story-reader.open{display:flex;}
-.story-reader-hdr{position:relative;flex-shrink:0;padding:16px 50px 12px 20px;border-bottom:1px solid var(--bdr);}
-.story-reader-close{position:absolute;top:12px;right:14px;width:30px;height:30px;border:none;background:var(--bg);border-radius:50%;color:var(--txt-2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.story-reader-img{width:100%;height:200px;object-fit:cover;display:block;flex-shrink:0;background:var(--bdr);}
+.story-reader-hdr{position:relative;flex-shrink:0;padding:14px 20px 8px;border-bottom:1px solid var(--bdr);}
+.story-reader-close{position:absolute;top:12px;right:14px;width:30px;height:30px;border:none;background:rgba(0,0,0,.4);border-radius:50%;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
 .story-reader-title{font-size:17px;font-weight:700;color:var(--txt);}
 .story-reader-text{flex:1;overflow-y:auto;padding:18px 20px 30px;font-size:14.5px;line-height:1.8;color:var(--txt);white-space:pre-wrap;}
+.story-zoom-clone{position:fixed;object-fit:cover;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:500;}
 @media(max-width:768px){
-  .story-reader-hdr{padding-top:calc(16px + env(safe-area-inset-top));}
   .story-reader-close{top:calc(12px + env(safe-area-inset-top));}
 }
 /* Interpreter mode */
@@ -535,9 +542,10 @@ body {
     </div>
   </div>
   <div class="story-reader" id="storyReader">
+    <button class="story-reader-close" onclick="closeStoryReader()">✕</button>
+    <img class="story-reader-img" id="storyReaderImg" src="" onerror="this.style.display='none'">
     <div class="story-reader-hdr">
       <div class="story-reader-title" id="storyReaderTitle"></div>
-      <button class="story-reader-close" onclick="closeStoryReader()">✕</button>
     </div>
     <div class="story-reader-text" id="storyReaderText"></div>
   </div>
@@ -1897,22 +1905,20 @@ function fmtRemaining(sec) {
 }
 
 function renderStoryList() {
-  const s = STRINGS[lang] || STRINGS.en;
   Q('storyList').innerHTML = storyListCache.map(story => {
-    let icon, label;
+    let overlay = '';
     if (story.status === 'unlocked') {
-      icon = '✅'; label = s.storyTapRead;
+      overlay = `<span class="story-card-badge">✅</span>`;
     } else if (story.status === 'waiting') {
-      icon = '⏳'; label = `${fmtRemaining(story.remaining_seconds)} ${s.storyLeft}`;
+      overlay = `<div class="story-card-overlay"><span class="story-card-timer">⏳ ${fmtRemaining(story.remaining_seconds)}</span></div>`;
     } else {
-      icon = '🔒'; label = s.storyWaitFree;
+      overlay = `<div class="story-card-overlay"><span class="story-card-lock">🔒</span></div>`;
     }
-    return `<div class="story-item ${story.status}" onclick="handleStoryItemClick('${story.key}')">
-      <span class="story-item-icon">${icon}</span>
-      <div>
-        <div class="story-item-title">${story.title}</div>
-        <div class="story-item-status">${label}</div>
-      </div>
+    return `<div class="story-card ${story.status}" onclick="handleStoryItemClick('${story.key}', this)">
+      <img src="/static/stories/${story.key}.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="story-card-fallback" style="display:none">📖</div>
+      ${overlay}
+      <div class="story-card-title">${story.title}</div>
     </div>`;
   }).join('');
 }
@@ -1930,10 +1936,10 @@ function tickStoryTimers() {
   if (changed) renderStoryList();
 }
 
-async function handleStoryItemClick(key) {
+async function handleStoryItemClick(key, el) {
   const story = storyListCache.find(x => x.key === key);
   if (!story) return;
-  if (story.status === 'unlocked') { openStoryReader(key); return; }
+  if (story.status === 'unlocked') { openStoryReader(key, el); return; }
   if (story.status === 'waiting') return;
   try {
     const res = await fetch(`${API_BASE}/story/${key}/unlock`, { method: 'POST', headers: storyHeaders() });
@@ -1945,15 +1951,49 @@ async function handleStoryItemClick(key) {
   } catch (e) {}
 }
 
-async function openStoryReader(key) {
-  try {
-    const res = await fetch(`${API_BASE}/story/${key}?lang=${storyApiLang()}`, { headers: storyHeaders() });
-    if (!res.ok) return;
-    const data = await res.json();
+async function openStoryReader(key, el) {
+  const readerImg = Q('storyReaderImg');
+  const fetchPromise = fetch(`${API_BASE}/story/${key}?lang=${storyApiLang()}`, { headers: storyHeaders() })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const srcImg = el ? el.querySelector('img') : null;
+  let clone = null;
+  if (srcImg && srcImg.style.display !== 'none' && !reduceMotion) {
+    const r1 = srcImg.getBoundingClientRect();
+    clone = srcImg.cloneNode();
+    clone.className = 'story-zoom-clone';
+    Object.assign(clone.style, {
+      left: r1.left + 'px', top: r1.top + 'px',
+      width: r1.width + 'px', height: r1.height + 'px',
+      borderRadius: getComputedStyle(el).borderRadius,
+      transition: 'all .32s cubic-bezier(.22,.9,.3,1)', filter: 'none'
+    });
+    document.body.appendChild(clone);
+  }
+
+  readerImg.style.display = '';
+  readerImg.src = `/static/stories/${key}.jpg`;
+  Q('storyReaderTitle').textContent = '';
+  Q('storyReaderText').textContent = '';
+  Q('storyReader').classList.add('open');
+
+  if (clone) {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const r2 = readerImg.getBoundingClientRect();
+    clone.style.left = r2.left + 'px';
+    clone.style.top = r2.top + 'px';
+    clone.style.width = r2.width + 'px';
+    clone.style.height = r2.height + 'px';
+    clone.style.borderRadius = '0px';
+    setTimeout(() => clone.remove(), 340);
+  }
+
+  const data = await fetchPromise;
+  if (data) {
     Q('storyReaderTitle').textContent = data.title;
     Q('storyReaderText').textContent = data.text;
-    Q('storyReader').classList.add('open');
-  } catch (e) {}
+  }
 }
 
 function closeStoryReader() { Q('storyReader').classList.remove('open'); }
