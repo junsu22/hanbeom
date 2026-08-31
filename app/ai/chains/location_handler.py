@@ -734,19 +734,20 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                     # 않는 것을 실측 확인(2026-08-27) — category_name 텍스트로 대신 판별
                     docs = [d for d in docs if "한의원" in d.get("category_name", "")][:5]
                 elif specific_term:
-                    # 키워드 검색은 상호명에 업종 이름만 들어간 무관 업체(치과기공소 등)까지
-                    # 잡아내므로, 카카오가 부여한 category_group_code로 1차로 실제 해당
-                    # 업종만 남긴다. 다만 category_group_code는 세부 메뉴까지는 구분 못해서
-                    # (예: "부대찌개" 검색에 같은 FD6인 술집 체인 "투다리"가 걸림, 2026-08-31),
-                    # 상호명/세부 카테고리명에 specific_term이 실제로 포함된 곳을 우선한다.
-                    # 텍스트 매칭 결과가 없으면(카카오가 메뉴명을 상호/카테고리에 안 적은
-                    # 경우 대비) category_group_code 매칭 결과로 폴백한다.
-                    cat_filtered = [d for d in docs if d.get("category_group_code") == cat_code]
-                    text_filtered = [
-                        d for d in cat_filtered
-                        if specific_term in d.get("place_name", "") or specific_term in d.get("category_name", "")
-                    ]
-                    docs = (text_filtered or cat_filtered)[:5]
+                    # 키워드 검색은 상호명에 업종 이름만 들어간 무관 업체(치과기공소 등)까지,
+                    # 그리고 같은 대분류(category_group_code) 안의 무관 업종(예: "부대찌개"
+                    # 검색에 술집 체인 "투다리"·"감자탕"·"순대국밥" 등)까지 잡아낸다.
+                    # category_group_code만으로는 세부 메뉴를 구분 못하므로 상호명/세부
+                    # 카테고리명에 specific_term이 실제로 포함된 곳만 남긴다. 여기서
+                    # 하나도 안 남으면(2026-08-31 재현: 카카오가 이 반경엔 정확히 일치하는
+                    # 곳 없이 대분류만 같은 업체를 채워 돌려준 경우) 무관한 업체를 억지로
+                    # 보여주는 대신 다음 반경으로 재시도하거나 결과 없음으로 처리한다 —
+                    # cat_filtered로 폴백하지 않는다.
+                    docs = [
+                        d for d in docs
+                        if d.get("category_group_code") == cat_code
+                        and (specific_term in d.get("place_name", "") or specific_term in d.get("category_name", ""))
+                    ][:5]
                 if docs:
                     break
 
