@@ -263,6 +263,157 @@ STORIES: dict[str, dict] = {
             ),
         },
     },
+    "aegukga": {
+        "order": 6,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "애국가",
+            "en": "Aegukga (The National Anthem)",
+        },
+        "summary": {
+            "ko": "동해물과 백두산이 마르고 닳도록 — 한국인의 마음을 담은 노래",
+            "en": "Korea's anthem, sung with pride from schoolyards to Olympic podiums",
+        },
+        "text": {
+            "ko": (
+                "애국가는 한국의 국가로, \"동해물과 백두산이 마르고 닳도록 하느님이 "
+                "보우하사 우리나라 만세\"로 시작해요. 작곡가 안익태가 1935년에 곡을 "
+                "붙였고, 가사는 그보다 앞선 개화기부터 널리 불리던 것을 다듬은 것으로 "
+                "알려져 있어요. 학교 조회, 국경일 기념식, 그리고 축구·야구 같은 국제 "
+                "경기가 시작되기 전에 늘 함께 불려요.\n\n"
+                "가사에 나오는 동해와 백두산, 무궁화는 실제 지명이자 꽃 이름이면서 "
+                "동시에 한국인의 마음속 고향을 상징해요. 4절 후렴 \"무궁화 삼천리 "
+                "화려강산 대한사람 대한으로 길이 보전하세\"에는 나라가 오래도록 "
+                "평안하길 바라는 마음이 담겨 있어요.\n\n"
+                "외국인 방문객이 이 노래를 한 소절이라도 알고 함께 불러줄 때, 한국 "
+                "사람들은 단순한 예의를 넘어 자신들의 역사와 정체성을 존중받았다고 "
+                "느껴요. 국가를 함께 부르는 건 그 나라의 언어를 배우는 것과는 또 다른, "
+                "마음으로 하는 인사예요."
+            ),
+            "en": (
+                "Aegukga (\"The Patriotic Song\") is Korea's national anthem, opening "
+                "with the line \"Until that day when Baekdu Mountain is worn away and "
+                "the East Sea's waters run dry, God protect and preserve our country.\" "
+                "Composer Ahn Eak-tai set it to music in 1935, and the lyrics — refined "
+                "from verses that had circulated since Korea's late-19th-century opening "
+                "to the world — are sung at every school assembly, national holiday, and "
+                "before nearly every international match Korea plays.\n\n"
+                "The East Sea, Baekdu Mountain, and the mugunghwa (rose of Sharon) named "
+                "in the lyrics are real places and a real flower, but they also stand in "
+                "for something more — the homeland every Korean carries in their heart. "
+                "The final refrain, \"Let the mugunghwa bloom across three thousand ri of "
+                "splendid rivers and mountains, may the Korean people prosper forever,\" "
+                "is simply a wish for lasting peace.\n\n"
+                "When a foreign visitor learns even one line and sings along, Koreans "
+                "feel it as something beyond politeness — as their history and identity "
+                "being genuinely respected. Singing a country's anthem together is a "
+                "different kind of greeting than learning its language: it's a greeting "
+                "made with the heart."
+            ),
+        },
+    },
+    "arirang": {
+        "order": 7,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "아리랑",
+            "en": "Arirang",
+        },
+        "summary": {
+            "ko": "한 맺힌 마음을 넘어 희망으로 — 한국인의 정(情)이 담긴 민요",
+            "en": "Korea's best-loved folk song, carrying centuries of sorrow and resilience",
+        },
+        "text": {
+            "ko": (
+                "아리랑은 \"아리랑 아리랑 아라리요, 아리랑 고개로 넘어간다\"로 시작하는 "
+                "한국의 대표 민요예요. 정확한 유래는 알 수 없지만 최소 수백 년간 입에서 "
+                "입으로 전해져 왔고, 지역마다 가락과 사설이 조금씩 달라 정선아리랑·"
+                "진도아리랑·밀양아리랑 등 수십 가지 버전이 있어요. 2012년에는 유네스코 "
+                "인류무형문화유산으로 등재되기도 했어요.\n\n"
+                "가사 속 \"아리랑 고개\"를 넘는 이야기는 사랑하는 사람과의 이별, 고된 "
+                "삶, 그리고 그걸 견뎌내는 마음을 은유해요. 한국인들은 이 노래에 담긴 "
+                "슬픔과 그리움, 그리고 그걸 넘어서려는 힘을 한 단어로 \"한(恨)\"이라고 "
+                "불러요 — 슬프기만 한 게 아니라 그 슬픔을 삭이고 살아내는 마음이에요.\n\n"
+                "일제강점기 독립운동가들이 부르던 노래이자, 지금도 남북한이 함께 국제 "
+                "경기에 나설 때 공동응원가로 쓰이는 노래이기도 해요. 아리랑을 안다는 "
+                "건 한국인의 슬픔과 회복력을 동시에 이해한다는 뜻이에요."
+            ),
+            "en": (
+                "Arirang is Korea's best-known folk song, opening with the refrain "
+                "\"Arirang, arirang, arariyo — I'm crossing over Arirang Pass.\" No one "
+                "knows exactly where or when it began, but it has been passed down by "
+                "word of mouth for at least several centuries, taking on dozens of "
+                "regional forms — Jeongseon Arirang, Jindo Arirang, Miryang Arirang, and "
+                "more. In 2012, it was inscribed on UNESCO's Representative List of the "
+                "Intangible Cultural Heritage of Humanity.\n\n"
+                "The image of crossing \"Arirang Pass\" is a metaphor for parting from "
+                "someone you love, for a hard life, and for the quiet strength it takes "
+                "to endure it. Koreans have a single word for the sorrow and longing "
+                "woven through this song — han (한) — which isn't just sadness, but the "
+                "feeling of carrying that sadness and living on anyway.\n\n"
+                "Independence activists sang it under Japanese colonial rule, and to this "
+                "day it's the song North and South Korea use as a joint anthem whenever "
+                "their athletes compete together internationally. To know Arirang is to "
+                "understand something true about both Korean sorrow and Korean "
+                "resilience."
+            ),
+        },
+    },
+    "taekwondo_spirit": {
+        "order": 8,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "태권도 정신",
+            "en": "The Spirit of Taekwondo",
+        },
+        "summary": {
+            "ko": "태풍같은 발차기, 바위같은 주먹 — 힘을 다스리는 다섯 가지 정신",
+            "en": "Typhoon kicks, boulder fists — the five tenets behind Korea's martial art",
+        },
+        "text": {
+            "ko": (
+                "태권도는 발(태)과 주먹(권)으로 익히는 \"길(도)\"이라는 뜻이에요. "
+                "태풍처럼 몰아치는 발차기와 바위처럼 묵직한 주먹 지르기가 눈에 띄지만, "
+                "태권도의 진짜 핵심은 그 힘을 함부로 쓰지 않고 다스리는 법을 배우는 데 "
+                "있어요. 그래서 도복을 입고 가장 먼저 배우는 건 발차기가 아니라 "
+                "인사예요.\n\n"
+                "태권도에는 다섯 가지 정신, 오대 정신이 있어요 — 예의(禮儀, 서로를 "
+                "존중하는 태도), 염치(廉恥, 부끄러움을 아는 마음), 인내(忍耐, 힘든 "
+                "순간을 견디는 힘), 극기(克己, 스스로를 다스리는 것), 그리고 "
+                "백절불굴(百折不屈, 백 번 꺾여도 굽히지 않는 정신)이에요. 한국 아이들은 "
+                "어린 시절 태권도장에서 발차기보다 이 다섯 가지를 먼저, 그리고 더 오래 "
+                "배워요.\n\n"
+                "2000년 시드니 올림픽에서 정식 종목이 된 뒤로 태권도는 전 세계 수천만 "
+                "명이 수련하는 스포츠가 됐지만, 한국인에게는 여전히 몸으로 배우는 인성 "
+                "교육이에요. 힘이 세지는 것보다, 그 힘을 언제 쓰지 않을지 아는 사람이 "
+                "되는 것 — 그게 태권도가 가르치는 올바른 길이에요."
+            ),
+            "en": (
+                "Taekwondo means \"the way (do) of the foot (tae) and the fist (kwon)\" "
+                "— but its most visible parts, typhoon-fast kicks and boulder-heavy "
+                "punches, aren't really the point. The real core of taekwondo is learning "
+                "to control that power rather than unleash it carelessly, which is why "
+                "the very first thing anyone learns in a dobok (uniform) isn't a kick — "
+                "it's how to bow.\n\n"
+                "Taekwondo is built around five tenets: courtesy (respecting others), "
+                "integrity (knowing right from wrong), perseverance (enduring hard "
+                "moments), self-control (mastering yourself before anything else), and an "
+                "indomitable spirit (refusing to give up no matter how many times you "
+                "fall). Korean children who grow up training at a taekwondo gym learn "
+                "these five things before — and for far longer than — they learn how to "
+                "kick.\n\n"
+                "Since becoming an official Olympic sport at the 2000 Sydney Games, "
+                "taekwondo has grown into something tens of millions of people around the "
+                "world now practice — but for Koreans, it's still character education "
+                "taught through the body. Getting stronger was never really the goal; "
+                "becoming someone who knows when *not* to use that strength is. That's "
+                "the way taekwondo teaches."
+            ),
+        },
+    },
 }
 
 FREE_STORY_KEY = "sun_moon_siblings"
