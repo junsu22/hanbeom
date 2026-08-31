@@ -702,7 +702,19 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
             # 카카오 keyword 검색은 영어 의료 용어를 대체로 잘 이해하지만("dental",
             # "animal hospital" 등은 정상 매칭) "dentist"/"vet"만은 0건을 반환하는
             # 것을 실측 확인 — 이 둘만 한국어 정식 명칭으로 바꿔서 검색한다.
-            search_term = _EN_SEARCH_TERM_FIX.get(specific_term, specific_term) if specific_term else query
+            if specific_term in _EN_SEARCH_TERM_FIX:
+                search_term = _EN_SEARCH_TERM_FIX[specific_term]
+            elif specific_term:
+                # bare specific_term("찌개")만 그대로 검색어로 쓰면 "부대찌개"처럼 더
+                # 구체적인 복합어의 정보가 사라져 카카오가 무관한 동일 대분류 업체(투다리
+                # 등 술집 체인)까지 돌려준다(2026-08-31) — 질문에서 specific_term을 포함한
+                # 실제 어절 전체("부대찌개")를 뽑아 검색어로 쓴다. 한의원/치과처럼 이미
+                # 완전한 단어인 경우는 이 어절이 specific_term 자체와 동일해 기존과 동작이
+                # 같다.
+                m = re.search(r"\S*" + re.escape(specific_term) + r"\S*", query)
+                search_term = re.sub(r"[?!.,~]+$", "", m.group(0)) if m else specific_term
+            else:
+                search_term = query
             for radius in radii:
                 params: dict = {"query": search_term, "size": 15 if specific_term else 5}
                 if lat is not None and lng is not None:
