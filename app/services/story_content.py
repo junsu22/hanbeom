@@ -355,9 +355,9 @@ STORIES: dict[str, dict] = {
                 "삶, 그리고 그걸 견뎌내는 마음을 은유해요. 한국인들은 이 노래에 담긴 "
                 "슬픔과 그리움, 그리고 그걸 넘어서려는 힘을 한 단어로 \"한(恨)\"이라고 "
                 "불러요 — 슬프기만 한 게 아니라 그 슬픔을 삭이고 살아내는 마음이에요.\n\n"
-                "일제강점기 독립운동가들이 부르던 노래이자, 지금도 남북한이 함께 국제 "
-                "경기에 나설 때 공동응원가로 쓰이는 노래이기도 해요. 아리랑을 안다는 "
-                "건 한국인의 슬픔과 회복력을 동시에 이해한다는 뜻이에요."
+                "그만큼 오래, 그만큼 널리 사랑받아 온 노래라서 지금도 남북한이 함께 "
+                "국제 경기에 나설 때 공동응원가로 쓰이기도 해요. 아리랑을 안다는 건 "
+                "한국인의 슬픔과 회복력을 동시에 이해한다는 뜻이에요."
             ),
             "en": (
                 "Arirang is Korea's best-known folk song, opening with the refrain "
@@ -381,9 +381,9 @@ STORIES: dict[str, dict] = {
                 "to endure it. Koreans have a single word for the sorrow and longing "
                 "woven through this song — han (한) — which isn't just sadness, but the "
                 "feeling of carrying that sadness and living on anyway.\n\n"
-                "Independence activists sang it under Japanese colonial rule, and to this "
-                "day it's the song North and South Korea use as a joint anthem whenever "
-                "their athletes compete together internationally. To know Arirang is to "
+                "It's been loved for so long and so widely that, to this day, it's the "
+                "song North and South Korea use as a joint anthem whenever their "
+                "athletes compete together internationally. To know Arirang is to "
                 "understand something true about both Korean sorrow and Korean "
                 "resilience."
             ),
