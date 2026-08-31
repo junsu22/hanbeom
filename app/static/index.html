@@ -1050,6 +1050,7 @@ const STRINGS = {
     storyWaitFree: 'Free if you wait',
     storyPassBanner: '🔓 Unlock all instantly with Pass',
     storyPassToast: "During beta, everything unlocks free if you just wait — no payment needed! 🐯",
+    storyAllUnlocked: "You've drawn every card already! 🎉",
   },
   kr: {
     greet: `한국에 오신 걸 환영해요! 🐯\n저는 한범이 — 한국 생활 AI 친구예요.\n📍 지금 근처 맛집 GPS로 바로 검색\n🚕 택시 요금 미리 계산해드려요\n🚇 지하철·버스 타는 법 안내\n🏛️ 비자·행정 궁금한 것 해결\n🙇 한국 문화·예절 쉽게 설명\n아래 버튼 눌러도 되고, 바로 물어봐도 돼요! 🐾`,
@@ -1078,6 +1079,7 @@ const STRINGS = {
     storyWaitFree: '기다리면 무료',
     storyPassBanner: '🔓 Pass로 모든 이야기 즉시 해금',
     storyPassToast: '베타 기간엔 기다리면 모두 무료예요 🐯',
+    storyAllUnlocked: '이미 모든 카드를 받았어요! 🎉',
   },
   ja: {
     greet: `韓国へようこそ！ 🐯\n\nハンボムです — 韓国生活のAI友達です。\n\n📍 近くのグルメをGPSで今すぐ検索\n🚕 乗る前にタクシー料金を計算\n🚇 地下鉄・バスの乗り方ガイド\n🏛️ ビザ・行政の疑問を解決\n🙇 韓国文化・マナーをわかりやすく説明\n\n下のボタンか、直接何でも聞いてね！ 🐾`,
@@ -1106,6 +1108,7 @@ const STRINGS = {
     storyWaitFree: '待てば無料',
     storyPassBanner: '🔓 Passで全部すぐ解放',
     storyPassToast: 'ベータ期間中は待てば全部無料です 🐯',
+    storyAllUnlocked: 'すでに全部のカードを引きました！🎉',
   },
   zh: {
     greet: `欢迎来到韩国！ 🐯\n\n我是汉范 — 你的韩国生活AI朋友。\n\n📍 GPS定位附近餐厅立即搜索\n🚕 提前计算打车费用\n🚇 地铁·公交乘坐指南\n🏛️ 签证·行政问题解答\n🙇 韩国文化·礼仪详细说明\n\n点击下方按钮或直接问我吧！ 🐾`,
@@ -1134,6 +1137,7 @@ const STRINGS = {
     storyWaitFree: '等待即可免费解锁',
     storyPassBanner: '🔓 使用Pass立即解锁全部',
     storyPassToast: '测试期间，等待即可免费解锁全部内容 🐯',
+    storyAllUnlocked: '你已经抽完所有卡片了！🎉',
   },
   vi: {
     greet: `Chào mừng đến Hàn Quốc！ 🐯\n\nMình là Hanbeom — người bạn AI về cuộc sống tại Hàn Quốc\n\n📍 Tìm nhà hàng gần bạn qua GPS\n🚕 Ước tính tiền taxi trước\n🚇 Cách dùng tàu điện ngầm·xe buýt\n🏛️ Giải đáp về visa·thủ tục hành chính\n🙇 Giải thích văn hóa·phép lịch sự Hàn Quốc\n\nNhấn nút bên dưới hoặc hỏi trực tiếp！ 🐾`,
@@ -1162,6 +1166,7 @@ const STRINGS = {
     storyWaitFree: 'Miễn phí nếu chờ',
     storyPassBanner: '🔓 Mở khóa ngay bằng Pass',
     storyPassToast: 'Trong giai đoạn beta, chỉ cần chờ là mở khóa miễn phí hết! 🐯',
+    storyAllUnlocked: 'Bạn đã rút hết tất cả các thẻ rồi! 🎉',
   },
   th: {
     greet: `ยินดีต้อนรับสู่เกาหลี！ 🐯\n\nฉันชื่อฮันบอม — เพื่อน AI สำหรับชีวิตในเกาหลี\n\n📍 ค้นหาร้านอาหารใกล้คุณด้วย GPS\n🚕 คำนวณค่าแท็กซี่ล่วงหน้า\n🚇 วิธีใช้รถไฟใต้ดิน·รถเมล์\n🏛️ ตอบคำถามวีซ่า·ราชการ\n🙇 อธิบายวัฒนธรรม·มารยาทเกาหลี\n\nกดปุ่มด้านล่างหรือถามได้เลย！ 🐾`,
@@ -1190,6 +1195,7 @@ const STRINGS = {
     storyWaitFree: 'รอแล้วฟรี',
     storyPassBanner: '🔓 ปลดล็อกทั้งหมดทันทีด้วย Pass',
     storyPassToast: 'ช่วงเบต้า รอแล้วปลดล็อกฟรีทั้งหมดเลย 🐯',
+    storyAllUnlocked: 'คุณจั่วการ์ดครบทุกใบแล้ว! 🎉',
   },
 };
 
@@ -1936,11 +1942,19 @@ async function showFortune() {
   }
 }
 
-function drawCard() {
+async function drawCard() {
   const box = Q('storyFeaturedImgBox');
   box.classList.remove('flip');
   void box.offsetWidth;
   box.classList.add('flip');
+
+  const s = STRINGS[lang] || STRINGS.en;
+  const nextLocked = storyListCache.find(x => x.status === 'locked');
+  if (!nextLocked) {
+    addMsg(s.storyAllUnlocked, false);
+    return;
+  }
+  await handleStoryItemClick(nextLocked.key);
 }
 
 function handlePassBannerClick() {
