@@ -398,8 +398,8 @@ STORIES: dict[str, dict] = {
         "free": False,
         "category": "spirit",
         "title": {
-            "ko": "태권도 정신",
-            "en": "The Spirit of Taekwondo",
+            "ko": "태권도",
+            "en": "Taekwondo",
         },
         "summary": {
             "ko": "태풍같은 발차기, 바위같은 주먹 — 힘을 다스리는 다섯 가지 정신",
