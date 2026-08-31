@@ -1473,6 +1473,132 @@ STORIES: dict[str, dict] = {
             ),
         },
     },
+    "hahoe_talchum": {
+        "order": 11,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "하회탈춤",
+            "en": "Hahoe Mask Dance",
+            "ja": "河回タルチュム(仮面劇)",
+            "zh": "河回假面舞",
+            "th": "ระบำหน้ากากฮเวโฮ (Hahoe Talchum)",
+            "vi": "Múa mặt nạ Hahoe (Hahoe Talchum)",
+        },
+        "summary": {
+            "ko": "웃는 탈 뒤에 담긴 풍자와 기원 — 유네스코가 인정한 한국 탈춤의 대표작",
+            "en": "Behind every laughing mask: centuries of village ritual and sharp-edged satire — a UNESCO-listed Korean tradition",
+            "ja": "笑う仮面の裏に込められた風刺と祈り — ユネスコが認めた韓国の仮面劇",
+            "zh": "笑脸面具背后的讽刺与祈愿——被联合国教科文组织认定的韩国假面舞",
+            "th": "เบื้องหลังหน้ากากที่ยิ้มแย้มคือการเสียดสีและคำอธิษฐานที่สืบทอดมาหลายร้อยปี — มรดกทางวัฒนธรรมของเกาหลีที่ยูเนสโกรับรอง",
+            "vi": "Đằng sau chiếc mặt nạ đang cười là sự châm biếm và lời cầu nguyện lưu truyền hàng trăm năm — di sản Hàn Quốc được UNESCO công nhận",
+        },
+        "text": {
+            "ko": (
+                "경북 안동의 하회마을에서는 수백 년째 '하회탈춤'이라는 이름의 탈춤이 "
+                "이어져 내려오고 있습니다. 원래는 마을 수호신에게 풍년과 안녕을 비는 "
+                "마을굿 '별신굿'의 한 부분으로, 오리나무를 직접 깎아 만든 탈을 쓰고 "
+                "공연했습니다.\n\n"
+                "이 탈춤에는 거만한 양반, 파계승, 어수룩한 하인처럼 저마다 다른 탈을 "
+                "쓴 등장인물들이 나와 위선적인 지배층과 계율을 어긴 승려를 거침없이 "
+                "풍자합니다. 탈을 쓰면 연기자의 정체가 가려지기 때문에, 평소라면 감히 "
+                "입 밖에 내지 못할 이야기도 웃음 속에 담아낼 수 있었습니다. 하회탈춤은 "
+                "단순한 놀이가 아니라, 마을 사람들의 답답한 마음을 씻어내는 자리이기도 "
+                "했습니다.\n\n"
+                "지금은 하회탈 일부가 국보로 지정되어 있고, 2022년에는 하회별신굿탈놀이를 "
+                "포함한 한국의 탈춤 전체가 유네스코 인류무형문화유산으로 등재되었습니다. "
+                "오늘날에도 하회마을에서는 정기적으로 공연이 열려, 방문객들이 실제 탈춤을 "
+                "직접 볼 수 있습니다."
+            ),
+            "en": (
+                "For centuries, the village of Hahoe near Andong has kept alive a mask "
+                "dance called Hahoe Talchum. It began as part of \"byeolsin-gut,\" a "
+                "village ritual asking the local guardian spirit for a good harvest and "
+                "peace, performed by dancers wearing wooden masks hand-carved from "
+                "alder wood.\n\n"
+                "The performance features stock characters — a pompous nobleman, a "
+                "corrupt monk, a foolish servant — each with their own mask, and it "
+                "doesn't hold back: it openly mocks hypocritical elites and morally "
+                "bankrupt clergy. Because a mask hid the performer's identity, ordinary "
+                "villagers could say things through comedy that they'd never dare say "
+                "to a noble's face. Hahoe Talchum wasn't just entertainment — it was a "
+                "pressure valve for a whole village's frustrations.\n\n"
+                "Some of the original Hahoe masks are now designated National "
+                "Treasures, and in 2022, Korean mask dance drama as a whole (including "
+                "Hahoe Byeolsingut Talnori) was added to UNESCO's Representative List "
+                "of the Intangible Cultural Heritage of Humanity. The dance is still "
+                "performed regularly in Hahoe Village today, where visitors can watch "
+                "it live."
+            ),
+            "ja": (
+                "韓国・安東(アンドン)の河回(ハフェ)村では、何百年も前から「河回タル"
+                "チュム」と呼ばれる仮面劇が受け継がれてきました。もともとは村の守護神に"
+                "豊作と安寧を祈る村の祭り「別神グッ(ピョルシングッ)」の一部で、オリノキ"
+                "(ハンノキ)を彫って作った仮面をかぶって演じられます。\n\n"
+                "この劇には、傲慢な両班(ヤンバン、貴族)、堕落した僧侶、間の抜けた下男"
+                "など、それぞれ違う仮面をかぶった定番の登場人物が現れ、偽善的な支配層や"
+                "戒律を破った僧侶を遠慮なく風刺します。仮面をかぶれば正体を隠せるため、"
+                "普段なら決して口にできないことも、笑いの中で語ることができました。河回"
+                "タルチュムは単なる娯楽ではなく、村人たちの鬱憤を晴らす場でもあったの"
+                "です。\n\n"
+                "河回の仮面の一部は現在、韓国の国宝に指定されており、2022年には河回別神"
+                "グッタルノリを含む韓国の仮面劇全体がユネスコ人類無形文化遺産に登録され"
+                "ました。今日でも河回村では定期的に公演が行われ、訪れる人々は実際にこの"
+                "仮面劇を見ることができます。"
+            ),
+            "zh": (
+                "数百年来,位于安东的河回村一直传承着一种名为\"河回假面舞\"的传统表演。"
+                "它最初是村落祭祀\"别神祭\"的一部分,村民借此向守护神祈求丰收与平安,"
+                "表演者佩戴的正是用桤木手工雕刻而成的面具。\n\n"
+                "剧中登场的都是固定角色——傲慢的两班贵族、堕落的僧侣、憨傻的仆人,各自"
+                "戴着专属的面具,毫不留情地讽刺虚伪的权贵和败坏戒律的僧人。因为面具能够"
+                "隐藏表演者的真实身份,普通百姓才得以借着笑声说出平日绝不敢当面说出的"
+                "话。河回假面舞不仅仅是娱乐,更是让全村人释放郁闷情绪的一个出口。\n\n"
+                "如今,部分河回面具已被指定为韩国国宝,2022年,包括河回别神祭假面舞在内"
+                "的韩国假面舞整体被列入联合国教科文组织人类非物质文化遗产代表作名录。"
+                "时至今日,河回村仍会定期举行假面舞演出,游客可以亲眼观看这一传统表演。"
+            ),
+            "th": (
+                "หมู่บ้านฮเวโฮ (Hahoe) ใกล้เมืองอันดงได้สืบทอดการแสดงระบำสวมหน้ากากที่"
+                "เรียกว่า \"ฮเวโฮทัลชุม\" มาหลายร้อยปี เดิมทีเป็นส่วนหนึ่งของพิธีกรรม"
+                "ประจำหมู่บ้านที่เรียกว่า \"พยอลชินกุต\" เพื่อขอพรจากเทพผู้พิทักษ์"
+                "หมู่บ้านให้พืชผลอุดมสมบูรณ์และความสงบสุข โดยผู้แสดงจะสวมหน้ากากที่"
+                "แกะสลักด้วยมือจากไม้ออลเดอร์\n\n"
+                "การแสดงนี้มีตัวละครประจำที่ชัดเจน — ขุนนางผู้หยิ่งยโส พระที่เสื่อมศีล "
+                "คนรับใช้ที่ดูโง่เขลา แต่ละตัวสวมหน้ากากของตัวเอง และไม่ลังเลที่จะเสียดสี"
+                "ชนชั้นสูงจอมปลอมและพระที่ประพฤติผิดศีลอย่างตรงไปตรงมา เพราะหน้ากากช่วย"
+                "ปิดบังตัวตนของผู้แสดง ชาวบ้านธรรมดาจึงสามารถพูดสิ่งที่ปกติไม่กล้าพูด"
+                "ต่อหน้าขุนนางผ่านเสียงหัวเราะได้ ฮเวโฮทัลชุมจึงไม่ใช่แค่ความบันเทิง "
+                "แต่ยังเป็นทางระบายความอึดอัดของทั้งหมู่บ้านอีกด้วย\n\n"
+                "ปัจจุบันหน้ากากฮเวโฮบางชิ้นได้รับการขึ้นทะเบียนเป็นสมบัติของชาติเกาหลี "
+                "และในปี ค.ศ. 2022 ระบำหน้ากากเกาหลีโดยรวม (รวมถึงฮเวโฮพยอลชินกุตทัลโนรี) "
+                "ได้รับการขึ้นทะเบียนเป็นมรดกทางวัฒนธรรมที่จับต้องไม่ได้ของมนุษยชาติโดย"
+                "ยูเนสโก ทุกวันนี้หมู่บ้านฮเวโฮยังคงจัดการแสดงอย่างสม่ำเสมอ นักท่องเที่ยว"
+                "สามารถชมการแสดงสดได้จริง"
+            ),
+            "vi": (
+                "Suốt hàng trăm năm, ngôi làng Hahoe gần Andong đã gìn giữ một điệu múa "
+                "mặt nạ có tên Hahoe Talchum. Ban đầu nó là một phần của nghi lễ làng "
+                "\"byeolsin-gut\", cầu xin vị thần bảo hộ ban cho mùa màng bội thu và "
+                "bình an, với những người biểu diễn đeo mặt nạ được chạm khắc thủ công "
+                "từ gỗ cây tống quán sủi (alder).\n\n"
+                "Vở diễn có những nhân vật cố định — một quý tộc (yangban) kiêu ngạo, "
+                "một nhà sư sa đọa, một người hầu ngờ nghệch — mỗi người đeo một chiếc "
+                "mặt nạ riêng, và không ngần ngại châm biếm thẳng thừng giới quý tộc "
+                "giả tạo cùng các nhà sư phá giới. Vì mặt nạ che giấu danh tính người "
+                "biểu diễn, dân làng bình thường mới có thể nói ra, thông qua tiếng "
+                "cười, những điều mà bình thường họ không bao giờ dám nói thẳng trước "
+                "mặt quý tộc. Hahoe Talchum không chỉ là giải trí — đó còn là một van "
+                "xả cho những bức xúc dồn nén của cả ngôi làng.\n\n"
+                "Ngày nay, một số mặt nạ Hahoe nguyên bản đã được công nhận là Bảo vật "
+                "Quốc gia, và vào năm 2022, múa mặt nạ Hàn Quốc nói chung (bao gồm cả "
+                "Hahoe Byeolsingut Talnori) đã được UNESCO đưa vào Danh sách Di sản "
+                "Văn hóa Phi vật thể Đại diện của Nhân loại. Cho đến hôm nay, làng "
+                "Hahoe vẫn thường xuyên tổ chức biểu diễn, và du khách có thể xem trực "
+                "tiếp điệu múa này."
+            ),
+        },
+    },
 }
 
 FREE_STORY_KEY = "sun_moon_siblings"
