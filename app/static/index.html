@@ -608,6 +608,21 @@ let greetBubbleEl = null;
 let accessToken = localStorage.getItem('hb_token') || null;
 let deviceId = localStorage.getItem('hb_device');
 if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('hb_device', deviceId); }
+// iOS 앱은 TestFlight 빌드가 바뀔 때 WKWebView의 localStorage가 초기화되는 경우가 있어,
+// 재설치에도 살아남는 Keychain에 device id를 백업해두고 다음 실행 시 이를 우선 복원한다.
+(async () => {
+  const secureStorage = window.Capacitor?.Plugins?.SecureStoragePlugin;
+  if (!secureStorage) return;
+  try {
+    const keychainId = await secureStorage.get({ key: 'hb_device' });
+    if (keychainId && keychainId !== deviceId) {
+      deviceId = keychainId;
+      localStorage.setItem('hb_device', deviceId);
+    }
+  } catch {
+    try { await secureStorage.set({ key: 'hb_device', value: deviceId }); } catch {}
+  }
+})();
 // 앱스토어 심사(가이드라인 3.1.1: 인앱결제) 대응 — 무료 앱으로 출시, 결제 재도입 시 재검토
 const PAID_UPGRADE_ENABLED = false;
 // 네트워크(기지국/WiFi) 기반 위치는 정확도가 수 km까지 벗어날 수 있어(특히 지방
