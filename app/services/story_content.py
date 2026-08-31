@@ -1599,6 +1599,869 @@ STORIES: dict[str, dict] = {
             ),
         },
     },
+    "jumong": {
+        "order": 12,
+        "free": False,
+        "category": "figure",
+        "title": {
+            "ko": "주몽(동명성왕)",
+            "en": "Jumong (King Dongmyeong)",
+            "ja": "朱蒙(チュモン、東明聖王)",
+            "zh": "朱蒙(东明圣王)",
+            "th": "จูมง (พระเจ้าทงเมียงซอง)",
+            "vi": "Jumong (Vua Dongmyeong)",
+        },
+        "summary": {
+            "ko": "알에서 태어나 활 솜씨로 이름을 얻은 소년, 고구려를 세우다",
+            "en": "Born from an egg, famed for his archery — the boy who founded the kingdom of Goguryeo",
+            "ja": "卵から生まれ、弓の腕前で名を得た少年 — 高句麗を建てた王",
+            "zh": "从卵中诞生、以箭术闻名的少年——建立高句丽的国王",
+            "th": "เกิดจากไข่ มีชื่อเสียงด้านการยิงธนู — เด็กหนุ่มผู้ก่อตั้งอาณาจักรโคกูรยอ",
+            "vi": "Sinh ra từ một quả trứng, nổi tiếng với tài bắn cung — chàng trai lập nên vương quốc Goguryeo",
+        },
+        "text": {
+            "ko": (
+                "부여의 궁궐에서, 강의 신 하백의 딸 유화는 햇빛을 받은 뒤 알을 하나 "
+                "낳았습니다. 그 알에서 태어난 아이가 바로 주몽입니다. 어릴 때부터 활을 "
+                "쏘면 백발백중이었기에, 부여 말로 \"활을 잘 쏘는 사람\"이라는 뜻의 "
+                "'주몽'이라는 이름을 얻었습니다.\n\n"
+                "주몽의 재능을 시기한 부여의 왕자들은 그를 죽이려 했고, 결국 주몽은 "
+                "몇몇 동료들과 함께 남쪽으로 도망쳤습니다. 뒤쫓는 군사에 강물이 가로막혀 "
+                "오도 가도 못하게 되었을 때, 물고기와 자라들이 몰려와 몸으로 다리를 놓아 "
+                "주몽 일행을 건너게 해주었다고 전해집니다.\n\n"
+                "강을 건넌 주몽은 졸본 땅에 자리를 잡고 기원전 37년, 고구려를 "
+                "세웠습니다. 활 잘 쏘는 소년이 나라를 세운 왕이 되기까지의 이야기는 "
+                "오늘날까지 한국인들에게 가장 잘 알려진 건국 신화 중 하나로 전해지고 "
+                "있습니다."
+            ),
+            "en": (
+                "In the palace of Buyeo, Yuhwa — daughter of the river god Habaek — was "
+                "touched by sunlight and laid an egg. From that egg came a boy named "
+                "Jumong. From childhood his archery was so precise that he was given "
+                "the name \"Jumong,\" meaning \"skilled archer\" in the language of "
+                "Buyeo.\n\n"
+                "Jealous of his talent, Buyeo's princes plotted to kill him, so Jumong "
+                "fled south with a handful of companions. When a river blocked their "
+                "escape from the pursuing soldiers, fish and turtles are said to have "
+                "gathered and formed a living bridge, carrying them safely across.\n\n"
+                "Once across the river, Jumong settled in the land of Jolbon and "
+                "founded the kingdom of Goguryeo in 37 BCE. The story of the "
+                "archer-boy who became a founding king remains one of Korea's "
+                "best-known origin myths today."
+            ),
+            "ja": (
+                "扶余の宮殿で、川の神ハベクの娘ユファは日の光を浴びた後、一つの卵を"
+                "産みました。その卵から生まれた子どもが朱蒙です。幼い頃から弓を射れば"
+                "百発百中だったため、扶余の言葉で「弓の名手」を意味する「朱蒙」という"
+                "名がつけられました。\n\n"
+                "朱蒙の才能を妬んだ扶余の王子たちは彼を殺そうとし、朱蒙は仲間数人と"
+                "ともに南へ逃げました。追っ手の軍勢に川で行く手を阻まれたとき、魚と"
+                "亀の群れが集まって橋のように体を並べ、一行を無事に渡らせてくれたと"
+                "伝えられています。\n\n"
+                "川を渡った朱蒙は卒本の地に腰を落ち着け、紀元前37年、高句麗を建国し"
+                "ました。弓の名手だった少年が建国の王になるまでのこの物語は、今日でも"
+                "韓国で最もよく知られた建国神話の一つとして語り継がれています。"
+            ),
+            "zh": (
+                "在扶余王宫中,河神河伯之女柳花被阳光照射后产下一枚卵,从这枚卵中"
+                "诞生的男孩便是朱蒙。他自幼射箭百发百中,因此获得了在扶余语中意为"
+                "\"神射手\"的名字——朱蒙。\n\n"
+                "扶余的王子们嫉妒朱蒙的才能,图谋加害于他,朱蒙于是带着几名同伴逃往"
+                "南方。追兵将他们逼到河边、走投无路之际,据说成群的鱼和乌龟聚拢过来,"
+                "用身体搭成一座桥,让他们平安渡过了河流。\n\n"
+                "渡河之后,朱蒙在卒本安顿下来,于公元前37年建立了高句丽。这个从神射手"
+                "少年成长为开国之王的故事,至今仍是韩国最广为人知的建国神话之一。"
+            ),
+            "th": (
+                "ในวังของอาณาจักรบูยอ ยูฮวา ธิดาของเทพแห่งแม่น้ำฮาแบ็ก ได้รับแสงอาทิตย์"
+                "ส่องต้องตัวแล้วให้กำเนิดไข่ฟองหนึ่ง เด็กที่เกิดจากไข่ฟองนั้นคือจูมง "
+                "เขายิงธนูแม่นยำมาตั้งแต่เด็ก จึงได้ชื่อว่า \"จูมง\" ซึ่งแปลว่า \"นักยิงธนู"
+                "ฝีมือเยี่ยม\" ในภาษาบูยอ\n\n"
+                "บรรดาเจ้าชายแห่งบูยอที่อิจฉาความสามารถของจูมงพยายามจะฆ่าเขา จูมงจึงหนี"
+                "ลงใต้พร้อมสหายไม่กี่คน เมื่อกองทัพที่ไล่ตามมาบีบให้พวกเขาจนมุมที่ริม"
+                "แม่น้ำ มีเรื่องเล่าว่าฝูงปลาและเต่าพากันมารวมตัวต่อกันเป็นสะพาน "
+                "ช่วยให้พวกเขาข้ามแม่น้ำไปได้อย่างปลอดภัย\n\n"
+                "หลังข้ามแม่น้ำแล้ว จูมงได้ตั้งถิ่นฐานที่ดินแดนโจลบน และก่อตั้งอาณาจักร"
+                "โคกูรยอขึ้นในปี 37 ก่อนคริสตกาล เรื่องราวของเด็กหนุ่มนักยิงธนูที่กลาย"
+                "มาเป็นกษัตริย์ผู้ก่อตั้งอาณาจักรยังคงเป็นหนึ่งในตำนานการก่อตั้งชาติที่"
+                "คนเกาหลีรู้จักดีที่สุดจนถึงทุกวันนี้"
+            ),
+            "vi": (
+                "Tại cung điện Buyeo, Yuhwa — con gái của thần sông Habaek — được ánh "
+                "mặt trời chiếu vào rồi sinh ra một quả trứng. Từ quả trứng đó, một cậu "
+                "bé tên Jumong ra đời. Từ nhỏ, cậu bắn cung trăm phát trăm trúng, nên "
+                "được đặt tên là \"Jumong\", nghĩa là \"người bắn cung tài giỏi\" trong "
+                "tiếng Buyeo.\n\n"
+                "Ghen tị với tài năng của Jumong, các hoàng tử Buyeo âm mưu giết hại "
+                "cậu, khiến Jumong phải chạy trốn về phương nam cùng vài người bạn đồng "
+                "hành. Khi bị quân truy đuổi dồn đến bờ sông không lối thoát, tương "
+                "truyền đàn cá và rùa đã tụ lại, xếp thân mình thành một cây cầu, giúp "
+                "họ vượt sông an toàn.\n\n"
+                "Sau khi vượt sông, Jumong định cư tại vùng đất Jolbon và lập nên vương "
+                "quốc Goguryeo vào năm 37 trước Công nguyên. Câu chuyện về chàng trai "
+                "bắn cung tài giỏi trở thành vị vua lập quốc vẫn còn là một trong những "
+                "huyền thoại lập quốc nổi tiếng nhất của Hàn Quốc cho đến ngày nay."
+            ),
+        },
+    },
+    "iljimae": {
+        "order": 13,
+        "free": False,
+        "category": "folktale",
+        "title": {
+            "ko": "일지매",
+            "en": "Iljimae",
+            "ja": "一枝梅(イルジメ)",
+            "zh": "一枝梅",
+            "th": "อิลจีเม",
+            "vi": "Iljimae",
+        },
+        "summary": {
+            "ko": "탐관오리를 벌하고 매화 가지를 남긴 의적 — 시대를 넘어 사랑받은 정의의 도둑",
+            "en": "The outlaw who punished corrupt officials and left a plum branch behind — a beloved Robin Hood figure across generations",
+            "ja": "腐敗した役人を懲らしめ、梅の枝を残した義賊 — 時代を超えて愛された正義の盗賊",
+            "zh": "惩治贪官、留下一枝梅花的义贼——跨越时代备受喜爱的正义之盗",
+            "th": "โจรผู้ลงโทษขุนนางฉ้อฉลและทิ้งกิ่งดอกบ๊วยไว้ — วีรบุรุษโจรแห่งความยุติธรรมที่คนรักข้ามยุคสมัย",
+            "vi": "Kẻ trộm trừng phạt quan tham và để lại một cành hoa mai — người hùng nghĩa hiệp được yêu mến qua nhiều thế hệ",
+        },
+        "text": {
+            "ko": (
+                "조선 시대, 밤마다 부패한 관리와 탐욕스러운 부자들의 곳간을 털어 가난한 "
+                "이들에게 나누어 준 도둑이 있었습니다. 그는 자신이 다녀간 자리에 매화 "
+                "가지 하나를 남겼는데, 그래서 사람들은 그를 '일지매(一枝梅)', 즉 "
+                "'매화 한 가지'라고 불렀습니다.\n\n"
+                "사실 일지매 이야기의 뿌리는 중국 명나라 시대의 옛이야기에서 "
+                "시작되었지만, 1970~80년대 한국의 만화와 드라마를 거치며 완전히 "
+                "한국적인 의적 영웅으로 다시 태어났습니다. 얼굴을 가린 채 홀연히 나타나 "
+                "억울한 백성의 편에 서는 모습은 여러 세대에 걸쳐 큰 사랑을 받았습니다.\n\n"
+                "오늘날에도 일지매는 부패한 권력에 맞서 약자를 지키는 정의의 상징으로 "
+                "여러 드라마와 영화 속에서 계속 되살아나고 있습니다. 실존 인물은 "
+                "아니지만, 정의를 향한 사람들의 오래된 바람이 만들어낸 영웅이라 할 수 "
+                "있습니다."
+            ),
+            "en": (
+                "In the Joseon era, a thief is said to have raided the storehouses of "
+                "corrupt officials and greedy nobles by night, giving what he took to "
+                "the poor. At every scene, he left behind a single plum branch — which "
+                "is why people called him \"Iljimae,\" meaning \"one branch of plum "
+                "blossoms.\"\n\n"
+                "The story actually traces back to an old tale from Ming-dynasty "
+                "China, but through Korean comics and TV dramas of the 1970s and 80s, "
+                "it was reborn as a fully Korean outlaw hero. A masked figure who "
+                "appeared out of nowhere to stand up for the wronged captivated "
+                "generations of audiences.\n\n"
+                "Even today, Iljimae keeps returning in dramas and films as a symbol "
+                "of justice standing up to corrupt power on behalf of the powerless. "
+                "He was never a real person — but he's the hero that people's "
+                "long-held wish for justice created."
+            ),
+            "ja": (
+                "朝鮮時代、夜な夜な腐敗した役人や強欲な富豪の蔵から金品を盗み、"
+                "貧しい人々に分け与えた盗賊がいたと伝えられています。彼は現場に必ず"
+                "梅の枝を一本残していったため、人々は彼を「一枝梅(イルジメ)」、つまり"
+                "「梅の一枝」と呼びました。\n\n"
+                "実はこの物語の原型は中国・明代の古い説話に遡りますが、1970~80年代の"
+                "韓国の漫画やドラマを通して、完全に韓国的な義賊ヒーローとして生まれ"
+                "変わりました。覆面姿でふと現れ、理不尽な目に遭った庶民の側に立つその"
+                "姿は、何世代にもわたって大きな愛を集めました。\n\n"
+                "今日でも一枝梅は、腐敗した権力に立ち向かい弱者を守る正義の象徴として、"
+                "数々のドラマや映画の中で繰り返し蘇っています。実在の人物ではありません"
+                "が、正義を求める人々の長年の願いが生み出したヒーローだと言えるでしょう。"
+            ),
+            "zh": (
+                "相传在朝鲜王朝时期,有一名盗贼夜夜潜入贪官污吏与贪婪富豪的库房,将"
+                "财物分给穷苦百姓。他每次作案现场都会留下一枝梅花,因此人们称他为"
+                "\"一枝梅\"。\n\n"
+                "其实这个故事的原型可以追溯到中国明代的古老传说,但经过20世纪七八十"
+                "年代韩国漫画和电视剧的演绎,它彻底蜕变成了一位地道的韩国义贼英雄。他"
+                "蒙面出没、飘然而至,总是站在蒙冤百姓一边,这一形象打动了好几代观众。"
+                "\n\n"
+                "直至今日,一枝梅仍不断在电视剧和电影中重新登场,作为对抗腐败权力、"
+                "守护弱者的正义象征。他并非真实存在的历史人物,却是人们对正义的长久"
+                "渴望所塑造出的英雄。"
+            ),
+            "th": (
+                "ในยุคโชซอน มีเรื่องเล่าถึงโจรคนหนึ่งที่แอบเข้าไปในคลังของขุนนางฉ้อฉล"
+                "และเศรษฐีโลภมากยามค่ำคืน แล้วนำทรัพย์สินไปแจกจ่ายให้คนยากจน ทุกครั้งที่"
+                "ก่อเหตุเขาจะทิ้งกิ่งดอกบ๊วยไว้หนึ่งกิ่ง ผู้คนจึงเรียกเขาว่า \"อิลจีเม\" "
+                "ซึ่งแปลว่า \"กิ่งดอกบ๊วยหนึ่งกิ่ง\"\n\n"
+                "แท้จริงแล้วต้นกำเนิดของเรื่องนี้ย้อนไปถึงนิทานเก่าแก่จากจีนสมัยราชวงศ์"
+                "หมิง แต่ผ่านการ์ตูนและละครโทรทัศน์เกาหลีในยุค 1970-80 เรื่องนี้ได้เกิด"
+                "ใหม่เป็นวีรบุรุษโจรแบบเกาหลีอย่างสมบูรณ์ ภาพของชายสวมหน้ากากที่ปรากฏตัว"
+                "ขึ้นอย่างฉับพลันเพื่อยืนหยัดเคียงข้างผู้ที่ถูกกระทำอย่างไม่เป็นธรรม "
+                "ตรึงใจผู้ชมมาหลายชั่วอายุคน\n\n"
+                "แม้ทุกวันนี้ อิลจีเมก็ยังคงถูกนำกลับมาสร้างเป็นละครและภาพยนตร์ครั้งแล้ว"
+                "ครั้งเล่า ในฐานะสัญลักษณ์ของความยุติธรรมที่ยืนหยัดต่อต้านอำนาจฉ้อฉลเพื่อ"
+                "ปกป้องผู้อ่อนแอ แม้เขาจะไม่ใช่บุคคลที่มีตัวตนจริง แต่ก็เป็นวีรบุรุษที่"
+                "เกิดจากความปรารถนาอันยาวนานของผู้คนที่มีต่อความยุติธรรม"
+            ),
+            "vi": (
+                "Vào thời Joseon, tương truyền có một tên trộm đêm đêm đột nhập vào "
+                "kho của quan tham và phú hào keo kiệt, lấy của cải chia cho người "
+                "nghèo. Mỗi lần gây án, hắn đều để lại một cành hoa mai — vì vậy người "
+                "ta gọi hắn là \"Iljimae\", nghĩa là \"một cành mai\".\n\n"
+                "Thực ra, câu chuyện này bắt nguồn từ một truyện cổ Trung Hoa thời nhà "
+                "Minh, nhưng qua truyện tranh và phim truyền hình Hàn Quốc thập niên "
+                "1970-80, nó đã được tái sinh hoàn toàn thành một anh hùng nghĩa hiệp "
+                "thuần Hàn Quốc. Hình ảnh một người đàn ông đeo mặt nạ bất ngờ xuất "
+                "hiện để bênh vực những kẻ chịu oan ức đã chinh phục nhiều thế hệ khán "
+                "giả.\n\n"
+                "Cho đến ngày nay, Iljimae vẫn liên tục trở lại trong phim truyền hình "
+                "và điện ảnh như một biểu tượng của công lý đứng lên chống lại quyền "
+                "lực tham nhũng để bảo vệ kẻ yếu. Dù không phải là nhân vật có thật, "
+                "nhưng đó là người hùng được tạo nên từ khát vọng công lý lâu đời của "
+                "con người."
+            ),
+        },
+    },
+    "yeonorang_seonyeo": {
+        "order": 14,
+        "free": False,
+        "category": "folktale",
+        "title": {
+            "ko": "연오랑과 세오녀",
+            "en": "Yeonorang and Seo-nyeo",
+            "ja": "延烏郎(ヨノラン)と細烏女(セオニョ)",
+            "zh": "延乌郎与细乌女",
+            "th": "ยอนโอรังกับเซโอนยอ",
+            "vi": "Yeonorang và Seo-nyeo",
+        },
+        "summary": {
+            "ko": "바위를 타고 바다를 건넌 부부, 신라의 해와 달을 되찾다",
+            "en": "A couple carried across the sea on a rock — how Silla lost, and won back, its sun and moon",
+            "ja": "岩に乗って海を渡った夫婦 — 新羅が失った太陽と月を取り戻した話",
+            "zh": "乘着岩石渡海的夫妻——新罗失而复得的太阳与月亮",
+            "th": "คู่สามีภรรยาที่ข้ามทะเลด้วยก้อนหิน — เรื่องราวการสูญเสียและได้คืนดวงอาทิตย์กับดวงจันทร์ของอาณาจักรชิลลา",
+            "vi": "Cặp vợ chồng vượt biển trên một tảng đá — câu chuyện Silla mất rồi lấy lại mặt trời và mặt trăng",
+        },
+        "text": {
+            "ko": (
+                "신라 동해안 마을에 연오랑과 세오녀라는 부부가 살았습니다. 어느 날 "
+                "연오랑이 바닷가에서 미역을 따고 있는데, 갑자기 바위 하나가 그를 태우고 "
+                "바다 건너 일본으로 실어갔습니다. 그곳 사람들은 연오랑을 범상치 않은 "
+                "인물로 여겨 왕으로 삼았습니다.\n\n"
+                "남편을 찾아 나선 세오녀는 바닷가에 남겨진 그의 신발을 발견하고 바위에 "
+                "올라섰다가, 그녀 역시 같은 바위에 실려 일본으로 건너가 왕비가 "
+                "되었습니다. 그런데 두 사람이 신라를 떠나자 신라의 해와 달이 빛을 "
+                "잃어버렸습니다.\n\n"
+                "놀란 신라 조정은 일본으로 사신을 보냈고, 세오녀는 자신이 짠 고운 "
+                "비단을 건네며 하늘에 제사를 지내라고 일러주었습니다. 그대로 하자 "
+                "신라에 다시 빛이 돌아왔고, 그 제사를 지낸 곳은 오늘날 포항 지역의 "
+                "'영일(迎日)', 즉 '해를 맞이하다'라는 지명으로 남아 있습니다."
+            ),
+            "en": (
+                "In a village on Silla's east coast lived a couple named Yeonorang "
+                "and Seo-nyeo. One day, while Yeonorang was gathering seaweed by the "
+                "shore, a rock suddenly rose up and carried him across the sea to "
+                "Japan. The people there saw him as no ordinary man and made him their "
+                "king.\n\n"
+                "Searching for her husband, Seo-nyeo found his shoes left on the shore "
+                "and stepped onto the same rock — which carried her to Japan as well, "
+                "where she became queen. But once the couple left Silla, the sun and "
+                "moon there lost their light.\n\n"
+                "Alarmed, the Silla court sent an envoy to Japan. Seo-nyeo gave them "
+                "silk she had woven herself and told them to hold a ritual to the "
+                "heavens with it. When they did, light returned to Silla. The site of "
+                "that ritual is remembered today in the place name \"Yeongil\" — "
+                "literally \"welcoming the sun\" — in the present-day Pohang area."
+            ),
+            "ja": (
+                "新羅の東海岸の村に、延烏郎と細烏女という夫婦が暮らしていました。"
+                "ある日、延烏郎が浜辺でわかめを採っていると、突然一つの岩が彼を乗せて"
+                "海の向こう、日本まで運んでいきました。そこの人々は彼をただ者ではない"
+                "と考え、王に迎えました。\n\n"
+                "夫を探しに出た細烏女は、浜辺に残された彼の履物を見つけて岩に乗った"
+                "ところ、彼女もまた同じ岩に運ばれて日本へ渡り、王妃になりました。"
+                "ところが二人が新羅を去ると、新羅の太陽と月が光を失ってしまいました。"
+                "\n\n"
+                "驚いた新羅の朝廷は日本へ使者を送りました。細烏女は自ら織った上質な"
+                "絹を渡し、それを使って天に祭りを行うようにと告げました。その通りに"
+                "すると新羅に再び光が戻り、その祭りを行った場所は今日でも浦項(ポハン)"
+                "地域に「迎日(ヨンイル、日を迎える)」という地名として残っています。"
+            ),
+            "zh": (
+                "新罗东海岸的一个村庄里,住着一对名叫延乌郎与细乌女的夫妻。一天,"
+                "延乌郎正在海边采海带,忽然一块岩石托着他渡海去了日本。当地人认为他"
+                "绝非凡人,便拥立他为王。\n\n"
+                "细乌女出门寻找丈夫,发现他留在岸边的鞋子,踩上了同一块岩石,结果也"
+                "被带到了日本,成为王后。然而,两人离开新罗之后,新罗的太阳和月亮竟然"
+                "失去了光芒。\n\n"
+                "新罗朝廷大为震惊,派使者前往日本。细乌女将自己亲手织的细绢交给使者,"
+                "并叮嘱他们用这块绢向上天举行祭祀。照做之后,新罗重新恢复了光明。举行"
+                "祭祀的那个地方,如今在浦项一带仍留有\"迎日\"(意为\"迎接太阳\")这一"
+                "地名。"
+            ),
+            "th": (
+                "ในหมู่บ้านชายฝั่งตะวันออกของอาณาจักรชิลลา มีสามีภรรยาคู่หนึ่งชื่อ"
+                "ยอนโอรังกับเซโอนยอ วันหนึ่งขณะที่ยอนโอรังกำลังเก็บสาหร่ายทะเลอยู่ที่"
+                "ชายหาด จู่ๆ ก้อนหินก้อนหนึ่งก็พาเขาข้ามทะเลไปยังญี่ปุ่น ผู้คนที่นั่น"
+                "เห็นว่าเขาไม่ใช่คนธรรมดา จึงแต่งตั้งให้เขาเป็นกษัตริย์\n\n"
+                "เซโอนยอออกตามหาสามี พบรองเท้าที่เขาทิ้งไว้บนชายหาด เมื่อเธอก้าวขึ้นไป"
+                "บนก้อนหินก้อนเดียวกัน มันก็พาเธอข้ามไปยังญี่ปุ่นเช่นกัน และเธอได้เป็น"
+                "ราชินี แต่เมื่อทั้งสองจากอาณาจักรชิลลาไปแล้ว ดวงอาทิตย์และดวงจันทร์ของ"
+                "ชิลลากลับสูญเสียแสงสว่างไป\n\n"
+                "ราชสำนักชิลลาตกใจ จึงส่งทูตไปยังญี่ปุ่น เซโอนยอมอบผ้าไหมเนื้อดีที่เธอ"
+                "ทอเองให้ทูต พร้อมบอกให้นำไปประกอบพิธีบวงสรวงฟ้า เมื่อทำตามนั้น แสงสว่าง"
+                "ก็กลับคืนสู่ชิลลาอีกครั้ง สถานที่ประกอบพิธีนั้นยังคงเหลือเป็นชื่อสถานที่ "
+                "\"ย็องอิล\" (แปลว่า \"ต้อนรับดวงอาทิตย์\") ในเขตโพฮังปัจจุบัน"
+            ),
+            "vi": (
+                "Tại một ngôi làng ven biển phía đông của Silla, có một cặp vợ chồng "
+                "tên Yeonorang và Seo-nyeo. Một hôm, khi Yeonorang đang hái rong biển "
+                "ở bờ biển, một tảng đá bỗng nhiên chở anh vượt biển sang Nhật Bản. "
+                "Người dân nơi đó cho rằng anh không phải người thường nên đã tôn anh "
+                "làm vua.\n\n"
+                "Đi tìm chồng, Seo-nyeo tìm thấy đôi giày anh để lại trên bờ biển, "
+                "bước lên cùng tảng đá đó, và cô cũng được đưa sang Nhật Bản, trở "
+                "thành hoàng hậu. Nhưng khi cả hai rời khỏi Silla, mặt trời và mặt "
+                "trăng ở Silla đột nhiên mất đi ánh sáng.\n\n"
+                "Triều đình Silla hoảng hốt, liền cử sứ giả sang Nhật Bản. Seo-nyeo "
+                "trao cho sứ giả tấm lụa quý do chính tay mình dệt, và dặn họ dùng nó "
+                "để làm lễ tế trời. Làm theo lời đó, ánh sáng đã trở lại với Silla. "
+                "Nơi diễn ra buổi lễ ấy ngày nay vẫn còn được lưu lại qua địa danh "
+                "\"Yeongil\" — nghĩa là \"đón mặt trời\" — thuộc khu vực Pohang ngày "
+                "nay."
+            ),
+        },
+    },
+    "bari_gongju": {
+        "order": 15,
+        "free": False,
+        "category": "folktale",
+        "title": {
+            "ko": "바리공주",
+            "en": "Princess Bari",
+            "ja": "バリ公主",
+            "zh": "巴里公主",
+            "th": "เจ้าหญิงบารี",
+            "vi": "Công chúa Bari",
+        },
+        "summary": {
+            "ko": "일곱째 딸로 버려졌지만, 저승에서 생명수를 가져와 아버지를 살린 이야기",
+            "en": "Abandoned as a seventh daughter, she crossed into the underworld to bring back the water of life and save her father",
+            "ja": "七番目の娘として捨てられながらも、あの世から命の水を持ち帰り父を救った話",
+            "zh": "身为第七个女儿被抛弃,却从阴间取回生命之水救回父亲的故事",
+            "th": "ถูกทอดทิ้งในฐานะธิดาคนที่เจ็ด แต่เดินทางสู่ยมโลกเพื่อนำน้ำอมฤตกลับมาช่วยชีวิตพระบิดา",
+            "vi": "Bị bỏ rơi vì là con gái thứ bảy, nhưng đã băng qua âm phủ mang nước trường sinh về cứu cha",
+        },
+        "text": {
+            "ko": (
+                "옛날 한 나라의 왕에게는 딸만 일곱이 태어났습니다. 아들을 원했던 왕은 "
+                "일곱째 딸이 태어나자 크게 실망해 아이를 버리라고 명했고, 그렇게 "
+                "바리공주는 태어나자마자 버려졌습니다.\n\n"
+                "세월이 흘러 왕이 큰 병에 걸렸는데, 그 병을 고치려면 저승 서쪽 끝에 "
+                "있는 생명수를 구해와야 했습니다. 곱게 자란 여섯 언니는 모두 위험한 "
+                "길을 거부했지만, 자신을 버린 아버지임에도 바리공주는 그 길을 "
+                "자청했습니다. 저승으로 가는 길에서 생명수를 지키는 이와 여러 해를 "
+                "함께 살며 아이를 낳아준 뒤에야 비로소 물을 얻을 수 있었습니다.\n\n"
+                "바리공주는 마침내 생명수를 가지고 돌아와 아버지를 살려냈습니다. 이 "
+                "이야기는 지금도 한국 무속 신화의 근원으로 전해지며, 바리공주는 죽은 "
+                "이의 영혼을 저승으로 인도하는 신으로 모셔져 오늘날 '진오귀굿' 같은 "
+                "굿에서 여전히 불려지고 있습니다."
+            ),
+            "en": (
+                "Long ago, a king had seven daughters and no sons. Bitterly "
+                "disappointed when his seventh child turned out to be a girl, he "
+                "ordered the newborn abandoned — and so Princess Bari was cast away "
+                "the moment she was born.\n\n"
+                "Years later, the king fell gravely ill, and the only cure was the "
+                "water of life, kept at the far western edge of the underworld. All "
+                "six of Bari's sisters, raised in comfort, refused the dangerous "
+                "journey — but Bari, despite everything, volunteered to go. On the "
+                "way, she lived for years with the guardian of the spring and bore "
+                "his children before she was finally given the water.\n\n"
+                "Bari returned with the water of life and saved her father. Her "
+                "story is remembered today as the origin myth of Korean shamanism: "
+                "she is honored as the goddess who guides the souls of the dead into "
+                "the afterlife, and she is still invoked in rites like Jinogwi-gut, "
+                "held for the deceased."
+            ),
+            "ja": (
+                "昔、ある国の王には七人の娘だけが生まれ、息子はいませんでした。七番目の"
+                "子も娘だったことに深く落胆した王は、生まれたばかりのその子を捨てる"
+                "よう命じ、バリ公主はこうして生まれてすぐに捨てられました。\n\n"
+                "歳月が流れ、王が重い病にかかりました。その病を治すには、あの世の西の"
+                "果てにある命の水が必要でした。何不自由なく育った六人の姉たちは皆、"
+                "危険な旅を拒みましたが、自分を捨てた父であるにもかかわらず、バリ公主は"
+                "その旅を自ら申し出ました。あの世へ向かう道中、水の番人のもとで何年も"
+                "暮らし子を産んでから、ようやく水を手に入れることができました。\n\n"
+                "バリ公主はついに命の水を持ち帰り、父を救いました。この物語は今も韓国の"
+                "シャーマニズム(巫俗)の起源神話として伝えられ、バリ公主は死者の魂を"
+                "あの世へ導く女神として祀られ、「チノグィグッ」のような死者のための"
+                "儀式で今なお呼び出されています。"
+            ),
+            "zh": (
+                "从前,一位国王只有七个女儿,没有儿子。第七个孩子出生时又是女儿,国王"
+                "大失所望,下令将婴儿遗弃——巴里公主就这样一出生便被抛弃了。\n\n"
+                "多年以后,国王身患重病,唯有取回藏在阴间最西端的生命之水才能医治。"
+                "养尊处优的六个姐姐都不肯踏上这条险途,唯独巴里公主——尽管是被父亲"
+                "抛弃的女儿——主动请缨前往。在通往阴间的路上,她与看守泉水之人共同"
+                "生活多年并育有子女,才终于得到了那泉水。\n\n"
+                "巴里公主最终带着生命之水归来,救活了父亲。这个故事至今被视为韩国"
+                "巫俗信仰的起源神话:巴里公主被奉为引导亡魂前往阴间的女神,在如"
+                "\"进魂祭\"这类超度亡灵的仪式中,至今仍会被请出、祈请。"
+            ),
+            "th": (
+                "กาลครั้งหนึ่งนานมาแล้ว กษัตริย์องค์หนึ่งมีธิดาเจ็ดองค์แต่ไม่มีโอรสเลย "
+                "เมื่อธิดาองค์ที่เจ็ดเกิดมาก็ยังเป็นผู้หญิงอีก พระองค์ทรงผิดหวังอย่างมาก"
+                "จนสั่งให้ทอดทิ้งทารกนั้น เจ้าหญิงบารีจึงถูกทอดทิ้งตั้งแต่แรกเกิด\n\n"
+                "หลายปีต่อมา กษัตริย์ทรงประชวรหนัก ยาเดียวที่จะรักษาได้คือน้ำอมฤตที่อยู่"
+                "สุดขอบตะวันตกของยมโลก พี่สาวทั้งหกที่เติบโตมาอย่างสุขสบายต่างปฏิเสธ"
+                "การเดินทางอันตรายนี้ แต่บารี แม้จะถูกพระบิดาทอดทิ้ง ก็อาสาออกเดินทางเอง "
+                "ระหว่างทางสู่ยมโลก เธอต้องอยู่กินกับผู้เฝ้าน้ำพุศักดิ์สิทธิ์นานหลายปีและ"
+                "มีบุตรด้วยกัน ก่อนจะได้รับน้ำอมฤตนั้นมาในที่สุด\n\n"
+                "เจ้าหญิงบารีนำน้ำอมฤตกลับมาช่วยชีวิตพระบิดาได้สำเร็จ เรื่องราวนี้ยังคง"
+                "ถูกเล่าขานในฐานะตำนานต้นกำเนิดของลัทธิหมอผีเกาหลี โดยเจ้าหญิงบารีได้รับ"
+                "การเคารพในฐานะเทพีผู้นำทางดวงวิญญาณผู้ล่วงลับสู่ปรโลก และยังคงถูกอัญเชิญ"
+                "ในพิธีกรรมอย่าง \"จินอกวีกุต\" ที่จัดขึ้นเพื่อผู้เสียชีวิตจนถึงทุกวันนี้"
+            ),
+            "vi": (
+                "Ngày xưa, có một vị vua sinh được bảy người con gái mà không có con "
+                "trai nào. Thất vọng nặng nề khi đứa con thứ bảy lại là con gái, nhà "
+                "vua ra lệnh bỏ rơi đứa trẻ sơ sinh — và công chúa Bari đã bị bỏ rơi "
+                "ngay từ khi vừa chào đời.\n\n"
+                "Nhiều năm sau, nhà vua lâm bệnh nặng, chỉ có nước trường sinh nơi tận "
+                "cùng phía tây âm phủ mới có thể chữa khỏi. Sáu người chị được nuôi "
+                "dưỡng đầy đủ đều từ chối chuyến đi nguy hiểm ấy, nhưng Bari — dù bị "
+                "chính cha mình ruồng bỏ — vẫn tình nguyện lên đường. Trên đường đến "
+                "âm phủ, nàng phải sống nhiều năm cùng người canh giữ dòng suối thiêng "
+                "và sinh con cho ông ta, rồi mới được trao cho nước trường sinh.\n\n"
+                "Công chúa Bari cuối cùng mang nước trường sinh trở về, cứu sống cha "
+                "mình. Câu chuyện này ngày nay vẫn được xem là huyền thoại khởi nguồn "
+                "của tín ngưỡng saman giáo Hàn Quốc: Bari được tôn làm nữ thần dẫn dắt "
+                "linh hồn người chết sang thế giới bên kia, và vẫn được thỉnh cầu "
+                "trong các nghi lễ như \"Jinogwi-gut\" tổ chức cho người đã khuất cho "
+                "đến ngày nay."
+            ),
+        },
+    },
+    "arang": {
+        "order": 16,
+        "free": False,
+        "category": "folktale",
+        "title": {
+            "ko": "아랑",
+            "en": "Arang",
+            "ja": "阿娘(アラン)",
+            "zh": "阿娘",
+            "th": "อารัง",
+            "vi": "Arang",
+        },
+        "summary": {
+            "ko": "억울한 죽음의 진실을 밝혀낸, 밀양에 전해오는 여인의 이야기",
+            "en": "A legend from Miryang about uncovering the truth behind a woman's unjust death",
+            "ja": "理不尽な死の真実を明らかにした、密陽(ミリャン)に伝わる女性の話",
+            "zh": "揭开一桩冤死真相——密阳流传至今的女子传说",
+            "th": "ตำนานจากเมืองมิรยังว่าด้วยการเปิดเผยความจริงเบื้องหลังการตายอย่างอยุติธรรมของหญิงสาวคนหนึ่ง",
+            "vi": "Truyền thuyết ở Miryang về việc phơi bày sự thật đằng sau một cái chết oan uổng",
+        },
+        "text": {
+            "ko": (
+                "조선 시대 밀양 부사의 딸 아랑은 정숙하고 아름답기로 소문난 여인이었"
+                "습니다. 그런데 그녀를 흠모하던 관아의 하인이 겁탈을 시도하다 거부당하자"
+                " 그녀를 살해하고 시신을 숨겼습니다. 사람들은 영문도 모른 채 아랑이 "
+                "부정한 짓을 저지르고 도망쳤다고 수군거렸습니다.\n\n"
+                "그날 이후 밀양에 새로 부임하는 부사마다 한밤중에 나타난 여인의 혼령을 "
+                "보고 놀라 죽는 일이 계속되었습니다. 아무도 그 이유를 알지 못한 채 "
+                "밀양 부사 자리는 아무도 가려 하지 않는 자리가 되었습니다.\n\n"
+                "그러던 어느 날, 담대한 새 부사가 부임해 혼령의 이야기를 끝까지 "
+                "들어주었습니다. 아랑은 비로소 자신의 억울한 죽음을 알렸고, 진범이 "
+                "밝혀져 벌을 받으면서 그녀의 누명도 씻겼습니다. 오늘날 밀양에는 아랑을 "
+                "기리는 '아랑각'이 세워져 있고, 해마다 그녀를 추모하는 '아랑제'가 "
+                "열립니다."
+            ),
+            "en": (
+                "In the Joseon era, Arang, the daughter of Miryang's magistrate, was "
+                "known for her virtue and beauty. A servant at the government office, "
+                "infatuated with her, tried to assault her; when she refused, he "
+                "murdered her and hid her body. Not knowing the truth, people "
+                "whispered that she had disgraced herself and fled.\n\n"
+                "From then on, every new magistrate appointed to Miryang would see a "
+                "woman's ghost appear in the night — and die of fright before she "
+                "could speak. No one understood why, until the post became one nobody "
+                "wanted to take.\n\n"
+                "Then one day, a fearless new magistrate arrived and stayed to hear "
+                "her out. Arang finally revealed the truth of her unjust death; the "
+                "real culprit was caught and punished, and her name was cleared. "
+                "Today, a shrine called Arang-gak stands in Miryang in her honor, and "
+                "the city still holds the Arang Festival every year in her memory."
+            ),
+            "ja": (
+                "朝鮮時代、密陽の府使(地方官)の娘アランは、貞淑で美しいことで評判の"
+                "女性でした。ところが彼女に思いを寄せていた官庁の下男が凌辱しようとして"
+                "拒まれ、逆上して彼女を殺害し、遺体を隠しました。事情を知らない人々は、"
+                "アランが不貞を働いて逃げたのだと噂しました。\n\n"
+                "それ以来、密陽に新しく赴任する府使は皆、夜中に現れる女性の霊を目にして"
+                "恐怖のあまり命を落とすということが続きました。誰もその理由が分からない"
+                "まま、密陽の府使の座は誰も就きたがらない役職になってしまいました。\n\n"
+                "そんなある日、大胆な新しい府使が赴任し、その霊の話を最後まで聞き"
+                "届けました。アランはようやく自分の理不尽な死を訴えることができ、真犯人"
+                "が明らかになって罰を受け、彼女の汚名も晴れました。今日、密陽には彼女を"
+                "祀る「阿娘閣」が建てられ、毎年彼女を偲ぶ「阿娘祭」が開かれています。"
+            ),
+            "zh": (
+                "朝鲜时代,密阳府使之女阿娘以贞洁美丽闻名。官衙中一名对她心怀不轨的"
+                "仆役企图强暴她,遭到拒绝后竟将她杀害并藏匿尸体。不明真相的人们只以为"
+                "阿娘做了见不得人的事而逃走了。\n\n"
+                "从那以后,每一任新赴密阳上任的府使,都会在深夜看见一名女子的亡魂出现,"
+                "吓得当场丧命。没有人知道原因,密阳府使一职渐渐成了无人愿意接任的差事。"
+                "\n\n"
+                "直到有一天,一位胆识过人的新任府使到任,静静听完了亡魂的诉说。阿娘"
+                "终于得以诉说自己的冤屈,真凶因此落网伏法,她的清白也得以昭雪。如今"
+                "密阳建有\"阿娘阁\"以纪念她,当地每年仍会举办\"阿娘祭\"来悼念她。"
+            ),
+            "th": (
+                "ในยุคโชซอน อารัง ธิดาของเจ้าเมืองมิรยัง เป็นที่รู้จักในเรื่องความ"
+                "บริสุทธิ์และความงาม แต่คนรับใช้ในจวนที่หลงรักเธอพยายามข่มขืนเธอ เมื่อถูก"
+                "ปฏิเสธเขาจึงฆ่าเธอและซ่อนศพ ผู้คนที่ไม่รู้ความจริงพากันซุบซิบว่าอารัง"
+                "คงทำเรื่องเสื่อมเสียแล้วหลบหนีไป\n\n"
+                "นับแต่นั้นมา เจ้าเมืองมิรยังคนใหม่ทุกคนที่มารับตำแหน่งจะเห็นวิญญาณหญิง"
+                "สาวปรากฏตัวกลางดึกและตกใจจนเสียชีวิต ไม่มีใครรู้สาเหตุ จนตำแหน่งเจ้า"
+                "เมืองมิรยังกลายเป็นตำแหน่งที่ไม่มีใครอยากรับ\n\n"
+                "จนกระทั่งวันหนึ่ง เจ้าเมืองคนใหม่ผู้กล้าหาญมารับตำแหน่งและนั่งฟังเรื่องราว"
+                "ของวิญญาณนั้นจนจบ อารังจึงได้เปิดเผยความอยุติธรรมในความตายของเธอในที่สุด "
+                "ฆาตกรตัวจริงถูกจับกุมและลงโทษ ชื่อเสียงของเธอก็ได้รับการล้างมลทิน "
+                "ปัจจุบันเมืองมิรยังมีศาล \"อารังกัก\" สร้างขึ้นเพื่อรำลึกถึงเธอ และมีการจัด"
+                "งาน \"เทศกาลอารัง\" ทุกปีเพื่อระลึกถึงเธอ"
+            ),
+            "vi": (
+                "Vào thời Joseon, Arang, con gái của quan huyện Miryang, nổi tiếng là "
+                "người trinh tiết và xinh đẹp. Một người hầu trong nha môn say mê nàng "
+                "đã tìm cách cưỡng bức, bị từ chối liền sát hại nàng và giấu xác. "
+                "Không biết sự thật, người đời đồn rằng Arang đã làm điều ô nhục rồi "
+                "bỏ trốn.\n\n"
+                "Từ đó về sau, mỗi vị quan huyện mới nhậm chức ở Miryang đều nhìn thấy "
+                "hồn ma một người phụ nữ xuất hiện lúc nửa đêm và chết vì sợ hãi trước "
+                "khi nàng kịp nói. Không ai hiểu vì sao, đến mức chức quan huyện "
+                "Miryang trở thành vị trí không ai muốn nhận.\n\n"
+                "Rồi một ngày, một vị quan huyện mới đầy can đảm đến nhậm chức và ở "
+                "lại lắng nghe trọn câu chuyện của hồn ma. Arang cuối cùng đã có thể "
+                "tố cáo cái chết oan uổng của mình; kẻ thủ ác thực sự bị bắt và trừng "
+                "trị, danh dự của nàng cũng được minh oan. Ngày nay, đền \"Arang-gak\" "
+                "được dựng lên ở Miryang để tưởng nhớ nàng, và hằng năm nơi đây vẫn tổ "
+                "chức \"Lễ hội Arang\" để tưởng niệm nàng."
+            ),
+        },
+    },
+    "seollal": {
+        "order": 17,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "설날",
+            "en": "Seollal (Lunar New Year)",
+            "ja": "ソルラル(旧正月)",
+            "zh": "설날(韩国新年)",
+            "th": "ซอลลัล (วันปีใหม่ทางจันทรคติ)",
+            "vi": "Seollal (Tết Nguyên đán)",
+        },
+        "summary": {
+            "ko": "온 가족이 모여 새해를 맞는 날 — 한국에서 가장 큰 명절",
+            "en": "The day the whole family gathers to greet the new year — Korea's biggest holiday",
+            "ja": "家族みんなで新年を迎える日 — 韓国最大の名節",
+            "zh": "全家团聚迎接新年的日子——韩国最重要的传统节日",
+            "th": "วันที่ทั้งครอบครัวมารวมตัวต้อนรับปีใหม่ — เทศกาลใหญ่ที่สุดของเกาหลี",
+            "vi": "Ngày cả gia đình sum họp đón năm mới — ngày lễ lớn nhất của Hàn Quốc",
+        },
+        "text": {
+            "ko": (
+                "음력 1월 1일인 설날은 추석과 함께 한국에서 가장 큰 명절입니다. 이날이 "
+                "다가오면 전국 곳곳에서 고향으로 향하는 '민족 대이동'이 일어날 만큼, 온 "
+                "가족이 한자리에 모이는 것이 가장 중요한 풍습입니다.\n\n"
+                "설날 아침에는 조상님께 음식을 올리는 차례를 지내고, 그 후 아랫사람이 "
+                "윗어른께 큰절을 올리는 '세배'를 합니다. 세배를 받은 어른은 덕담과 함께 "
+                "세뱃돈을 건네줍니다. 그리고 온 가족이 떡국을 한 그릇씩 먹는데, 떡국을 "
+                "먹어야 비로소 나이를 한 살 더 먹는다는 말이 있을 만큼 상징적인 "
+                "음식입니다.\n\n"
+                "식사 후에는 윷놀이 같은 전통 놀이를 함께 즐기고, 한복을 곱게 차려입기도 "
+                "합니다. 시대가 변해도 온 가족이 모여 새해를 맞이하는 설날의 풍습은 "
+                "지금도 한국인들의 삶 속에 깊이 자리 잡고 있습니다."
+            ),
+            "en": (
+                "Seollal, the first day of the lunar new year, is — along with "
+                "Chuseok — one of Korea's two biggest holidays. As the day "
+                "approaches, roads across the country fill with people heading to "
+                "their hometowns, in what's sometimes called the \"great national "
+                "migration.\"\n\n"
+                "On the morning of Seollal, families hold a memorial rite called "
+                "charye to honor their ancestors, and then younger members perform "
+                "sebae — a deep, formal bow to their elders. In return, the elders "
+                "offer good wishes and New Year's money. Everyone then shares a bowl "
+                "of tteokguk, rice cake soup — so central to the day that there's a "
+                "saying: you're not officially a year older until you've eaten "
+                "it.\n\n"
+                "After the meal, families often play traditional games like yutnori "
+                "together, and some dress in hanbok for the occasion. Even as times "
+                "change, the custom of the whole family coming together to welcome "
+                "the new year remains deeply woven into Korean life."
+            ),
+            "ja": (
+                "旧暦1月1日のソルラルは、秋夕(チュソク)と並んで韓国最大の名節です。"
+                "この日が近づくと全国で故郷へ向かう「民族大移動」が起きるほど、家族"
+                "一同が一つに集まることが最も大切な習わしとされています。\n\n"
+                "ソルラルの朝には先祖に食事を捧げる「茶礼(チャレ)」を行い、その後"
+                "目下の者が目上の人に深く頭を下げる「歳拝(セベ)」をします。歳拝を"
+                "受けた大人はお祝いの言葉とともにお年玉を渡します。そして家族みんなで"
+                "トックク(お雑煮)を一杯ずつ食べますが、これを食べて初めて一つ歳を取る"
+                "と言われるほど象徴的な料理です。\n\n"
+                "食事の後にはユンノリのような伝統遊びを一緒に楽しみ、韓服を着飾ることも"
+                "あります。時代が変わっても、家族みんなで集まり新年を迎えるソルラルの"
+                "習わしは、今も韓国人の暮らしに深く根付いています。"
+            ),
+            "zh": (
+                "阴历正月初一的설날(Seollal),与秋夕并称韩国最重要的两大传统节日。"
+                "临近这一天,全国各地都会出现返乡过节的\"民族大迁徙\"景象,阖家团聚是"
+                "这一天最重要的习俗。\n\n"
+                "설날早晨,家家户户都会举行祭祖仪式\"茶礼\",随后晚辈向长辈行大礼——"
+                "\"岁拜\"。接受岁拜的长辈会送上祝福的话语和压岁钱。全家人还会一起吃一"
+                "碗年糕汤,据说吃了这碗汤才算真正长了一岁,是极具象征意义的食物。\n\n"
+                "用餐之后,一家人常会一起玩尤茨游戏等传统游戏,有时还会穿上韩服。时代"
+                "虽变,阖家团聚共迎新年的习俗至今仍深深扎根于韩国人的生活之中。"
+            ),
+            "th": (
+                "ซอลลัล วันขึ้นปีใหม่ทางจันทรคติ เป็นหนึ่งในสองเทศกาลใหญ่ที่สุดของเกาหลี"
+                "คู่กับชูซอก เมื่อใกล้ถึงวันนี้ ถนนทั่วประเทศจะเต็มไปด้วยผู้คนที่เดินทาง"
+                "กลับบ้านเกิด จนถูกเรียกว่า \"การอพยพครั้งใหญ่ของชาติ\" การที่ทั้ง"
+                "ครอบครัวได้มารวมตัวกันจึงเป็นธรรมเนียมที่สำคัญที่สุดของวันนี้\n\n"
+                "เช้าวันซอลลัล ครอบครัวจะประกอบพิธี \"ชารเย\" เพื่อรำลึกถึงบรรพบุรุษ "
+                "จากนั้นผู้น้อยจะทำ \"เซแบ\" คือการโค้งคำนับอย่างเป็นทางการต่อผู้ใหญ่ "
+                "ผู้ใหญ่ที่ได้รับการคำนับจะให้พรและเงินขวัญถุงปีใหม่ตอบแทน จากนั้นทุกคน"
+                "จะรับประทานท็อกกุก (ซุปเค้กข้าว) คนละถ้วย ซึ่งถือเป็นอาหารสำคัญมากจนมี"
+                "คำกล่าวว่าต้องกินให้หมดถ้วยจึงจะถือว่าอายุเพิ่มขึ้นอีกหนึ่งปี\n\n"
+                "หลังอาหาร ครอบครัวมักเล่นเกมดั้งเดิมอย่างยุทโนรีด้วยกัน และบางคนก็แต่ง"
+                "กายด้วยฮันบกในโอกาสนี้ แม้กาลเวลาจะเปลี่ยนไป ธรรมเนียมที่ทั้งครอบครัวมา"
+                "รวมตัวต้อนรับปีใหม่ในวันซอลลัลก็ยังคงฝังรากลึกอยู่ในวิถีชีวิตของคนเกาหลี"
+                "จนถึงทุกวันนี้"
+            ),
+            "vi": (
+                "Seollal, ngày đầu tiên của năm mới âm lịch, cùng với Chuseok là một "
+                "trong hai ngày lễ lớn nhất Hàn Quốc. Khi ngày này đến gần, khắp cả "
+                "nước diễn ra cảnh người người đổ về quê hương, đôi khi được gọi là "
+                "\"cuộc đại di cư dân tộc\" — việc cả gia đình sum họp là phong tục "
+                "quan trọng nhất của ngày này.\n\n"
+                "Sáng Seollal, các gia đình tổ chức lễ cúng tổ tiên gọi là charye, sau "
+                "đó con cháu thực hiện sebae — cúi lạy trang trọng trước người lớn "
+                "tuổi. Đáp lại, người lớn gửi lời chúc tốt đẹp và tiền mừng tuổi. Cả "
+                "nhà cùng ăn một bát tteokguk, canh bánh gạo — món ăn mang tính biểu "
+                "tượng đến mức có câu nói rằng phải ăn xong bát này mới chính thức "
+                "thêm một tuổi.\n\n"
+                "Sau bữa ăn, gia đình thường cùng nhau chơi các trò chơi truyền thống "
+                "như yutnori, và một số người mặc hanbok nhân dịp này. Dù thời đại có "
+                "thay đổi, phong tục cả gia đình sum họp đón năm mới trong ngày "
+                "Seollal vẫn ăn sâu trong đời sống của người Hàn Quốc."
+            ),
+        },
+    },
+    "chuseok": {
+        "order": 18,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "추석",
+            "en": "Chuseok",
+            "ja": "秋夕(チュソク)",
+            "zh": "秋夕",
+            "th": "ชูซอก",
+            "vi": "Chuseok",
+        },
+        "summary": {
+            "ko": "풍성한 한가위, 보름달 아래 조상께 감사드리는 한국의 추수감사절",
+            "en": "Korea's harvest festival — giving thanks to ancestors under a full autumn moon",
+            "ja": "実り豊かな満月の下、祖先に感謝する韓国の収穫祭",
+            "zh": "满月之下感恩先祖的韩国丰收节",
+            "th": "เทศกาลเก็บเกี่ยวของเกาหลี — การขอบคุณบรรพบุรุษใต้แสงจันทร์เต็มดวงยามฤดูใบไม้ร่วง",
+            "vi": "Lễ hội mùa gặt của Hàn Quốc — tạ ơn tổ tiên dưới ánh trăng rằm mùa thu",
+        },
+        "text": {
+            "ko": (
+                "음력 8월 15일인 추석은 한 해 농사의 결실에 감사하는 한국의 "
+                "추수감사절로, 설날과 함께 한국의 2대 명절로 꼽힙니다. 이날 역시 전국의 "
+                "도로가 고향으로 향하는 사람들로 가득 찹니다.\n\n"
+                "추석 아침에는 그해 새로 거둔 곡식과 과일로 차례를 지내고, 성묘를 가서 "
+                "조상의 산소를 돌보고 벌초를 합니다. 전날 밤에는 온 가족이 둘러앉아 "
+                "반달 모양의 떡, 송편을 함께 빚는 것이 오래된 풍습입니다.\n\n"
+                "\"더도 말고 덜도 말고 한가위만 같아라\"라는 말처럼, 추석은 풍요로움을 "
+                "상징하는 명절이기도 합니다. 보름달이 뜬 밤이면 여성들이 손을 잡고 "
+                "둥글게 돌며 노래하는 강강술래를 즐기던 풍습도 지금까지 전해지고 "
+                "있습니다."
+            ),
+            "en": (
+                "Chuseok, celebrated on the 15th day of the eighth lunar month, is "
+                "Korea's harvest thanksgiving and, together with Seollal, one of its "
+                "two biggest holidays. As with Seollal, the country's roads fill "
+                "with people traveling home.\n\n"
+                "On Chuseok morning, families hold a memorial rite with the year's "
+                "freshly harvested grains and fruit, then visit and tend their "
+                "ancestors' graves. The night before, it's an old custom for the "
+                "whole family to sit together and shape songpyeon, half-moon-shaped "
+                "rice cakes.\n\n"
+                "There's a saying, \"May every day be like Chuseok\" — no more, no "
+                "less — reflecting how the holiday symbolizes abundance. On nights "
+                "with a full moon, women traditionally joined hands and danced in a "
+                "circle while singing, a custom called ganggangsullae that is still "
+                "performed today."
+            ),
+            "ja": (
+                "旧暦8月15日のチュソクは、一年の農作物の実りに感謝する韓国の収穫祭で、"
+                "ソルラルと並んで韓国の二大名節に数えられます。この日も全国の道路が"
+                "故郷へ向かう人々でいっぱいになります。\n\n"
+                "チュソクの朝にはその年新しく収穫した穀物や果物で茶礼を行い、お墓参りを"
+                "して先祖の墓を手入れし、草刈りをします。前日の夜には家族みんなで半月形"
+                "の餅、松餅(ソンピョン)を一緒に作るのが昔からの習わしです。\n\n"
+                "「多くもなく少なくもなく、ちょうど秋夕のようであれ」という言葉がある"
+                "ように、チュソクは豊かさを象徴する名節でもあります。満月の夜には女性"
+                "たちが手をつないで輪になって歌い踊る「カンガンスルレ」という習わしも"
+                "今日まで伝えられています。"
+            ),
+            "zh": (
+                "阴历八月十五的秋夕,是韩国感恩一年农事丰收的节日,与설날并列为韩国两大"
+                "传统节日。这一天,全国道路同样会挤满返乡的人潮。\n\n"
+                "秋夕早晨,家人会用当年新收获的谷物和水果举行祭祖仪式\"茶礼\",随后前往"
+                "扫墓,整修先人的坟茔、清除杂草。前一天夜里,全家人围坐在一起制作半月形"
+                "的年糕\"松片\",是自古流传下来的习俗。\n\n"
+                "韩国有句话说\"不多不少,恰似秋夕\",秋夕也因此象征着富足。每逢满月之"
+                "夜,女子们手拉手围成圆圈载歌载舞的\"羌羌水月来\"习俗,也一直流传至今。"
+            ),
+            "th": (
+                "ชูซอก ซึ่งจัดขึ้นในวันที่ 15 เดือน 8 ตามจันทรคติ เป็นเทศกาลขอบคุณการ"
+                "เก็บเกี่ยวของเกาหลี และเป็นหนึ่งในสองเทศกาลใหญ่ที่สุดคู่กับซอลลัล "
+                "เช่นเดียวกับซอลลัล ถนนทั่วประเทศจะเต็มไปด้วยผู้คนที่เดินทางกลับบ้านเกิด"
+                "\n\n"
+                "เช้าวันชูซอก ครอบครัวจะประกอบพิธี \"ชารเย\" ด้วยธัญพืชและผลไม้ที่เก็บ"
+                "เกี่ยวใหม่ในปีนั้น จากนั้นไปเยี่ยมและดูแลหลุมฝังศพบรรพบุรุษ คืนก่อนหน้า"
+                "นั้น เป็นธรรมเนียมเก่าแก่ที่ทั้งครอบครัวจะนั่งล้อมวงปั้นซงพยอน ขนมข้าว"
+                "รูปพระจันทร์ครึ่งเสี้ยวด้วยกัน\n\n"
+                "มีคำกล่าวว่า \"ขอให้ทุกวันเป็นเหมือนชูซอก ไม่มากไม่น้อย\" สะท้อนว่า"
+                "เทศกาลนี้เป็นสัญลักษณ์ของความอุดมสมบูรณ์ ในคืนพระจันทร์เต็มดวง ผู้หญิง"
+                "ในอดีตจะจับมือกันเป็นวงกลมร้องเพลงเต้นรำที่เรียกว่า \"คังคังซุลเล\" "
+                "ซึ่งยังคงสืบทอดมาจนถึงทุกวันนี้"
+            ),
+            "vi": (
+                "Chuseok, được tổ chức vào ngày 15 tháng 8 âm lịch, là lễ tạ ơn mùa "
+                "màng của Hàn Quốc và cùng với Seollal là một trong hai ngày lễ lớn "
+                "nhất. Cũng như Seollal, đường sá khắp cả nước lại chật kín người về "
+                "quê.\n\n"
+                "Sáng Chuseok, các gia đình tổ chức lễ cúng tổ tiên charye với ngũ cốc "
+                "và hoa quả mới thu hoạch trong năm, sau đó đi tảo mộ, chăm sóc phần "
+                "mộ tổ tiên. Đêm hôm trước, theo phong tục xưa, cả nhà quây quần cùng "
+                "nhau nặn bánh songpyeon hình trăng khuyết.\n\n"
+                "Có câu nói \"Ước gì ngày nào cũng như Chuseok, không hơn không kém\", "
+                "phản ánh việc ngày lễ này tượng trưng cho sự sung túc. Vào những đêm "
+                "trăng tròn, phụ nữ xưa thường nắm tay nhau nhảy múa thành vòng tròn "
+                "và hát, gọi là ganggangsullae — phong tục vẫn còn được lưu giữ đến "
+                "ngày nay."
+            ),
+        },
+    },
+    "gimjang": {
+        "order": 19,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "김장",
+            "en": "Gimjang",
+            "ja": "キムジャン(越冬キムチ漬け)",
+            "zh": "越冬泡菜",
+            "th": "คิมจัง (การทำกิมจิสำหรับฤดูหนาว)",
+            "vi": "Gimjang (Muối kim chi mùa đông)",
+        },
+        "summary": {
+            "ko": "온 마을이 함께 겨울을 준비하는 김치 담그기 — 유네스코가 인정한 나눔의 문화",
+            "en": "A whole village preparing kimchi for winter together — a communal culture recognized by UNESCO",
+            "ja": "村ぐるみで冬支度をするキムチ漬け — ユネスコが認めた分かち合いの文化",
+            "zh": "全村一起为过冬腌泡菜——被联合国教科文组织认定的分享文化",
+            "th": "ทั้งหมู่บ้านร่วมมือเตรียมกิมจิไว้กินตลอดฤดูหนาว — วัฒนธรรมแห่งการแบ่งปันที่ยูเนสโกรับรอง",
+            "vi": "Cả làng cùng nhau chuẩn bị kim chi cho mùa đông — nét văn hóa chia sẻ được UNESCO công nhận",
+        },
+        "text": {
+            "ko": (
+                "김장은 긴 겨울 동안 먹을 김치를 늦가을에서 초겨울 사이에 한꺼번에 "
+                "대량으로 담그는 한국의 전통 풍습입니다. 혼자서는 손이 많이 가는 일이라, "
+                "예로부터 가족과 이웃이 서로 돌아가며 일손을 돕는 '품앗이' 문화로 "
+                "이어져 왔습니다.\n\n"
+                "2013년, 유네스코는 이 김장 문화를 인류무형문화유산으로 등재했습니다. "
+                "단순한 음식 보관법을 넘어, 이웃과 나누고 함께 일하는 공동체 정신이 "
+                "담겨 있다는 점이 높이 평가받았습니다.\n\n"
+                "오늘날에는 김치를 사 먹는 가정도 늘었지만, 김장철이 되면 가족과 마을 "
+                "단위로 함께 김치를 담그는 행사는 여전히 곳곳에서 열립니다. 이 문화가 "
+                "낳은 '김치냉장고' 역시 세계에서 유일하게 한국에만 있는, 김장을 위해 "
+                "탄생한 독특한 가전제품입니다."
+            ),
+            "en": (
+                "Gimjang is the Korean tradition of making a large batch of kimchi "
+                "all at once in late autumn or early winter, enough to last through "
+                "the cold months. Since it takes far too many hands to do alone, "
+                "it's long been carried out through \"pumasi,\" a custom of families "
+                "and neighbors taking turns helping each other.\n\n"
+                "In 2013, UNESCO inscribed Gimjang culture on its Representative "
+                "List of the Intangible Cultural Heritage of Humanity. What was "
+                "recognized wasn't just a method of preserving food, but the spirit "
+                "of community it embodies — neighbors sharing labor, and sharing the "
+                "results.\n\n"
+                "More households buy kimchi today, but community and family gimjang "
+                "events are still held widely each winter. The tradition even gave "
+                "rise to the kimchi refrigerator — an appliance found almost nowhere "
+                "else in the world, invented specifically to keep gimjang kimchi at "
+                "just the right temperature."
+            ),
+            "ja": (
+                "キムジャンとは、長い冬の間食べるキムチを晩秋から初冬にかけて一度に"
+                "大量に漬け込む韓国の伝統的な習わしです。一人ではとても手が回らないため"
+                "、昔から家族や近所同士が順番に手伝い合う「プマシ」という文化として"
+                "受け継がれてきました。\n\n"
+                "2013年、ユネスコはこのキムジャン文化を人類無形文化遺産に登録しました。"
+                "単なる保存食作りにとどまらず、隣人と分かち合い、共に働く共同体精神が"
+                "込められている点が高く評価されました。\n\n"
+                "今日ではキムチを買って食べる家庭も増えましたが、キムジャンの季節になる"
+                "と家族や村単位で一緒にキムチを漬けるイベントは今も各地で開かれています"
+                "。この文化から生まれた「キムチ冷蔵庫」も、キムジャンのキムチを最適な"
+                "温度で保つために作られた、世界でも韓国にしかない独特の家電製品です。"
+            ),
+            "zh": (
+                "김장是韩国的传统习俗,指在晚秋至初冬期间一次性腌制大量泡菜,以备漫长"
+                "冬季食用。由于一个人很难独自完成,自古以来便形成了家人和邻里轮流互相"
+                "帮忙的\"품앗이\"(互助)文化。\n\n"
+                "2013年,联合国教科文组织将김장文化列入人类非物质文化遗产代表作名录。"
+                "获得认可的不仅是一种食物保存方法,更是邻里分享、共同劳作所体现的社区"
+                "精神。\n\n"
+                "如今购买泡菜的家庭虽然增多,但每逢腌泡菜的季节,以家庭或村庄为单位一起"
+                "腌制泡菜的活动依然在各地举行。由此文化衍生出的\"泡菜冰箱\",也是世界上"
+                "唯一为保持泡菜腌制最佳温度而诞生的韩国独有家电产品。"
+            ),
+            "th": (
+                "คิมจังคือธรรมเนียมของเกาหลีในการทำกิมจิปริมาณมากในคราวเดียวช่วงปลาย"
+                "ฤดูใบไม้ร่วงถึงต้นฤดูหนาว เพื่อให้พอกินตลอดฤดูหนาวอันยาวนาน เนื่องจาก"
+                "เป็นงานที่ต้องใช้แรงคนจำนวนมากเกินกว่าจะทำคนเดียวได้ จึงสืบทอดมาเป็น"
+                "วัฒนธรรม \"พูมาชี\" ที่ครอบครัวและเพื่อนบ้านผลัดกันช่วยเหลือกัน\n\n"
+                "ในปี ค.ศ. 2013 ยูเนสโกได้ขึ้นทะเบียนวัฒนธรรมคิมจังเป็นมรดกทางวัฒนธรรม"
+                "ที่จับต้องไม่ได้ของมนุษยชาติ สิ่งที่ได้รับการยอมรับไม่ใช่แค่วิธีการถนอม"
+                "อาหาร แต่คือจิตวิญญาณแห่งชุมชนที่สะท้อนผ่านการแบ่งปันและร่วมแรงร่วมใจกับ"
+                "เพื่อนบ้าน\n\n"
+                "ทุกวันนี้แม้ครอบครัวที่ซื้อกิมจิกินจะมีมากขึ้น แต่เมื่อถึงฤดูคิมจัง "
+                "กิจกรรมทำกิมจิร่วมกันในระดับครอบครัวหรือหมู่บ้านก็ยังคงจัดขึ้นทั่วทุกแห่ง "
+                "วัฒนธรรมนี้ยังก่อให้เกิด \"ตู้เย็นกิมจิ\" เครื่องใช้ไฟฟ้าที่มีเฉพาะใน"
+                "เกาหลีเท่านั้นในโลก ซึ่งถูกคิดค้นขึ้นมาเพื่อรักษาอุณหภูมิที่เหมาะสม"
+                "สำหรับกิมจิคิมจังโดยเฉพาะ"
+            ),
+            "vi": (
+                "Gimjang là phong tục Hàn Quốc muối một lượng lớn kim chi cùng một "
+                "lúc vào cuối thu đầu đông, đủ dùng cho suốt mùa đông dài. Vì công "
+                "việc này đòi hỏi quá nhiều nhân lực để một mình có thể làm xuể, từ "
+                "xưa nó đã được duy trì qua văn hóa \"pumasi\" — gia đình và hàng xóm "
+                "luân phiên giúp đỡ lẫn nhau.\n\n"
+                "Năm 2013, UNESCO đã đưa văn hóa Gimjang vào Danh sách Di sản Văn hóa "
+                "Phi vật thể Đại diện của Nhân loại. Điều được công nhận không chỉ là "
+                "một phương pháp bảo quản thực phẩm, mà còn là tinh thần cộng đồng "
+                "thể hiện qua việc chia sẻ và cùng nhau lao động với hàng xóm.\n\n"
+                "Ngày nay, dù ngày càng nhiều gia đình mua kim chi thay vì tự muối, "
+                "nhưng cứ đến mùa gimjang, các sự kiện muối kim chi chung theo quy mô "
+                "gia đình hay làng xóm vẫn được tổ chức khắp nơi. Nét văn hóa này còn "
+                "sinh ra \"tủ lạnh kim chi\" — một thiết bị gia dụng chỉ có duy nhất ở "
+                "Hàn Quốc trên thế giới, được phát minh riêng để giữ kim chi gimjang "
+                "ở nhiệt độ thích hợp nhất."
+            ),
+        },
+    },
 }
 
 FREE_STORY_KEY = "sun_moon_siblings"
