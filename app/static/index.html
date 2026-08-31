@@ -362,14 +362,19 @@ body {
 .story-pass-banner:active{transform:scale(.98);}
 .story-reader{position:absolute;inset:0;background:var(--sfc);z-index:420;display:none;flex-direction:column;}
 .story-reader.open{display:flex;}
-.story-reader-img{width:100%;height:200px;object-fit:cover;display:block;flex-shrink:0;background:var(--bdr);}
+.story-reader-img{width:100%;height:200px;object-fit:cover;display:block;flex-shrink:0;background:var(--bdr);cursor:zoom-in;}
 .story-reader-hdr{position:relative;flex-shrink:0;padding:14px 20px 8px;border-bottom:1px solid var(--bdr);}
 .story-reader-close{position:absolute;top:12px;right:14px;width:30px;height:30px;border:none;background:rgba(0,0,0,.4);border-radius:50%;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
 .story-reader-title{font-size:17px;font-weight:700;color:var(--txt);}
 .story-reader-text{flex:1;overflow-y:auto;padding:18px 20px 30px;font-size:14.5px;line-height:1.8;color:var(--txt);white-space:pre-wrap;}
 .story-zoom-clone{position:fixed;object-fit:cover;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:500;}
+.story-img-viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:600;display:none;align-items:center;justify-content:center;}
+.story-img-viewer.open{display:flex;}
+.story-img-viewer img{max-width:100%;max-height:100%;object-fit:contain;}
+.story-img-viewer-close{position:absolute;top:14px;right:16px;width:34px;height:34px;border:none;background:rgba(255,255,255,.15);border-radius:50%;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
 @media(max-width:768px){
   .story-reader-close{top:calc(12px + env(safe-area-inset-top));}
+  .story-img-viewer-close{top:calc(14px + env(safe-area-inset-top));}
 }
 /* Interpreter mode */
 .interp-view{display:none;flex-direction:column;flex:1;overflow:hidden;}
@@ -543,11 +548,15 @@ body {
   </div>
   <div class="story-reader" id="storyReader">
     <button class="story-reader-close" onclick="closeStoryReader()">✕</button>
-    <img class="story-reader-img" id="storyReaderImg" src="" onerror="this.style.display='none'">
+    <img class="story-reader-img" id="storyReaderImg" src="" onerror="this.style.display='none'" onclick="openStoryImgViewer()">
     <div class="story-reader-hdr">
       <div class="story-reader-title" id="storyReaderTitle"></div>
     </div>
     <div class="story-reader-text" id="storyReaderText"></div>
+  </div>
+  <div class="story-img-viewer" id="storyImgViewer" onclick="closeStoryImgViewer()">
+    <button class="story-img-viewer-close" onclick="event.stopPropagation();closeStoryImgViewer()">✕</button>
+    <img id="storyImgViewerImg" src="">
   </div>
 </div>
 
@@ -1997,6 +2006,43 @@ async function openStoryReader(key, el) {
 }
 
 function closeStoryReader() { Q('storyReader').classList.remove('open'); }
+
+async function openStoryImgViewer() {
+  const readerImg = Q('storyReaderImg');
+  if (!readerImg.src || readerImg.style.display === 'none') return;
+  const viewer = Q('storyImgViewer');
+  const viewerImg = Q('storyImgViewerImg');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  viewerImg.src = readerImg.src;
+  let clone = null;
+  if (!reduceMotion) {
+    const r1 = readerImg.getBoundingClientRect();
+    clone = readerImg.cloneNode();
+    clone.className = 'story-zoom-clone';
+    Object.assign(clone.style, {
+      left: r1.left + 'px', top: r1.top + 'px',
+      width: r1.width + 'px', height: r1.height + 'px',
+      transition: 'all .3s cubic-bezier(.22,.9,.3,1)'
+    });
+    document.body.appendChild(clone);
+  }
+
+  viewer.classList.add('open');
+
+  if (clone) {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const r2 = viewerImg.getBoundingClientRect();
+    clone.style.left = r2.left + 'px';
+    clone.style.top = r2.top + 'px';
+    clone.style.width = r2.width + 'px';
+    clone.style.height = r2.height + 'px';
+    clone.style.objectFit = 'contain';
+    setTimeout(() => clone.remove(), 320);
+  }
+}
+
+function closeStoryImgViewer() { Q('storyImgViewer').classList.remove('open'); }
 
 async function showFortune() {
   const box = Q('storyFortuneResult');
