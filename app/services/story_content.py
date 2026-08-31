@@ -507,6 +507,73 @@ STORIES: dict[str, dict] = {
             ),
         },
     },
+    "gumiho": {
+        "order": 10,
+        "free": False,
+        "category": "folktale",
+        "title": {
+            "ko": "구미호",
+            "en": "Gumiho, the Nine-Tailed Fox",
+        },
+        "summary": {
+            "ko": "간을 빼먹는 무서운 요괴에서 사랑스러운 주인공까지 — 아홉 꼬리 여우 이야기",
+            "en": "From liver-eating menace to beloved lead — Korea's nine-tailed fox spirit",
+        },
+        "text": {
+            "ko": (
+                "구미호는 꼬리가 아홉 개 달린 여우 요괴로, 아주 오래전부터 한국 "
+                "설화에 전해 내려와요. 대개 아름다운 여인으로 둔갑해 남자를 유혹한 "
+                "뒤 사람이 되기 위해 간을 빼먹는다는 이야기로 잘 알려져 있어요. "
+                "정체를 들키지 않고 정해진 기간 동안 사람 간을 일정 개수 이상 "
+                "먹어야 완전한 인간이 될 수 있다는 조건이 붙는 경우가 많아서, "
+                "무섭기만 한 게 아니라 '인간이 되고 싶었던 존재의 슬픔'도 함께 "
+                "담겨 있어요.\n\n"
+                "이 이야기를 한국인 전체에게 각인시킨 건 1977년부터 방영된 TV "
+                "드라마 〈전설의 고향〉이에요. 여름밤마다 방영되며 몇 세대에 걸쳐 "
+                "\"여름=구미호 무서운 이야기\"라는 공식을 만들었어요. 이후 구미호는 "
+                "공포의 대상에서 점점 사랑스럽고 안타까운 캐릭터로 재해석되기 "
+                "시작해서, 〈내 여자친구는 구미호〉(2010)나 〈구미호뎐〉(2020) 같은 "
+                "드라마에서는 인간을 사랑하게 된 구미호가 주인공으로 등장해요.\n\n"
+                "사실 아홉 꼬리 여우 이야기는 한국만의 것은 아니고, 동아시아 여러 "
+                "나라에 비슷한 형태로 전해져요. 중국 고전 《산해경》에는 원래 "
+                "태평성대를 상징하는 상서로운 짐승으로 등장하고, 일본에는 "
+                "다마모노마에(玉藻前)라는 이름난 여우 요괴 이야기가 따로 전해 "
+                "내려와요. 같은 뿌리에서 출발한 이야기가 나라마다 전혀 다른 "
+                "색깔로 자라난 셈이에요.\n\n"
+                "그래서 구미호는 오늘날에도 한국 드라마와 영화에서 계속 새롭게 "
+                "태어나는 캐릭터예요. 무서운 요괴이면서 동시에 사랑받고 싶어 "
+                "하는 존재라는 이 모순적인 매력이, 세대가 바뀌어도 구미호 "
+                "이야기가 꾸준히 사랑받는 이유예요."
+            ),
+            "en": (
+                "Gumiho is a fox spirit with nine tails that has appeared in Korean "
+                "folklore for centuries. It's best known for shape-shifting into a "
+                "beautiful woman who seduces men and eats their livers in order to "
+                "become fully human. In many versions, she must do this a set number "
+                "of times over a set period without being discovered — a condition "
+                "that makes the story more than just scary; it's also the story of a "
+                "creature desperately wanting to become human.\n\n"
+                "What burned this story into the national memory was the TV series "
+                "Jeonseol-ui Gohyang (\"Hometown of Legends\"), which aired starting in "
+                "1977. Broadcast every summer night, it became a generational ritual — "
+                "summer meant gumiho scare stories. Over time, gumiho shifted from pure "
+                "horror into a more sympathetic, even lovable figure: in shows like My "
+                "Girlfriend Is a Gumiho (2010) and Tale of the Nine-Tailed (2020), a "
+                "gumiho who has fallen in love with a human becomes the lead "
+                "character.\n\n"
+                "The nine-tailed fox isn't unique to Korea — similar figures appear "
+                "across East Asia. In the Chinese classic Shan Hai Jing, it originally "
+                "appears as an auspicious creature, a sign of a peaceful and prosperous "
+                "reign. Japan has its own well-known fox spirit legend, Tamamo-no-Mae. "
+                "The same root story simply grew into very different shapes in each "
+                "place.\n\n"
+                "That's why gumiho keeps being reborn in Korean dramas and films today. "
+                "A fearsome spirit that also just wants to be loved — that contradiction "
+                "is exactly why the story keeps resonating, generation after "
+                "generation."
+            ),
+        },
+    },
 }
 
 FREE_STORY_KEY = "sun_moon_siblings"
