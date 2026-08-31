@@ -743,10 +743,18 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
                     # 곳 없이 대분류만 같은 업체를 채워 돌려준 경우) 무관한 업체를 억지로
                     # 보여주는 대신 다음 반경으로 재시도하거나 결과 없음으로 처리한다 —
                     # cat_filtered로 폴백하지 않는다.
+                    # "분식집"/"냉면집"/"국밥집"처럼 "-집"이 붙은 검색어는 카카오의 실제
+                    # category_name이 "-집" 없이 기본 단어("분식"/"냉면"/"국밥")로만 붙는
+                    # 경우가 많아 그대로 매칭하면 결과가 0건이 되어 "근처 분식집"이 위치
+                    # 재질문으로 빠지는 문제가 있었다(2026-08-31) — "-집" 뗀 기본형도 함께
+                    # 매칭 대상에 넣는다.
+                    match_terms = {specific_term}
+                    if specific_term.endswith("집") and len(specific_term) > 1:
+                        match_terms.add(specific_term[:-1])
                     docs = [
                         d for d in docs
                         if d.get("category_group_code") == cat_code
-                        and (specific_term in d.get("place_name", "") or specific_term in d.get("category_name", ""))
+                        and any(t in d.get("place_name", "") or t in d.get("category_name", "") for t in match_terms)
                     ][:5]
                 if docs:
                     break
