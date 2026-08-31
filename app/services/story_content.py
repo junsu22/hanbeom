@@ -460,6 +460,53 @@ STORIES: dict[str, dict] = {
             ),
         },
     },
+    "jindo_dog": {
+        "order": 9,
+        "free": False,
+        "category": "spirit",
+        "title": {
+            "ko": "진돗개",
+            "en": "The Jindo Dog",
+        },
+        "summary": {
+            "ko": "한번 정한 주인은 끝까지 — 충성심으로 천연기념물이 된 한국 토종개",
+            "en": "Once loyal, loyal for life — Korea's native dog breed and national treasure",
+        },
+        "text": {
+            "ko": (
+                "진돗개는 전라남도 진도에서 유래한 한국 토종 개예요. 영리하고 "
+                "용맹하며, 무엇보다 한번 주인을 정하면 끝까지 따르는 충성심으로 "
+                "유명해서 1962년 국가 천연기념물 53호로 지정되었어요.\n\n"
+                "진돗개의 충성심을 보여주는 실화로 1993년 '돌아온 백구' 이야기가 "
+                "유명해요. 진도에서 대전으로 팔려간 진돗개 백구는 새 주인 집에서 "
+                "지내다 7개월 만에 탈출해, 300km가 넘는 거리를 걸어 원래 주인이 "
+                "있는 진도까지 돌아왔어요. 그 사이 새끼를 낳았다는 이야기까지 "
+                "더해지며 전국적인 화제가 됐고, 지금도 진도에는 백구를 기리는 "
+                "동상이 남아 있어요.\n\n"
+                "이렇게 한 주인만을 향한 마음이 유별나다 보니, 진돗개는 다른 "
+                "사람에게는 쉽게 곁을 주지 않는 개로도 잘 알려져 있어요. 그래서 "
+                "오늘날 한국에서 진돗개는 그저 귀여운 반려견을 넘어, 변치 않는 "
+                "의리와 충성을 뜻하는 이름으로 통해요."
+            ),
+            "en": (
+                "The Jindo dog is a native Korean breed originating from Jindo Island "
+                "in South Jeolla Province. Intelligent and brave, it's best known for "
+                "an intense loyalty to a single owner — devotion so strong that the "
+                "breed was designated South Korea's Natural Monument No. 53 in 1962.\n\n"
+                "The story that best captures this loyalty is the true tale of Baekgu, "
+                "\"the dog who came home,\" from 1993. Sold from Jindo Island to a new "
+                "owner nearly 300 kilometers away in Daejeon, Baekgu escaped seven "
+                "months later and walked the entire way back to her original owner on "
+                "Jindo — reportedly giving birth to a litter of puppies somewhere along "
+                "the journey. The story became national news, and a statue honoring "
+                "Baekgu still stands on Jindo Island today.\n\n"
+                "That single-minded devotion also means Jindo dogs are famous for not "
+                "warming up easily to anyone but their one owner. Because of stories "
+                "like Baekgu's, the Jindo dog has come to mean something beyond just a "
+                "beloved pet in Korea — it stands for loyalty that never wavers."
+            ),
+        },
+    },
 }
 
 FREE_STORY_KEY = "sun_moon_siblings"
