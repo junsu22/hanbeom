@@ -26,6 +26,10 @@
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>HanBeom uses your location to recommend nearby places and give directions in Korea.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>HanBeom uses your camera to scan and translate menus for you.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>HanBeom needs access to your photos so you can upload a menu photo to scan and translate.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
