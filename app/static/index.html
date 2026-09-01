@@ -1986,6 +1986,8 @@ async function openStoryReader(key, el) {
   Q('storyReaderTitle').textContent = '';
   Q('storyReaderText').textContent = '';
   Q('storyReader').classList.add('open');
+  const fbBtn = Q('fb-btn');
+  if (fbBtn) fbBtn.style.display = 'none';
 
   if (clone) {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -2005,7 +2007,11 @@ async function openStoryReader(key, el) {
   }
 }
 
-function closeStoryReader() { Q('storyReader').classList.remove('open'); }
+function closeStoryReader() {
+  Q('storyReader').classList.remove('open');
+  const fbBtn = Q('fb-btn');
+  if (fbBtn) fbBtn.style.display = '';
+}
 
 async function openStoryImgViewer() {
   const readerImg = Q('storyReaderImg');
