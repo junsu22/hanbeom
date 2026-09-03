@@ -1,4 +1,4 @@
-const CACHE = 'hanbeom-v2';
+const CACHE = 'hanbeom-v3';
 const PRECACHE = ['/', '/static/manifest.json'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   // API 요청은 캐시 안 함
-  if (e.request.url.includes('/chat') || e.request.url.includes('/menu')) return;
+  if (e.request.url.includes('/chat') || e.request.url.includes('/menu') || e.request.url.includes('/story/')) return;
 
   // HTML 문서는 네트워크 우선: 새 배포가 즉시 반영되고, 오프라인일 때만 캐시로 대체
   if (e.request.mode === 'navigate' || e.request.url.endsWith('/')) {
