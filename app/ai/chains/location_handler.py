@@ -150,6 +150,12 @@ _INFO_KEYWORDS = ["기준", "방법", "뜻", "의미", "이유", "차이", "종�
                    "what is", "how to", "how do i", "why", "what does", "order food",
                    "tip", "tipping", "etiquette", "custom", "do koreans", "are koreans",
                    "should i", "can i", "do i need", "is it",
+                   # 한국어 "~가 뭐야?" 류 질문 누락 (2026-09-04, "갈비가 뭐야?" 오분류
+                   # 발견). "what is"는 있었지만 그 한국어 대응 표현이 없어서, 갈비/
+                   # 삼겹살/치킨/국밥처럼 _KAKAO_CATEGORY_MAP에도 있는 음식명을 한국어로
+                   # "~가 뭐야?"라고 물으면 "어느 동네 근처인지" 위치질의로 오인식됐다.
+                   # 영어 "what is galbi?"는 이미 정상 동작했던 것과 대비됨.
+                   "뭐야", "뭐예요", "뭐죠", "뭔가요", "뭔지", "무엇인가요",
                    # "생일카페"(팬 카페 대관 행사)/"지하철 광고"(아이돌 응원광고)는
                    # "cafe"/"subway" 부분 문자열 때문에 위치검색으로 오분류되던
                    # 문제(2026-08-29, TOUR_KPOP_003/007) — 실제로는 결제 규정,
