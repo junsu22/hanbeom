@@ -1,6 +1,7 @@
 """교통 관련 쿼리 처리 — 택시 요금, 대중교통, 길찾기."""
 
 import math
+import os
 import re
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
@@ -516,13 +517,18 @@ def _extract_nav_dest(question: str) -> str:
     return re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
 
 
-async def _build_nav_links(question: str, lat: float | None, lng: float | None) -> tuple[str, str, str] | None:
-    """목적지 지도 딥링크(구글/네이버)를 생성한다. 목적지 추출 실패 시 None을 반환한다."""
+async def _resolve_nav_coords(
+    question: str, lat: float | None, lng: float | None
+) -> tuple[str | None, str | None, tuple[float, float] | None, tuple[float, float] | None]:
+    """길찾기 질문에서 출발지/목적지 텍스트와 좌표를 추출한다.
+
+    _build_nav_links와 ODsay 상세 경로 조회(_get_odsay_route)가 같은 좌표를
+    중복 지오코딩하지 않도록 공통으로 뽑아 쓴다."""
     # A→B 패턴: 출발지·목적지 각각 추출 (명시 출발지가 GPS보다 최우선)
     origin_text = _extract_nav_origin(question)
     dest_text = _extract_nav_dest(question)
     if not dest_text:
-        return None
+        return origin_text, dest_text, None, None
 
     dest_coords = await _geocode_place(dest_text)
 
@@ -535,6 +541,23 @@ async def _build_nav_links(question: str, lat: float | None, lng: float | None) 
         origin_coords = (lat, lng)
     else:
         origin_coords = None
+
+    return origin_text, dest_text, origin_coords, dest_coords
+
+
+async def _build_nav_links(
+    question: str,
+    lat: float | None,
+    lng: float | None,
+    resolved: tuple[str | None, str | None, tuple[float, float] | None, tuple[float, float] | None] | None = None,
+) -> tuple[str, str, str] | None:
+    """목적지 지도 딥링크(구글/네이버)를 생성한다. 목적지 추출 실패 시 None을 반환한다."""
+    if resolved is not None:
+        origin_text, dest_text, origin_coords, dest_coords = resolved
+    else:
+        origin_text, dest_text, origin_coords, dest_coords = await _resolve_nav_coords(question, lat, lng)
+    if not dest_text:
+        return None
 
     if origin_coords and dest_coords:
         gmaps = (
@@ -585,17 +608,198 @@ async def _build_nav_links(question: str, lat: float | None, lng: float | None) 
     return title_display, gmaps, naver
 
 
+# ─── ODsay 상세 대중교통 경로 (역무원 수준 안내) ──────────────────────────────
+# 지도 링크만으로는 "몇 호선 타고 몇 정거장 가서 몇 번 출구로 나가세요" 수준의
+# 안내가 안 돼서, ODsay 대중교통 길찾기 API로 실제 환승/출구 정보를 붙인다.
+# API 키가 없으면(ODSAY_API_KEY 미설정) 조용히 None을 반환하고 기존 지도 링크
+# 응답으로 폴백한다 (2026-09-04 도입).
+_ODSAY_API_KEY = os.getenv("ODSAY_API_KEY", "")
+_ODSAY_URL = "https://api.odsay.com/v1/api/searchPubTransPathT"
+
+_TRANSIT_STEP_I18N: dict[str, dict] = {
+    "ko": {
+        "title": "🚏 대중교통 안내",
+        "walk": "🚶 도보로 {dur}분 이동",
+        "subway_board": "🚇 {start}역에서 {line} 승차",
+        "subway_ride": "   → {n}개 역 이동 (약 {dur}분)",
+        "subway_alight": "   → {end}역 하차",
+        "exit": " ({no}번 출구)",
+        "bus_board": "🚌 {start}에서 {bus}번 버스 승차",
+        "bus_ride": "   → {n}개 정류장 이동 (약 {dur}분)",
+        "bus_alight": "   → {end} 하차",
+        "summary": "⏱️ 총 소요시간 약 {time}분 · 💳 요금 약 {fare}원",
+    },
+    "en": {
+        "title": "🚏 Transit Directions",
+        "walk": "🚶 Walk for {dur} min",
+        "subway_board": "🚇 Board {line} at {start} Station",
+        "subway_ride": "   → Ride {n} stops (~{dur} min)",
+        "subway_alight": "   → Get off at {end} Station",
+        "exit": " (Exit {no})",
+        "bus_board": "🚌 Board bus {bus} at {start}",
+        "bus_ride": "   → Ride {n} stops (~{dur} min)",
+        "bus_alight": "   → Get off at {end}",
+        "summary": "⏱️ Total ~{time} min · 💳 Fare ~₩{fare}",
+    },
+    "ja": {
+        "title": "🚏 乗り換え案内",
+        "walk": "🚶 徒歩で{dur}分移動",
+        "subway_board": "🚇 {start}駅で{line}に乗車",
+        "subway_ride": "   → {n}駅分移動（約{dur}分）",
+        "subway_alight": "   → {end}駅で下車",
+        "exit": "（{no}番出口）",
+        "bus_board": "🚌 {start}で{bus}番バスに乗車",
+        "bus_ride": "   → {n}停留所分移動（約{dur}分）",
+        "bus_alight": "   → {end}で下車",
+        "summary": "⏱️ 所要時間 約{time}分 · 💳 料金 約{fare}ウォン",
+    },
+    "zh": {
+        "title": "🚏 交通路线指南",
+        "walk": "🚶 步行{dur}分钟",
+        "subway_board": "🚇 在{start}站乘坐{line}",
+        "subway_ride": "   → 乘坐{n}站（约{dur}分钟）",
+        "subway_alight": "   → 在{end}站下车",
+        "exit": "（{no}号出口）",
+        "bus_board": "🚌 在{start}乘坐{bus}路公交车",
+        "bus_ride": "   → 乘坐{n}站（约{dur}分钟）",
+        "bus_alight": "   → 在{end}下车",
+        "summary": "⏱️ 总用时约{time}分钟 · 💳 费用约{fare}韩元",
+    },
+    "th": {
+        "title": "🚏 คำแนะนำการเดินทาง",
+        "walk": "🚶 เดิน {dur} นาที",
+        "subway_board": "🚇 ขึ้นรถไฟฟ้าสาย {line} ที่สถานี {start}",
+        "subway_ride": "   → นั่งไป {n} สถานี (ประมาณ {dur} นาที)",
+        "subway_alight": "   → ลงที่สถานี {end}",
+        "exit": " (ทางออกที่ {no})",
+        "bus_board": "🚌 ขึ้นรถเมล์สาย {bus} ที่ {start}",
+        "bus_ride": "   → นั่งไป {n} ป้าย (ประมาณ {dur} นาที)",
+        "bus_alight": "   → ลงที่ {end}",
+        "summary": "⏱️ ใช้เวลารวมประมาณ {time} นาที · 💳 ค่าโดยสารประมาณ {fare} วอน",
+    },
+    "vi": {
+        "title": "🚏 Hướng dẫn di chuyển",
+        "walk": "🚶 Đi bộ {dur} phút",
+        "subway_board": "🚇 Lên tàu tuyến {line} tại ga {start}",
+        "subway_ride": "   → Đi {n} ga (khoảng {dur} phút)",
+        "subway_alight": "   → Xuống tại ga {end}",
+        "exit": " (Cửa ra {no})",
+        "bus_board": "🚌 Lên xe buýt số {bus} tại {start}",
+        "bus_ride": "   → Đi {n} trạm (khoảng {dur} phút)",
+        "bus_alight": "   → Xuống tại {end}",
+        "summary": "⏱️ Tổng thời gian khoảng {time} phút · 💳 Giá vé khoảng {fare} won",
+    },
+}
+
+
+# ODsay 자체 언어 코드(0:한국어 1:영어 2:일본어) — 중국어/태국어/베트남어는 ODsay가
+# 지원하지 않아 원본 한국어 역명 대신 영어(로마자) 역명이라도 나오도록 1로 매핑한다.
+_ODSAY_LANG_CODE = {"ko": 0, "en": 1, "ja": 2, "zh": 1, "th": 1, "vi": 1}
+
+
+async def _get_odsay_route(
+    origin: tuple[float, float], dest: tuple[float, float], lang: str = "ko"
+) -> dict | None:
+    """ODsay 대중교통 길찾기 API로 추천 경로(첫 번째 path) 하나를 가져온다."""
+    if not _ODSAY_API_KEY:
+        return None
+    sy, sx = origin
+    ey, ex = dest
+    params = {
+        "SX": sx, "SY": sy, "EX": ex, "EY": ey,
+        "apiKey": _ODSAY_API_KEY, "output": "json",
+        "lang": _ODSAY_LANG_CODE.get(lang, 1),
+    }
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(_ODSAY_URL, params=params)
+            data = resp.json()
+    except Exception:
+        return None
+    result = data.get("result")
+    if not result or not result.get("path"):
+        return None
+    return result["path"][0]
+
+
+def _format_odsay_path(path: dict, lang: str) -> str | None:
+    """ODsay 경로 결과를 사람이 읽는 단계별 안내문으로 변환한다."""
+    i18n = _TRANSIT_STEP_I18N.get(lang, _TRANSIT_STEP_I18N["en"])
+    sub_paths = path.get("subPath") or []
+    if not sub_paths:
+        return None
+    lines = []
+    for sp in sub_paths:
+        traffic = sp.get("trafficType")
+        dur = sp.get("sectionTime", 0) or 0
+        if traffic == 3:  # 도보
+            if dur > 0:
+                lines.append(i18n["walk"].format(dur=dur))
+        elif traffic == 1:  # 지하철
+            lane = (sp.get("lane") or [{}])[0]
+            line_name = lane.get("name") or lane.get("nameKor") or ""
+            start = sp.get("startName", "")
+            end = sp.get("endName", "")
+            n = sp.get("stationCount", 0)
+            step = i18n["subway_board"].format(start=start, line=line_name)
+            exit_no = sp.get("startExitNo")
+            if exit_no:
+                step += i18n["exit"].format(no=exit_no)
+            lines.append(step)
+            lines.append(i18n["subway_ride"].format(n=n, dur=dur))
+            alight = i18n["subway_alight"].format(end=end)
+            end_exit_no = sp.get("endExitNo")
+            if end_exit_no:
+                alight += i18n["exit"].format(no=end_exit_no)
+            lines.append(alight)
+        elif traffic == 2:  # 버스
+            lane = (sp.get("lane") or [{}])[0]
+            bus_no = lane.get("busNo") or lane.get("busNoKor") or ""
+            start = sp.get("startName", "")
+            end = sp.get("endName", "")
+            n = sp.get("stationCount", 0)
+            lines.append(i18n["bus_board"].format(start=start, bus=bus_no))
+            lines.append(i18n["bus_ride"].format(n=n, dur=dur))
+            lines.append(i18n["bus_alight"].format(end=end))
+    if not lines:
+        return None
+    info = path.get("info") or {}
+    total_time = info.get("totalTime", 0)
+    fare = info.get("payment", 0)
+    summary = i18n["summary"].format(time=total_time, fare=fare)
+    body = "\n".join(lines)
+    return f"**{i18n['title']}**\n\n{body}\n\n{summary}"
+
+
 async def _build_nav_response(question: str, lat: float | None, lng: float | None, lang: str) -> str:
-    """길찾기 지도 링크 템플릿 응답 (RAG에 매칭 문서가 없을 때 폴백으로 사용)."""
+    """길찾기 응답 (RAG에 매칭 문서가 없을 때 폴백으로 사용).
+
+    ODsay API로 실제 지하철/버스 환승·출구 정보를 가져올 수 있으면 역무원
+    수준의 단계별 안내를 주고, 실패/미설정 시 기존 지도 링크 응답으로 폴백한다."""
     i18n = _NAV_I18N.get(lang, _NAV_I18N["en"])
-    links = await _build_nav_links(question, lat, lng)
+    resolved = await _resolve_nav_coords(question, lat, lng)
+    _, dest_text, origin_coords, dest_coords = resolved
+    if not dest_text:
+        return i18n["no_dest"]
+
+    odsay_text = None
+    if origin_coords and dest_coords:
+        path = await _get_odsay_route(origin_coords, dest_coords, lang)
+        if path:
+            odsay_text = _format_odsay_path(path, lang)
+
+    links = await _build_nav_links(question, lat, lng, resolved=resolved)
     if links is None:
         return i18n["no_dest"]
     title_display, gmaps, naver = links
+    links_line = f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})"
+
+    if odsay_text:
+        return f"{odsay_text}\n\n{links_line}"
     return (
         f"**{i18n['title']} {title_display}**\n"
         f"_{i18n['summary']}_\n\n"
-        f"[{i18n['google']}]({gmaps})  [{i18n['naver']}]({naver})\n\n"
+        f"{links_line}\n\n"
         f"_{i18n['tip']}_"
     )
 
