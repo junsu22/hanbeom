@@ -117,6 +117,13 @@ def _looks_like_entity_query(search_query: str, candidate: str, extra_loc_prefix
                      "있어요", "있나요", "있습니까", "있나", "있어"):
         residual = residual.replace(particle, "")
     residual = residual.strip()
+    # "나락이 뭐야?"류는 업체 조회가 아니라 단어 뜻을 묻는 질문인데, 후보명·조사를
+    # 제거하고 남는 게 "뭐야"류 표현뿐이면 짧다는 이유로 업체 상세 질문으로 오인해
+    # "나락서점" 같은 부분일치 업체 정보를 엉뚱하게 답하던 문제 (2026-09-04 발견).
+    # "what is galbi?"가 위치검색으로 새던 것과 같은 근본 원인(한국어 "뭐야"류 의문
+    # 표현이 정보성 질문 판별 목록에서 누락)의 다른 인스턴스.
+    if residual in ("뭐야", "뭐예요", "뭐죠", "뭔가요", "뭔지", "무엇인가요", "무엇이에요", "무엇이야"):
+        return False
     return len(residual) <= 4
 
 
