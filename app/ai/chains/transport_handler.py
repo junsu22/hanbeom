@@ -514,7 +514,10 @@ def _extract_nav_dest(question: str) -> str:
         "ไปยังไง", "เดินทางไป", "วิธีไป",
     ], key=len, reverse=True)
     q = _ci_remove(q, remove_nav)
-    return re.sub(r'[\s]+', ' ', q).strip("? ？。.").strip()
+    # "ホンデの行き方"처럼 목적지 뒤에 붙는 일본어 속격 조사 "の"가 "行き方" 제거 후에도
+    # 남아 지오코딩에 실패하는 문제(2026-09-04, ODsay 연동 테스트 중 발견) — 끝에 남은
+    # "の"도 함께 제거한다.
+    return re.sub(r'[\s]+', ' ', q).strip("? ？。.の").strip()
 
 
 async def _resolve_nav_coords(
@@ -692,9 +695,10 @@ _TRANSIT_STEP_I18N: dict[str, dict] = {
 }
 
 
-# ODsay 자체 언어 코드(0:한국어 1:영어 2:일본어) — 중국어/태국어/베트남어는 ODsay가
-# 지원하지 않아 원본 한국어 역명 대신 영어(로마자) 역명이라도 나오도록 1로 매핑한다.
-_ODSAY_LANG_CODE = {"ko": 0, "en": 1, "ja": 2, "zh": 1, "th": 1, "vi": 1}
+# ODsay 자체 언어 코드 — 실제 API 호출로 확인한 값(2026-09-04):
+# 0:한국어 1:영어 2:일본어 3:중국어(간체) 4:중국어(번체) 5:베트남어.
+# 태국어는 ODsay가 지원하지 않아 영어(로마자) 역명으로 대체한다.
+_ODSAY_LANG_CODE = {"ko": 0, "en": 1, "ja": 2, "zh": 3, "th": 1, "vi": 5}
 
 
 async def _get_odsay_route(
