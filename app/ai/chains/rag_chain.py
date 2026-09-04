@@ -83,6 +83,15 @@ _NO_GROUNDING_NOTE_GENERIC = (
     "Naver Map — nothing in the question indicates a location search.]"
 )
 
+_TAVILY_PREFIX = {
+    "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
+    "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
+    "zh": "网络搜索结果（请完全用中文回答）：\n\n",
+    "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
+    "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
+    "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
+}
+
 
 _ENTITY_DETAIL_KW = [
     "메뉴", "영업시간", "몇시", "몇 시", "문 열", "문 닫", "뭐 팔", "뭐팔",
@@ -439,14 +448,6 @@ async def run_rag(
         tavily_context = await search_tavily(search_query)
         if tavily_context:
             lang = _detect_lang(question)
-            _TAVILY_PREFIX = {
-                "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
-                "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
-                "zh": "网络搜索结果（请完全用中文回答）：\n\n",
-                "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
-                "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
-                "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
-            }
             web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
             prefixed = f"{web_prefix}{tavily_context}"
             tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
@@ -474,7 +475,28 @@ async def run_rag(
     if not documents:
         if had_entity_candidate:
             return {"answer": get_msg("no_result", question), "sources": [], "intent": intent}
-        working_q += _NO_GROUNDING_NOTE if _is_location_query(question) else _NO_GROUNDING_NOTE_GENERIC
+        if _is_location_query(question):
+            working_q += _NO_GROUNDING_NOTE
+        else:
+            # 로컬 지식베이스에 전혀 없는 신조어·최신 용어일 수 있으므로, 포기하고 "모르겠다"
+            # 고 답하기 전에 마지막으로 한 번 실시간 웹 검색을 시도한다 (2026-09-05, "야르가
+            # 뭐야?" 같은 질문이 is_trend_question의 고정 키워드 목록에 없어 웹검색 기회조차
+            # 못 얻고 바로 되묻기만 하던 문제). 위치질의는 지역-존재 날조 위험이 있어(위 주석
+            # 참고) 이 폴백에서 제외하고 기존 _NO_GROUNDING_NOTE 경로를 그대로 둔다.
+            tavily_context = await search_tavily(search_query)
+            if tavily_context:
+                lang = _detect_lang(question)
+                web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
+                tavily_doc = Document(
+                    page_content=f"{web_prefix}{tavily_context}", metadata={"source": "tavily_web"}
+                )
+                answer = await generate_answer(working_q, [tavily_doc], company_code, conversation_history)
+                return {
+                    "answer": answer,
+                    "sources": [{"content": tavily_context[:200], "source": "tavily_web"}],
+                    "intent": "trend",
+                }
+            working_q += _NO_GROUNDING_NOTE_GENERIC
 
     answer = await generate_answer(working_q, documents, company_code, conversation_history)
 
@@ -674,14 +696,6 @@ async def run_rag_stream(
         tavily_context = await search_tavily(search_query)
         if tavily_context:
             lang = _detect_lang(question)
-            _TAVILY_PREFIX = {
-                "en": "Web search results (use this to answer; respond ENTIRELY in English):\n\n",
-                "ja": "ウェブ検索結果（日本語のみで回答してください）：\n\n",
-                "zh": "网络搜索结果（请完全用中文回答）：\n\n",
-                "th": "ผลการค้นหาเว็บ (กรุณาตอบเป็นภาษาไทยทั้งหมด):\n\n",
-                "vi": "Kết quả tìm kiếm web (hãy trả lời hoàn toàn bằng tiếng Việt):\n\n",
-                "ko": "[실시간 웹 검색 참고자료 — 구체적인 정보가 있으면 자신 있게 안내한다. 단, 시스템에 고정된 팩트(영업시간·요금 등)가 있으면 검색 결과보다 시스템 팩트를 반드시 우선 적용한다.]\n\n",
-            }
             web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
             prefixed = f"{web_prefix}{tavily_context}"
             tavily_doc = Document(page_content=prefixed, metadata={"source": "tavily_web"})
@@ -705,7 +719,23 @@ async def run_rag_stream(
             yield get_msg("no_result", question)
             yield {"__intent__": intent}
             return
-        working_q += _NO_GROUNDING_NOTE if _is_location_query(question) else _NO_GROUNDING_NOTE_GENERIC
+        if _is_location_query(question):
+            working_q += _NO_GROUNDING_NOTE
+        else:
+            # run_rag의 동일 분기 참고 — 로컬 지식베이스에 전혀 없는 신조어일 수 있으니
+            # 되묻기 전에 마지막으로 한 번 실시간 웹 검색을 시도한다 (2026-09-05).
+            tavily_context = await search_tavily(search_query)
+            if tavily_context:
+                lang = _detect_lang(question)
+                web_prefix = _TAVILY_PREFIX.get(lang, _TAVILY_PREFIX["ko"])
+                tavily_doc = Document(
+                    page_content=f"{web_prefix}{tavily_context}", metadata={"source": "tavily_web"}
+                )
+                async for chunk in generate_answer_stream(working_q, [tavily_doc], company_code, conversation_history):
+                    yield chunk
+                yield {"__intent__": "trend"}
+                return
+            working_q += _NO_GROUNDING_NOTE_GENERIC
 
     if _is_location_query(question) and lat is not None and lng is not None:
         kakao_query = _clean_kakao_query(search_query)
