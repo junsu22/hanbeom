@@ -183,7 +183,11 @@ body {
 }
 .desktop-label a { color:rgba(255,255,255,.35); text-decoration:none; }
 .desktop-label a:hover { color:rgba(255,255,255,.6); }
-@media(max-width:768px){
+/* 화면 너비만으로는 노트북 창을 좁힌 것과 태블릿을 구분할 수 없어(아이패드 세로
+   폭 810px는 768px 브레이크포인트를 넘어가 데스크톱용 폰 목업 미리보기로 떨어짐),
+   실제 터치 기기(hover 없음 + 굵은 포인터)인지로도 같이 판단한다 — 2026-09-06,
+   아이패드8에서 전체화면 대신 작은 폰 프레임이 떠보이던 문제. */
+@media(max-width:768px),(hover:none) and (pointer:coarse){
   html{height:100dvh;overflow:hidden;}
   body{padding:0;background:var(--bg);display:block;height:100dvh;min-height:unset;overflow:hidden;}
   .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none;}
