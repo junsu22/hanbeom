@@ -62,3 +62,11 @@ cp .env.example .env
 ```
 
 필수: `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`
+
+## 로드맵
+
+- [x] MVP 출시 및 Product Hunt / SmolLaunchpad 런칭
+- [x] 실사용자 피드백 기반 기능 개선 (음성 대화, 문장 카드)
+- [ ] GTM 채널 확장 — 게스트하우스/호스트 제휴, 유학생 커뮤니티 연계
+- [ ] 사용자 제보 기반 커뮤니티 피드백 루프 공식화
+- [ ] 사업자 등록 및 유료화 플랜 도입
