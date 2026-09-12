@@ -771,6 +771,17 @@ async def _search_kakao_places(query: str, lat: float | None = None, lng: float 
         if not docs:
             return ""
 
+        # 일반 "맛집" 요청은 가벼운 한 끼를 기대하는 경우가 많은데, 뷔페는
+        # 카카오 accuracy 정렬에서 평점이 높게 잡혀 상위 노출되기 쉬우면서도
+        # 가격대가 확연히 다르다(1인 5~10만원대) — 사용자가 뷔페를 콕 집어
+        # 요청한 게 아니면 제외한다. 필터링 후 결과가 아예 없으면(그 지역에
+        # 뷔페뿐인 경우) 원래 결과를 그대로 쓴다(2026-09-12: 맛집 추천 요청에
+        # 7만원대 뷔페가 추천되어 사용자가 당황한 사례).
+        if specific_term is None and "뷔페" not in query and "buffet" not in query.lower():
+            _non_buffet = [d for d in docs if "뷔페" not in d.get("category_name", "") and "뷔페" not in d.get("place_name", "")]
+            if _non_buffet:
+                docs = _non_buffet
+
         # 음식 비관련 키워드 검색 시 음식점·카페 결과 제외
         if not cat_code:
             _FOOD_QUERY_KW = {"맛집", "식당", "음식점", "레스토랑", "술집", "포장마차", "먹을",
