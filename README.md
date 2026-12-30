@@ -6,10 +6,12 @@
 
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-asyncio-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-8B5CF6?style=for-the-badge)
+![LangGraph](https://img.shields.io/badge/LangGraph-Intent--Routing-8B5CF6?style=for-the-badge)
 ![Claude](https://img.shields.io/badge/Claude-Haiku-F59E0B?style=for-the-badge)
 
 **지하철, 음식, 예절, 숨은 명소 — 한국 생활 전반을 도와주는 AI 친구**
+
+> ℹ️ **서비스 상태**: 라이브 서비스(hanbeom.kr)는 서버 비용 절감으로 현재 일시 중지된 상태입니다. 저장소의 코드와 문서는 그대로 보관되어 있으며, 로컬 실행 방법은 아래 [실행](#실행)을 참고하세요.
 
 ---
 
@@ -40,6 +42,8 @@
 | Vision | Claude Vision (메뉴 OCR) |
 | DB | SQLite + ChromaDB |
 
+요청 흐름: LangGraph `StateGraph`의 단일 `classify` 노드가 1회 LLM 호출로 intent(rag / chitchat / sensitive / out_of_scope 등)를 분류·라우팅하고(`app/ai/agents/orchestrator.py`), 이후 의도별 핸들러와 하이브리드 검색(BM25 + Vector), Claude 응답 생성으로 이어집니다.
+
 ## 실행
 
 ```bash
@@ -61,7 +65,7 @@ http://localhost:8001/docs
 cp .env.example .env
 ```
 
-필수: `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`
+필수: `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `JWT_SECRET_KEY`
 
 ## 로드맵
 
