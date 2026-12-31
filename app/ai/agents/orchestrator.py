@@ -48,6 +48,16 @@ out_of_scope: questions completely unrelated to Korea or Korean life
   ⚠️ User sharing their own nationality, country, or language background is NEVER out_of_scope — it is chitchat (self-introduction)
     "I'm Algerian", "algerian", "I'm from France", "I speak Arabic not Korean" → chitchat, NOT out_of_scope
 
+communication: the user wants an actual Korean message or email to send — drafting one, rewriting their own draft more politely/naturally, or choosing which channel to contact someone through (KakaoTalk/text, email, phone, visit)
+  - for everyday Korean life contacts: landlord, management office, hospital, restaurant, shop, government office, neighbor, school
+  e.g. "집주인에게 보일러가 고장 났다고 카카오톡 보내야 하는데 한국어로 써줘"
+  e.g. "병원에 예약 전화할 때 할 말을 공손하게 다듬어줘"
+  e.g. "Please write a polite Korean email to my landlord about the leaking sink"
+  e.g. "Make this text to my neighbor sound more natural and polite"
+  e.g. "수리 기사님께 문자 보낼 건데 이렇게 보내도 괜찮아?"
+  ⚠️ Only when the user asks for a message/text to actually send, improve, or a channel to use → communication. If the user is only asking for information or how to do something → rag, NOT communication
+  ⚠️ The communication agent takes the user's message as-is and never asks a follow-up, so clarifying_question MUST be "" for communication
+
 rag: questions that can be answered from registered Korea-related documents (default)
   - Korean transport: subway, bus, T-money, taxi, KakaoMap
   - Korean food: restaurants, ordering, must-eat dishes, convenience stores
@@ -58,12 +68,13 @@ rag: questions that can be answered from registered Korea-related documents (def
   - Korean language tips: phrases, expressions
   - Any Korea life question, whether in English or Korean
 
-Priority order: chitchat > sensitive > out_of_scope > rag
-When in doubt → always classify as rag.
+Priority order: chitchat > sensitive > out_of_scope > communication > rag
+When in doubt → always classify as rag (but a request to write/rewrite a message to send is communication).
 
 ## Output format (JSON only, no other text)
 {{"intent": "rag", "clarifying_question": ""}}
 {{"intent": "chitchat", "clarifying_question": ""}}
+{{"intent": "communication", "clarifying_question": ""}}
 
 ## Question
 {question}"""
